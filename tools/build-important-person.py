@@ -36,6 +36,9 @@ HAVE_HEADER=False    # OFF (Chris 2026-10-21): took down the Silva + Garcia cele
 HAVE_S2_FLOAT=True   # ON: the B&W Mr. Garcia headshot, same reframe (Mr. Silva's example, not the turn-in standard). assets/images/<course>/important-person/journal-float-v1.jpg
 HAVE_S3_FLOAT=False  # Step 03 storyboard float (none supplied yet), assets/images/<course>/important-person/storyboard-float-v1.jpg
 HAVE_S5_FLOAT=False  # Step 05 capture float (none supplied yet), assets/images/<course>/important-person/capture-float-v1.jpg
+HAVE_S6_FLOAT=False  # Step 06 cull/edit float (none supplied yet), assets/images/<course>/important-person/cull-float-v1.jpg
+HAVE_S7_FLOAT=False  # Step 07 present float (none supplied yet), assets/images/<course>/important-person/present-float-v1.jpg
+HAVE_DECK_PREVIEW=True  # the 2x2 PowerPoint-template preview montage on Step 07, assets/images/important-person/deck-preview-<course>-v1.jpg
 # Contact-sheet presets are installed once (Image Series module); same install video, so a student
 # who does not have the 12-Up preset yet can add it.
 CS_INSTALL_VIDEO="https://vimeo.com/1164128764/e1842e523e?share=copy&amp;fl=sv&amp;fe=ci"
@@ -79,7 +82,11 @@ VOCAB_ES=[
 # ---- Step 03 Mood Board assets (shared by both courses) ----
 HAVE_ENV_SLIDER=True   # 4 environmental-portraiture examples for the Step 03 vertical slider
 ENV_DIR=f"{SITE}/assets/images/important-person/env-examples"
-MOODBOARD_ZIP=f"{SITE}/assets/templates/important-person/Important_Person.zip"
+IP_IMG=f"{SITE}/assets/images/important-person"
+TPL_DIR=f"{SITE}/assets/templates/important-person"
+# Project-folder ZIPs are now split per course AND per language (Chris, 2026-11-22; CLAUDE.md rule 18):
+# each holds the mood board PSD + Inspo_Images/ + RAW_Images/ + a READ-ME + the course/language
+# PowerPoint presentation template (Step 07). EN zip downloads in #top, ES in #espanol.
 MOODBOARD_EXAMPLE=f"{SITE}/assets/images/important-person/mood-board-example-v2.jpg"  # Mr. Silva's finished mood board (David Silva, Father): FULL-WIDTH on the Step 03 "Find Reference Images" card (Chris 2026-10-21: span the page; the float was too small to read the details)
 ENV_EXAMPLES=[
  ("env-portrait-metal-worker.jpg","A metalworker in his workshop","Un herrero en su taller"),
@@ -106,47 +113,50 @@ def env_slider(es):
       f'{cards}</div>')
     return hintline+scroll
 
-def project_downloads(es):
-    # ORANGE Downloads section on the Overview: the Important_Person project-folder zip.
+def project_downloads(es, zip_url):
+    # ORANGE Downloads section on the Overview: the per-course, per-language Important_Person
+    # project-folder zip (mood board PSD + Inspo_Images + RAW_Images + the PowerPoint template).
     heading="Descarga Tu Carpeta del Proyecto" if es else "Download Your Project Folder"
     if es:
-        lead="Descarga la carpeta del proyecto Important_Person. Trae tu plantilla de mood board y dos carpetas, Inspo_Images y RAW_Images, donde ir&aacute;n tus im&aacute;genes. La usar&aacute;s en el Paso 03."
-        label="Carpeta del Proyecto Important_Person (ZIP)"
+        lead="Descarga la carpeta de tu proyecto. Trae tu plantilla de mood board, dos carpetas (Inspo_Images y RAW_Images) para tus im&aacute;genes, y tu plantilla de presentaci&oacute;n de PowerPoint. La usas durante todo el proyecto."
+        label="Carpeta del Proyecto (ZIP)"
         note_t="Despu&eacute;s de que se descargue, descompr&iacute;mela y mueve la carpeta Important_Person a OneDrive &rarr; Carpeta de Fotograf&iacute;a. Esa es tu carpeta para todo este proyecto."
     else:
-        lead="Download the Important_Person project folder. It holds your mood board template and two folders, Inspo_Images and RAW_Images, where your images will go. You use it on Step 03."
-        label="Important_Person Project Folder (ZIP)"
+        lead="Download your project folder. It holds your mood board template, two folders (Inspo_Images and RAW_Images) for your images, and your PowerPoint presentation template. You use it across the whole project."
+        label="Important Person Project Folder (ZIP)"
         note_t="After it downloads, unzip it and move the Important_Person folder into OneDrive &rarr; Photography Folder. That is your folder for this whole project."
     return ('<div style="background:linear-gradient(180deg,rgba(255,107,26,0.12) 0%,rgba(255,107,26,0.03) 100%);border:1px solid rgba(255,107,26,0.30);border-left:6px solid #FF6B1A;padding:30px;overflow:hidden;position:relative;margin-bottom:24px;">'
       + section_header(DL_ICON, heading, "#FF6B1A", "#ffb27c")
       + para(lead)
-      + '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">' + dl_link(MOODBOARD_ZIP, label, row=True) + '</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">' + dl_link(zip_url, label, row=True) + '</div>'
       + note_orange(note_t) + '</div>')
 
-def moodboard_downloads(es):
+def moodboard_downloads(es, zip_url):
     # ORANGE Downloads section repeated on STEP 03 (Chris 2026-10-21): students overlooked the Step 01
     # download and could not find the PSD, so the project folder + a breakdown of its contents + how to
     # open the PSD template live here too, right before they gather images and build.
     if es:
         heading="Descarga la Carpeta del Proyecto"
         already="&iquest;Ya descargaste la carpeta del proyecto en el Paso 01? Entonces usa esa. No necesitas descargarla otra vez."
-        lead="Si todav&iacute;a no la descargaste, obtenla con el bot&oacute;n de abajo. La carpeta del proyecto Important_Person tiene todo lo que necesitas para hacer tu mood board. Adentro encontrar&aacute;s:"
+        lead="Si todav&iacute;a no la descargaste, obtenla con el bot&oacute;n de abajo. La carpeta de tu proyecto tiene todo lo que necesitas para hacer tu mood board. Adentro encontrar&aacute;s:"
         items=[
             ("Carpeta Inspo_Images:","aqu&iacute; guardas las seis im&aacute;genes de ejemplo que encuentras en internet."),
             ("Carpeta RAW_Images:","aqu&iacute; ir&aacute;n tus propias fotos cuando las captures m&aacute;s adelante."),
             ("Important_Person_Mood_Board.psd:","es tu plantilla de mood board. <strong>Haz doble clic en este archivo</strong> para abrirlo en Photoshop y empezar tu tablero."),
+            ("Tu plantilla de PowerPoint:","la usar&aacute;s hasta el final, en el Paso 07, para presentar tu ensayo fotogr&aacute;fico."),
         ]
-        label="Carpeta del Proyecto Important_Person (ZIP)"
+        label="Carpeta del Proyecto (ZIP)"
     else:
         heading="Download the Project Folder"
         already="Already downloaded the project folder on Step 01? Then use that one. You do not need to download it again."
-        lead="If you have not downloaded it yet, grab it from the button at the bottom. The Important_Person project folder holds everything you need to make your mood board. Inside you will find:"
+        lead="If you have not downloaded it yet, grab it from the button at the bottom. Your project folder holds everything you need to make your mood board. Inside you will find:"
         items=[
             ("Inspo_Images folder:","this is where you save the six example images you find online."),
             ("RAW_Images folder:","this is where your own photos will go when you capture them later."),
             ("Important_Person_Mood_Board.psd:","this is your mood board template. <strong>Double-click this file</strong> to open it in Photoshop and start your board."),
+            ("Your PowerPoint template:","you use it at the very end, in Step 07, to present your photo essay."),
         ]
-        label="Important_Person Project Folder (ZIP)"
+        label="Important Person Project Folder (ZIP)"
     prominent=('<div style="background:rgba(255,107,26,0.18);border:1px solid rgba(255,107,26,0.45);border-left:5px solid #FF6B1A;padding:14px 18px;margin:2px 0 18px;overflow:hidden;">'
       f'<span style="font-size:13.5pt;color:#ffd9bf;line-height:1.5;"><strong>{already}</strong></span></div>')
     return ('<div style="background:linear-gradient(180deg,rgba(255,107,26,0.12) 0%,rgba(255,107,26,0.03) 100%);border:1px solid rgba(255,107,26,0.30);border-left:6px solid #FF6B1A;padding:30px;overflow:hidden;position:relative;margin-bottom:24px;">'
@@ -154,7 +164,7 @@ def moodboard_downloads(es):
       + prominent
       + para(lead)
       + bullets(items, accent="#FF6B1A")
-      + '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">' + dl_link(MOODBOARD_ZIP, label, row=True) + '</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">' + dl_link(zip_url, label, row=True) + '</div>'
       + '</div>')
 
 def pnote(t):
@@ -195,6 +205,44 @@ def lens_table(es):
       f'<thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>')
     return f'<div class="silva-scroll" style="overflow-x:auto;overflow-y:hidden;padding-bottom:8px;">{table}</div>'
 
+def ip_deck_showcase(es, deck_preview, p2):
+    # PURPLE Resources card on Step 07: previews the PowerPoint template and lists its pages.
+    # Photo 2 adds the "My Lighting & Process" page before the reflection.
+    heading="Tu Plantilla de PowerPoint" if es else "Your PowerPoint Template"
+    if es:
+        lead="Usa esta plantilla de 16:9 como tu punto de partida. Tiene todo lo que necesitas:"
+        items=[
+            ("P&aacute;gina de portada:","una foto de tu persona importante, un autorretrato tuyo, y tu nombre, periodo y curso."),
+            ("P&aacute;gina de retrato ambiental:","tu Imagen 1, tu persona en su propio espacio."),
+            ("Dos p&aacute;ginas de apoyo:","tu Imagen 2 e Imagen 3, tu persona en acci&oacute;n."),
+        ]
+        if p2:
+            items.append(("P&aacute;gina de Iluminaci&oacute;n y Proceso:","c&oacute;mo iluminaste y diste forma a la luz en cada imagen. Esta p&aacute;gina es tu nivel de Fotograf&iacute;a 2."))
+        items.append(("P&aacute;gina de reflexi&oacute;n:","la p&aacute;gina final, donde dices qui&eacute;n es tu persona y por qu&eacute; la elegiste."))
+        inside="La plantilla ya est&aacute; dentro de la carpeta del proyecto que descargaste en el Resumen."
+        cap=("Las seis p&aacute;ginas: portada, retrato ambiental, dos im&aacute;genes de apoyo, tu p&aacute;gina de iluminaci&oacute;n y la reflexi&oacute;n." if p2
+             else "Las cinco p&aacute;ginas: portada, retrato ambiental, dos im&aacute;genes de apoyo y la reflexi&oacute;n.")
+    else:
+        lead="Use this 16:9 template as your starting point. It has everything you need:"
+        items=[
+            ("Cover page:","a photo of your important person, a self-portrait of you, and your name, period, and course."),
+            ("Environmental portrait page:","your Image 1, your person in their own space."),
+            ("Two supporting image pages:","your Image 2 and Image 3, your person in action."),
+        ]
+        if p2:
+            items.append(("My Lighting &amp; Process page:","how you lit and shaped the light on each image. This page is your Photography 2 level."))
+        items.append(("Reflection page:","the closing page, where you say who your person is and why you chose them."))
+        inside="The template is already inside the project folder you downloaded on the Overview."
+        cap=("All six pages: cover, environmental portrait, two supporting images, your lighting page, and the reflection." if p2
+             else "All five pages: cover, environmental portrait, two supporting images, and the reflection.")
+    alt=("Un vistazo de la plantilla de PowerPoint de la Persona Importante" if es
+         else "A preview of the Important Person PowerPoint template: cover, the photo essay pages, and the reflection")
+    inner=(para(lead)+bullets(items,accent="#8b5cf6")
+      + (framed(deck_preview, alt)
+         + f'<div style="font-size:11pt;color:#80e0e0;text-align:center;margin-top:8px;opacity:0.9;line-height:1.45;">{cap}</div>' if HAVE_DECK_PREVIEW else "")
+      + para(inside))
+    return resources_card(heading, inner, es)
+
 def build(course):
     p2 = (course == "photo2")
     PROJNUM = "01"  # Important Person is each course's FIRST project (a project, not a module)
@@ -208,7 +256,16 @@ def build(course):
     S3=f"{course}-important-person-step03-mood-board.html"
     S4=f"{course}-important-person-step04-storyboard.html"
     S5=f"{course}-important-person-step05-capture-contact.html"
+    S6=f"{course}-important-person-step06-cull-edit.html"
+    S7=f"{course}-important-person-step07-present-reflect.html"
     S5_FLOAT=f"{IMGDIR}/capture-float-v1.jpg"
+    S6_FLOAT=f"{IMGDIR}/cull-float-v1.jpg"
+    S7_FLOAT=f"{IMGDIR}/present-float-v1.jpg"
+    CL_SHORT="Photo 2" if p2 else "Photo 1"
+    cnum = "2" if p2 else "1"
+    ZIP_EN=f"{TPL_DIR}/Important-Person-Photo-{cnum}-Project-Folder-EN.zip"
+    ZIP_ES=f"{TPL_DIR}/Important-Person-Photo-{cnum}-Project-Folder-ES.zip"
+    DECK_PREVIEW=f"{IP_IMG}/deck-preview-{course}-v1.jpg"
 
     def nav(current,dots,stepnav):
         return ('      <div class="silva-breadcrumb">\n'
@@ -221,7 +278,7 @@ def build(course):
                 '      <div class="silva-nav-spacer"></div>\n'
                 f'      <div class="silva-dots" aria-label="Module progress">{dots}</div>\n'
                 f'      <div class="silva-step-nav">{stepnav}</div>')
-    HREFS=[OVER,S2,S3,S4,S5]; TITLES=[("1","Step 01"),("2","Step 02"),("3","Step 03"),("4","Step 04"),("5","Step 05")]
+    HREFS=[OVER,S2,S3,S4,S5,S6,S7]; TITLES=[("1","Step 01"),("2","Step 02"),("3","Step 03"),("4","Step 04"),("5","Step 05"),("6","Step 06"),("7","Step 07")]
     def dots_for(ai):
         return "".join(dot("" if i==ai else HREFS[i], lab, title, i==ai, module=False) for i,(lab,title) in enumerate(TITLES))
 
@@ -246,7 +303,7 @@ def build(course):
         en+=card("A NOTE FROM MR. SILVA","Who I Would Have Chosen",
             para("If I had done this project back in high school, I would have chosen <strong>Mr. Garcia</strong>. He was my teacher, and he was there for me through a hard, tumultuous time in my childhood. He still mentors me today, but the moment to tell this story was back then, when he was actively my teacher and in my corner every day. That is exactly why you choose someone who is in your life and holding you up <strong>right now</strong>.")
             + note("Your three images will be all new: thoughtful, creative, and intentional photos you plan and capture with the school camera kit, made just for this project. Every image is new work, not old pictures pulled from your camera roll."))
-        en+=project_downloads(False)
+        en+=project_downloads(False, ZIP_EN)
         en+=card("WORK LIKE A PHOTOJOURNALIST","Tell the Truth With Your Camera",
             para("A <strong>photojournalist</strong> tells a true story with honest photos. They do not fake it. They capture real moments as they happen, and that is what makes the photos powerful.")
             + para("Do the same here. Show your person as they really are, doing what they really do. The most moving image is almost always the most honest one."))
@@ -264,12 +321,14 @@ def build(course):
             ])
             + note("Your person does not have to be a coach. A cook in their kitchen, a mechanic in the shop, an abuela at the stove, a musician on a stage, anyone with a space and a craft works. Pick someone you can be with while they do their thing, then plan your own three photos the same way: who they are, them in action up close, then the wide moment."))
         en+=card("HOW THIS PROJECT WORKS","From an Idea to a Photo Story",
-            para("You are on Step 01 now: read this page so you understand the project. Here is what comes next.")
+            para("You are on Step 01 now: read this page so you understand the project. Here are all seven steps, start to finish.")
             + bullets([
                 ("Step 02 &middot; Choose Your Person:","in your journal, brainstorm three important people, with why you are considering each one and how they impacted your life, then pick the one with the strongest story."),
                 ("Step 03 &middot; Mood Board:","pick your person, find six example photos online that show the look you want, then design your mood board."),
                 ("Step 04 &middot; Storyboard &amp; Treatment:","plan your three images on paper. Sketch each one and write its full plan: composition, focal length, aperture, and lighting."),
-                ("Coming next:","with your plan ready, you will photograph your important person and edit your series. New steps will appear here in this project."),
+                ("Step 05 &middot; Capture &amp; Contact:","photograph your series with the school camera kit, offload your full take, and build a 12-up contact sheet."),
+                ("Step 06 &middot; Cull &amp; Edit:","select your three strongest images, give them a clean edit, and turn in a 6-up contact sheet with your final three."),
+                ("Step 07 &middot; Present &amp; Reflect:","build your PowerPoint, present your photo essay to the class, and finish with your reflection on the closing page."),
             ]))
         en+=resources_card("Key Words",
             vocab_grid("On the Quiz",
@@ -296,7 +355,7 @@ def build(course):
         es+=card("UNA NOTA DEL SR. SILVA","A Qui&eacute;n Habr&iacute;a Elegido Yo",
             para("Si hubiera hecho este proyecto en la prepa, habr&iacute;a elegido al <strong>Sr. Garcia</strong>. Fue mi maestro, y estuvo conmigo durante una &eacute;poca dif&iacute;cil y dolorosa de mi ni&ntilde;ez. Todav&iacute;a es mi mentor hoy, pero el momento de contar esta historia era entonces, cuando era activamente mi maestro y estaba conmigo cada d&iacute;a. Por eso eliges a alguien que est&eacute; en tu vida y te sostenga <strong>ahora mismo</strong>.")
             + note("Tus tres im&aacute;genes ser&aacute;n todas nuevas: fotos pensadas, creativas e intencionales que planeas y capturas con el kit de c&aacute;mara de la escuela, hechas solo para este proyecto. Cada imagen es trabajo nuevo, no fotos viejas sacadas de tu galer&iacute;a."))
-        es+=project_downloads(True)
+        es+=project_downloads(True, ZIP_ES)
         es+=card("TRABAJA COMO FOTOPERIODISTA","Di la Verdad con Tu C&aacute;mara",
             para("Un <strong>fotoperiodista</strong> cuenta una historia verdadera con fotos honestas. No finge. Captura momentos reales tal como pasan, y eso es lo que hace poderosas a las fotos.")
             + para("Haz lo mismo aqu&iacute;. Muestra a tu persona tal como es, haciendo lo que de verdad hace. La imagen que m&aacute;s conmueve casi siempre es la m&aacute;s honesta."))
@@ -314,12 +373,14 @@ def build(course):
             ])
             + note("Tu persona no tiene que ser un entrenador. Un cocinero en su cocina, un mec&aacute;nico en el taller, una abuela en la estufa, un m&uacute;sico en un escenario, cualquiera con un espacio y un oficio sirve. Elige a alguien con quien puedas estar mientras hace lo suyo, y luego planea tus propias tres fotos igual: qui&eacute;n es, en acci&oacute;n de cerca, y luego el momento abierto."))
         es+=card("C&Oacute;MO FUNCIONA ESTE PROYECTO","De una Idea a una Historia en Fotos",
-            para("Est&aacute;s en el Paso 01 ahora: lee esta p&aacute;gina para entender el proyecto. Esto es lo que sigue.")
+            para("Est&aacute;s en el Paso 01 ahora: lee esta p&aacute;gina para entender el proyecto. Aqu&iacute; est&aacute;n los siete pasos, de principio a fin.")
             + bullets([
                 ("Paso 02 &middot; Elige a Tu Persona:","en tu diario, haz una lluvia de ideas de tres personas importantes, con por qu&eacute; consideras a cada una y c&oacute;mo impactaron tu vida, luego elige la de la historia m&aacute;s fuerte."),
                 ("Paso 03 &middot; Mood Board:","elige a tu persona, busca seis fotos de ejemplo en internet que muestren el estilo que quieres y dise&ntilde;a tu mood board."),
                 ("Paso 04 &middot; Storyboard y Tratamiento:","planea tus tres im&aacute;genes en papel. Dibuja cada una y escribe su plan completo: composici&oacute;n, distancia focal, apertura e iluminaci&oacute;n."),
-                ("Lo que sigue:","con tu plan listo, fotografiar&aacute;s a tu persona importante y editar&aacute;s tu serie. Los nuevos pasos aparecer&aacute;n aqu&iacute; en este proyecto."),
+                ("Paso 05 &middot; Captura y Contacto:","fotograf&iacute;a tu serie con el kit de c&aacute;mara de la escuela, descarga tu toma completa y arma una hoja de contactos de 12."),
+                ("Paso 06 &middot; Selecciona y Edita:","elige tus tres im&aacute;genes m&aacute;s fuertes, dales una edici&oacute;n limpia y entrega una hoja de contactos de 6 con tus tres finales."),
+                ("Paso 07 &middot; Presenta y Reflexiona:","arma tu PowerPoint, presenta tu ensayo fotogr&aacute;fico a la clase y termina con tu reflexi&oacute;n en la p&aacute;gina final."),
             ]))
         es+=resources_card("Palabras Clave",
             vocab_grid("En el Examen",
@@ -406,7 +467,7 @@ def build(course):
             en+=card("YOUR LIGHTING","Work With the Light You Have",
                 para("In Photography 1, you are <strong>not required</strong> to use off-camera flash, strobes, or modifiers. Work with the natural light in your person&rsquo;s space. Real, honest light is part of telling a true story.")
                 + para("If you want to push for higher-quality images, <strong>reflectors and scrims</strong> are available to bounce light into shadows or soften harsh sun. Use them if they help your photo, they are optional for you. Let your research and mood board show the light you can actually work with."))
-        en+=moodboard_downloads(False)
+        en+=moodboard_downloads(False, ZIP_EN)
         en+=card("FIND EXAMPLE IMAGES / COLLECT YOUR INSPO","Find Example Images Online",
             para("In Step 02 you brainstormed three people. Now <strong>pick the one</strong> with the strongest story, the person you will actually photograph, and focus on them. Then <strong>search the internet</strong> for <strong>six example photos</strong> that match the kind of images you want to make for your three photo series, two options for each of your three photos:")
             + bullets([
@@ -446,7 +507,7 @@ def build(course):
             es+=card("TU ILUMINACI&Oacute;N","Trabaja con la Luz que Tienes",
                 para("En Fotograf&iacute;a 1, <strong>no est&aacute;s obligado</strong> a usar flash fuera de c&aacute;mara, estrobos ni modificadores. Trabaja con la luz natural del espacio de tu persona. La luz real y honesta es parte de contar una historia verdadera.")
                 + para("Si quieres lograr im&aacute;genes de mayor calidad, hay <strong>reflectores y scrims</strong> disponibles para rebotar luz hacia las sombras o suavizar el sol fuerte. &Uacute;salos si ayudan a tu foto, para ti son opcionales. Deja que tu investigaci&oacute;n y tu mood board muestren la luz con la que de verdad puedes trabajar."))
-        es+=moodboard_downloads(True)
+        es+=moodboard_downloads(True, ZIP_ES)
         es+=card("BUSCA IM&Aacute;GENES DE EJEMPLO / RE&Uacute;NE TU INSPO","Busca Im&aacute;genes de Ejemplo en Internet",
             para("En el Paso 02 pensaste en tres personas. Ahora <strong>elige a la que tenga la historia m&aacute;s fuerte</strong>, la que de verdad vas a fotografiar, y enf&oacute;cate en ella. Luego <strong>busca en internet</strong> <strong>seis fotos de ejemplo</strong> que se parezcan al tipo de im&aacute;genes que quieres hacer para tu serie de tres fotos, dos opciones para cada una de tus tres fotos:")
             + bullets([
@@ -625,11 +686,222 @@ def build(course):
             pnote('&iquest;Necesitas el ajuste 12-Up? <a href="'+CS_INSTALL_VIDEO+'" target="_blank" rel="noopener" style="color:#c4b5fd;"><strong>Mira el video de instalaci&oacute;n</strong></a>, luego agr&eacute;galo a Lightroom Classic &rarr; m&oacute;dulo Print. Los configuraste en el m&oacute;dulo Image Series.'), True)
         es+=next_up("A CONTINUACI&Oacute;N &middot; PASO 06 - Selecciona y Edita","Despu&eacute;s eliges tu toma completa hasta tus tres im&aacute;genes m&aacute;s fuertes, les das una edici&oacute;n ligera y entregas una hoja de contactos de 6 con tus tres finales.")
 
-        stepnav=f'<a href="{S4}" class="silva-step-btn">&#8592; Step 04</a>'
-        bottom=f'<div class="silva-bottom-nav"><a href="{S4}" class="silva-bottom-btn">&#8592; Step 04</a><span></span></div>'
+        stepnav=f'<a href="{S4}" class="silva-step-btn">&#8592; Step 04</a> <a href="{S6}" class="silva-step-btn">Step 06 &#8594;</a>'
+        bottom=f'<div class="silva-bottom-nav"><a href="{S4}" class="silva-bottom-btn">&#8592; Step 04</a><a href="{S6}" class="silva-bottom-btn">Step 06 &#8594;</a></div>'
         return wrap_page(f"Step 5: Capture and Contact | The Important Person Project | {CL_EN} | PVHS", nav("Step 05",dots_for(4),stepnav), top_wrap(en,es), bottom)
 
-    for fname,gen in [(OVER,overview),(S2,step02),(S3,step03),(S4,step04),(S5,step05)]:
+    # ================= STEP 06: Cull & Edit (select the three, edit, 6-up contact sheet) =================
+    def step06():
+        en=banner(f"Project {PROJNUM} &bull; Step 06","Cull &amp; Edit",
+            "Select your three strongest images, give them a clean edit, and build a 6-up contact sheet.",
+            "#espanol","Clic para Espa&ntilde;ol", HICON_DESIGN)
+        en+=card("STEP 06 &middot; CHOOSE AND EDIT","Select Your Final Three, Then Edit",
+            (float_right(S6_FLOAT,"A student choosing three photos from a full take on screen","Cull down to the three photos that tell your story best.") if HAVE_S6_FLOAT else "")
+            + para("You captured a full take. Now you <strong>cull</strong>, which means you select your strongest work and let the rest go. Choose the <strong>three images</strong> that tell your story best: your environmental portrait, your close action, and your wide action.")
+            + para("Then <strong>edit</strong> your three selections in Lightroom. Set the exposure, contrast, and color so each photo looks its best and the three feel like one honest set.")
+            + note("Pick the three that work together as a story, not just three photos you like. One portrait, one close, one wide."))
+        en+=deliverables_box(False,
+            [("3 edited images (high-resolution JPG):","your three final selections, edited in Lightroom and exported as high-resolution JPGs."),
+             ("1 contact sheet (high-resolution JPG):","a 6-up contact sheet with your three edited images on it, printed to file as a high-resolution JPG.")], files=4)
+        en+=card("CULL YOUR TAKE","Select Your Three Strongest Images",
+            para("Work in Lightroom Classic to find your best three.")
+            + steps([
+                ("Look at your whole take.","In the Library, click through every photo. Compare them, do not just grab the first ones."),
+                ("Flag your favorites.","Press P to flag a photo. Flag more than three at first, then narrow down."),
+                ("Choose your final three.","One environmental portrait, one close action, and one wide action: the three that tell your story best together."),
+            ])
+            + note("Remember: these are your <strong>selections</strong>, the three strongest images, not just the first three you took."))
+        en+=card("EDIT YOUR THREE","Give Them a Clean Edit",
+            para("In the Develop module, edit each of your three images so they look their best and feel like one set.")
+            + bullets([
+                ("Set exposure and contrast:","get the brightness right, then add contrast so the photo has depth."),
+                ("Fix the color:","set a clean white balance and let the real colors of the moment come through."),
+                ("Keep it honest:","edit to make your photo stronger, not to fake it. Your story is true, so keep it real."),
+            ])
+            + (note("<strong>Photo 2:</strong> edit to honor the light you shaped. Keep your off-camera lighting looking clean and intentional, so the work you put into it shows.") if p2 else ""))
+        en+=card("EXPORT AND NAME YOUR FILES","Export High-Resolution JPGs",
+            para("Export your final three as high-resolution JPGs, named by what each photo is, so your teacher knows your work.")
+            + steps([
+                ("Select your three edited photos.","In the Library, click all three."),
+                ("Export as JPG.","File &rarr; Export. Set the format to JPEG and the quality high."),
+                ("Name them by last name and image.","LastName_First_EnvironmentalPortrait.jpg, LastName_First_CloseAction.jpg, LastName_First_WideAction.jpg."),
+                ("Upload all three.","Upload your three edited JPG files to this Canvas assignment."),
+            ]))
+        en+=card("BUILD YOUR CONTACT SHEET","Make a 6-Up Contact Sheet",
+            para("Last, make a <strong>6-up contact sheet</strong> with your three edited images on it. This shows your three final photos together on one page.")
+            + steps([
+                ("Load your three edited images.","In Lightroom Classic, select your three final edited photos in the Library."),
+                ("Open the Print module and pick the 6-Up Contact Sheet preset.","If you do not see it, install it first (see the resource below)."),
+                ("Print to file as a JPG.","Click Print to File. The preset already saves a high-resolution JPG, so you never choose the format."),
+                ("Name it and upload.","Name it <strong>6 Up Important Person</strong> plus your name, like <strong>6 Up Important Person Jane Smith</strong>. Then upload the JPG to this Canvas assignment."),
+            ])
+            + cs_note_6up(False))
+        en+=resources_card("Contact Sheet Preset",
+            pnote('Need the 6-Up preset? <a href="'+CS_INSTALL_VIDEO+'" target="_blank" rel="noopener" style="color:#c4b5fd;"><strong>Watch the install video</strong></a>, then add it to Lightroom Classic &rarr; Print module. You set these up back in the Image Series module.'), False)
+        en+=next_up("UP NEXT &middot; STEP 07 - Present &amp; Reflect","Build your PowerPoint, present your photo essay to the class, and finish with your reflection.")
+
+        es=banner(f"Proyecto {PROJNUM} &bull; Paso 06","Selecciona y Edita",
+            "Elige tus tres im&aacute;genes m&aacute;s fuertes, dales una edici&oacute;n limpia y arma una hoja de contactos de 6.",
+            "#top","Back to English", HICON_DESIGN)
+        es+=card("PASO 06 &middot; ELIGE Y EDITA","Selecciona Tus Tres Finales y Luego Edita",
+            (float_right(S6_FLOAT,"Una estudiante eligiendo tres fotos de una toma completa en la pantalla","Selecciona las tres fotos que mejor cuentan tu historia.") if HAVE_S6_FLOAT else "")
+            + para("Capturaste una toma completa. Ahora <strong>seleccionas</strong>, que significa elegir tu trabajo m&aacute;s fuerte y dejar ir el resto. Elige las <strong>tres im&aacute;genes</strong> que mejor cuentan tu historia: tu retrato ambiental, tu acci&oacute;n cercana y tu acci&oacute;n abierta.")
+            + para("Luego <strong>edita</strong> tus tres selecciones en Lightroom. Ajusta la exposici&oacute;n, el contraste y el color para que cada foto se vea lo mejor posible y las tres se sientan como un solo conjunto honesto.")
+            + note("Elige las tres que funcionen juntas como una historia, no solo tres fotos que te gustan. Un retrato, una cercana, una abierta."))
+        es+=deliverables_box(True,
+            [("3 im&aacute;genes editadas (JPG de alta resoluci&oacute;n):","tus tres selecciones finales, editadas en Lightroom y exportadas como JPG de alta resoluci&oacute;n."),
+             ("1 hoja de contactos (JPG de alta resoluci&oacute;n):","una hoja de contactos de 6 con tus tres im&aacute;genes editadas, impresa a archivo como JPG de alta resoluci&oacute;n.")], files=4)
+        es+=card("SELECCIONA TU TOMA","Elige Tus Tres Im&aacute;genes M&aacute;s Fuertes",
+            para("Trabaja en Lightroom Classic para encontrar tus mejores tres.")
+            + steps([
+                ("Mira toda tu toma.","En la Biblioteca, revisa cada foto. Compara, no solo tomes las primeras."),
+                ("Marca tus favoritas.","Presiona P para marcar una foto. Marca m&aacute;s de tres al principio y luego reduce."),
+                ("Elige tus tres finales.","Un retrato ambiental, una acci&oacute;n cercana y una acci&oacute;n abierta: las tres que mejor cuentan tu historia juntas."),
+            ])
+            + note("Recuerda: estas son tus <strong>selecciones</strong>, las tres im&aacute;genes m&aacute;s fuertes, no solo las primeras tres que tomaste."))
+        es+=card("EDITA TUS TRES","Dales una Edici&oacute;n Limpia",
+            para("En el m&oacute;dulo Develop (Revelar), edita cada una de tus tres im&aacute;genes para que se vean lo mejor posible y se sientan como un conjunto.")
+            + bullets([
+                ("Ajusta exposici&oacute;n y contraste:","deja bien el brillo, luego agrega contraste para que la foto tenga profundidad."),
+                ("Corrige el color:","pon un balance de blancos limpio y deja que salgan los colores reales del momento."),
+                ("Mant&eacute;nlo honesto:","edita para hacer m&aacute;s fuerte tu foto, no para fingirla. Tu historia es verdadera, as&iacute; que mant&eacute;nla real."),
+            ])
+            + (note("<strong>Foto 2:</strong> edita para honrar la luz que creaste. Mant&eacute;n tu luz fuera de c&aacute;mara limpia e intencional, para que se note el trabajo que hiciste.") if p2 else ""))
+        es+=card("EXPORTA Y NOMBRA TUS ARCHIVOS","Exporta JPG de Alta Resoluci&oacute;n",
+            para("Exporta tus tres finales como JPG de alta resoluci&oacute;n, nombradas por lo que es cada foto, para que tu maestro reconozca tu trabajo.")
+            + steps([
+                ("Selecciona tus tres fotos editadas.","En la Biblioteca, haz clic en las tres."),
+                ("Exporta como JPG.","File (Archivo) &rarr; Export (Exportar). Pon el formato en JPEG y la calidad alta."),
+                ("N&oacute;mbralas por apellido e imagen.","LastName_First_EnvironmentalPortrait.jpg, LastName_First_CloseAction.jpg, LastName_First_WideAction.jpg."),
+                ("Sube las tres.","Sube tus tres archivos JPG editados a esta tarea de Canvas."),
+            ]))
+        es+=card("ARMA TU HOJA DE CONTACTOS","Haz una Hoja de Contactos de 6",
+            para("Por &uacute;ltimo, haz una <strong>hoja de contactos de 6</strong> con tus tres im&aacute;genes editadas. Muestra tus tres fotos finales juntas en una p&aacute;gina.")
+            + steps([
+                ("Carga tus tres im&aacute;genes editadas.","En Lightroom Classic, selecciona tus tres fotos finales editadas en la Biblioteca."),
+                ("Abre el m&oacute;dulo Print y elige el ajuste 6-Up Contact Sheet.","Si no lo ves, inst&aacute;lalo primero (mira el recurso de abajo)."),
+                ("Imprime a archivo como JPG.","Haz clic en Print to File (Imprimir a archivo). El ajuste ya guarda un JPG de alta resoluci&oacute;n, as&iacute; que nunca eliges el formato."),
+                ("N&oacute;mbrala y s&uacute;bela.","N&oacute;mbrala <strong>6 Up Important Person</strong> y tu nombre, como <strong>6 Up Important Person Jane Smith</strong>. Luego sube el JPG a esta tarea de Canvas."),
+            ])
+            + cs_note_6up(True))
+        es+=resources_card("Ajuste de Hoja de Contactos",
+            pnote('&iquest;Necesitas el ajuste 6-Up? <a href="'+CS_INSTALL_VIDEO+'" target="_blank" rel="noopener" style="color:#c4b5fd;"><strong>Mira el video de instalaci&oacute;n</strong></a>, luego agr&eacute;galo a Lightroom Classic &rarr; m&oacute;dulo Print. Los configuraste en el m&oacute;dulo Image Series.'), True)
+        es+=next_up("A CONTINUACI&Oacute;N &middot; PASO 07 - Presenta y Reflexiona","Arma tu PowerPoint, presenta tu ensayo fotogr&aacute;fico a la clase y termina con tu reflexi&oacute;n.")
+
+        stepnav=f'<a href="{S5}" class="silva-step-btn">&#8592; Step 05</a> <a href="{S7}" class="silva-step-btn">Step 07 &#8594;</a>'
+        bottom=f'<div class="silva-bottom-nav"><a href="{S5}" class="silva-bottom-btn">&#8592; Step 05</a><a href="{S7}" class="silva-bottom-btn">Step 07 &#8594;</a></div>'
+        return wrap_page(f"Step 6: Cull and Edit | The Important Person Project | {CL_EN} | PVHS", nav("Step 06",dots_for(5),stepnav), top_wrap(en,es), bottom)
+
+    # ================= STEP 07: Present & Reflect (finish the PowerPoint, present, reflect) =================
+    def step07():
+        # Build the PowerPoint build-steps and present-steps, branching the lighting page for Photo 2.
+        build_steps_en=[
+            ("Fill the cover page.","Add a photo of your important person, a self-portrait of you, and your name, period, and course."),
+            ("Place your three photos.","Put your environmental portrait, your close action, and your wide action each on its own page, and write a short caption that tells that part of the story."),
+        ]
+        if p2: build_steps_en.append(("Fill your lighting and process page.","Tell how you lit each image: which lights you used, where you placed them, and how shaping the light raised your work to a Photography 2 level."))
+        build_steps_en+=[
+            ("Fill the reflection page.","Answer the reflection questions on the closing page."),
+            ("Export a PDF and upload.","In PowerPoint, go to File &gt; Export and choose PDF, then upload the PDF to this Canvas assignment."),
+        ]
+        present_en=[
+            ("Introduce your person:","who they are and how they are part of your life right now."),
+            ("Walk through your three photos:","say what each one shows: who they are, them up close, and the wider moment."),
+        ]
+        if p2: present_en.append(("Explain your lighting:","show how you shaped the light and why it made your photos stronger."))
+        present_en.append(("End with your reflection:","why you chose them, and what you want people to feel."))
+
+        en=banner(f"Project {PROJNUM} &bull; Step 07","Present &amp; Reflect",
+            "Build your PowerPoint, present your photo essay to the class, and finish with your reflection.",
+            "#espanol","Clic para Espa&ntilde;ol", HICON_REFLECT)
+        en+=card("STEP 07 &middot; FINISH AND PRESENT","Tell Your Story, Out Loud",
+            (float_right(S7_FLOAT,"A student presenting their three photo essay to the class","Present your three photos and tell your person&rsquo;s story.") if HAVE_S7_FLOAT else "")
+            + para("Time to bring it all together. You will finish your <strong>PowerPoint</strong>, present your three photo essay to the class, and turn in a PDF. This is where your whole project comes to life.")
+            + para("Your PowerPoint shows your three photos together, so everyone can see the story you told and feel why this person matters to you."))
+        en+=deliverables_box(False,
+            [("Your finished PowerPoint, exported as a PDF:", ("finish every page (cover, your three photos, your lighting and process page, and the reflection), export it as a PDF, and upload the PDF to this Canvas assignment. You also present your PowerPoint to the class." if p2 else "finish every page (cover, your three photos, and the reflection), export it as a PDF, and upload the PDF to this Canvas assignment. You also present your PowerPoint to the class."))])
+        en+=ip_deck_showcase(False, DECK_PREVIEW, p2)
+        en+=card("BUILD YOUR POWERPOINT","Add Your Photos and Your Words",
+            para("Open the PowerPoint template from your project folder and fill it in.")
+            + steps(build_steps_en))
+        if p2:
+            en+=card("PHOTO 2 &middot; YOUR LIGHTING PAGE","Reflect on How You Used Light",
+                para("In Photography 2, lighting is what lifts your work above Photography 1. Your PowerPoint has a <strong>My Lighting and Process</strong> page just for this. Use it to reflect on how you brought light into your captures.")
+                + bullets([
+                    ("What you used:","which lights did you use: a reflector, the Godox AD200 Pro II strobe, the Smallrig 25W RGB panel, or a combination?"),
+                    ("How you shaped it:","where did you place your light, and how did you shape it for each image?"),
+                    ("Why it matters:","how did lighting your images on purpose make them stronger than natural-light photos?"),
+                ])
+                + note("This is your Photography 2 edge. Photography 1 works with the light that is already there. You create and shape your own light, and your reflection should show that you did."))
+        en+=card("PRESENT TO THE CLASS","Share Your Photo Essay Out Loud",
+            para("Present your photo essay to the class. Keep it short and clear, about <strong>2 to 3 minutes</strong>.")
+            + bullets(present_en)
+            + note("Speak clearly and look up at your classmates. You know this person and this story better than anyone in the room."))
+        en+=card("REFLECTION &middot; CLOSING PAGE","Finish With an Honest Reflection",
+            para("Your last page is your <strong>reflection</strong>. Answer these in a few honest sentences:")
+            + bullets([
+                ("Who they are:","who is your important person, and how are they part of your life right now?"),
+                ("Why you chose them:","why did you choose this person for your photo essay?"),
+                ("What you want people to feel:","what do you want people to feel about them when they see your three photos?"),
+            ]))
+        en+=next_up("YOU DID IT &middot; PROJECT COMPLETE","You honored someone who matters, told their story in three photos, and shared it. That is what real photographers do.")
+
+        build_steps_es=[
+            ("Llena la p&aacute;gina de portada.","Agrega una foto de tu persona importante, un autorretrato tuyo, y tu nombre, periodo y curso."),
+            ("Coloca tus tres fotos.","Pon tu retrato ambiental, tu acci&oacute;n cercana y tu acci&oacute;n abierta cada una en su propia p&aacute;gina, y escribe una leyenda corta que cuente esa parte de la historia."),
+        ]
+        if p2: build_steps_es.append(("Llena tu p&aacute;gina de iluminaci&oacute;n y proceso.","Cuenta c&oacute;mo iluminaste cada imagen: qu&eacute; luces usaste, d&oacute;nde las colocaste y c&oacute;mo dar forma a la luz subi&oacute; tu trabajo al nivel de Fotograf&iacute;a 2."))
+        build_steps_es+=[
+            ("Llena la p&aacute;gina de reflexi&oacute;n.","Responde las preguntas de reflexi&oacute;n en la p&aacute;gina final."),
+            ("Exporta un PDF y s&uacute;belo.","En PowerPoint, ve a File (Archivo) &gt; Export (Exportar) y elige PDF, luego sube el PDF a esta tarea de Canvas."),
+        ]
+        present_es=[
+            ("Presenta a tu persona:","qui&eacute;n es y c&oacute;mo es parte de tu vida ahora mismo."),
+            ("Recorre tus tres fotos:","di qu&eacute; muestra cada una: qui&eacute;n es, de cerca, y el momento m&aacute;s abierto."),
+        ]
+        if p2: present_es.append(("Explica tu iluminaci&oacute;n:","muestra c&oacute;mo diste forma a la luz y por qu&eacute; hizo m&aacute;s fuertes tus fotos."))
+        present_es.append(("Termina con tu reflexi&oacute;n:","por qu&eacute; la elegiste y qu&eacute; quieres que la gente sienta."))
+
+        es=banner(f"Proyecto {PROJNUM} &bull; Paso 07","Presenta y Reflexiona",
+            "Arma tu PowerPoint, presenta tu ensayo fotogr&aacute;fico a la clase y termina con tu reflexi&oacute;n.",
+            "#top","Back to English", HICON_REFLECT)
+        es+=card("PASO 07 &middot; TERMINA Y PRESENTA","Cuenta Tu Historia, en Voz Alta",
+            (float_right(S7_FLOAT,"Un estudiante presentando su ensayo fotogr&aacute;fico de tres im&aacute;genes a la clase","Presenta tus tres fotos y cuenta la historia de tu persona.") if HAVE_S7_FLOAT else "")
+            + para("Hora de unir todo. Vas a terminar tu <strong>PowerPoint</strong>, presentar tu ensayo fotogr&aacute;fico de tres im&aacute;genes a la clase y entregar un PDF. Aqu&iacute; es donde cobra vida todo tu proyecto.")
+            + para("Tu PowerPoint muestra tus tres fotos juntas, para que todos vean la historia que contaste y sientan por qu&eacute; esta persona es importante para ti."))
+        es+=deliverables_box(True,
+            [("Tu PowerPoint terminado, exportado como PDF:", ("termina todas las p&aacute;ginas (portada, tus tres fotos, tu p&aacute;gina de iluminaci&oacute;n y proceso, y la reflexi&oacute;n), exp&oacute;rtalo como PDF y sube el PDF a esta tarea de Canvas. Tambi&eacute;n presentas tu PowerPoint a la clase." if p2 else "termina todas las p&aacute;ginas (portada, tus tres fotos y la reflexi&oacute;n), exp&oacute;rtalo como PDF y sube el PDF a esta tarea de Canvas. Tambi&eacute;n presentas tu PowerPoint a la clase."))])
+        es+=ip_deck_showcase(True, DECK_PREVIEW, p2)
+        es+=card("ARMA TU POWERPOINT","Agrega Tus Fotos y Tus Palabras",
+            para("Abre la plantilla de PowerPoint de tu carpeta del proyecto y ll&eacute;nala.")
+            + steps(build_steps_es))
+        if p2:
+            es+=card("FOTO 2 &middot; TU P&Aacute;GINA DE ILUMINACI&Oacute;N","Reflexiona Sobre C&oacute;mo Usaste la Luz",
+                para("En Fotograf&iacute;a 2, la iluminaci&oacute;n es lo que sube tu trabajo por encima de Fotograf&iacute;a 1. Tu PowerPoint tiene una p&aacute;gina <strong>Mi Iluminaci&oacute;n y Proceso</strong> solo para esto. &Uacute;sala para reflexionar sobre c&oacute;mo trajiste luz a tus capturas.")
+                + bullets([
+                    ("Qu&eacute; usaste:","&iquest;qu&eacute; luces usaste: un reflector, el estrobo Godox AD200 Pro II, el panel Smallrig 25W RGB, o una combinaci&oacute;n?"),
+                    ("C&oacute;mo le diste forma:","&iquest;d&oacute;nde colocaste tu luz y c&oacute;mo le diste forma en cada imagen?"),
+                    ("Por qu&eacute; importa:","&iquest;c&oacute;mo hizo m&aacute;s fuertes tus im&aacute;genes iluminarlas a prop&oacute;sito, en vez de solo con luz natural?"),
+                ])
+                + note("Este es tu nivel de Fotograf&iacute;a 2. Fotograf&iacute;a 1 trabaja con la luz que ya hay. T&uacute; creas y das forma a tu propia luz, y tu reflexi&oacute;n debe mostrar que lo hiciste."))
+        es+=card("PRESENTA A LA CLASE","Comparte Tu Ensayo Fotogr&aacute;fico en Voz Alta",
+            para("Presenta tu ensayo fotogr&aacute;fico a la clase. Que sea corto y claro, como <strong>2 a 3 minutos</strong>.")
+            + bullets(present_es)
+            + note("Habla con claridad y mira a tus compa&ntilde;eros. T&uacute; conoces a esta persona y esta historia mejor que nadie en el sal&oacute;n."))
+        es+=card("REFLEXI&Oacute;N &middot; P&Aacute;GINA FINAL","Termina con una Reflexi&oacute;n Honesta",
+            para("Tu &uacute;ltima p&aacute;gina es tu <strong>reflexi&oacute;n</strong>. Responde estas en unas cuantas oraciones honestas:")
+            + bullets([
+                ("Qui&eacute;n es:","&iquest;qui&eacute;n es tu persona importante y c&oacute;mo es parte de tu vida ahora mismo?"),
+                ("Por qu&eacute; la elegiste:","&iquest;por qu&eacute; elegiste a esta persona para tu ensayo fotogr&aacute;fico?"),
+                ("Qu&eacute; quieres que sientan:","&iquest;qu&eacute; quieres que la gente sienta sobre ella cuando vea tus tres fotos?"),
+            ]))
+        es+=next_up("LO LOGRASTE &middot; PROYECTO COMPLETO","Honraste a alguien que importa, contaste su historia en tres fotos y la compartiste. Eso es lo que hacen los fot&oacute;grafos de verdad.")
+
+        stepnav=f'<a href="{S6}" class="silva-step-btn">&#8592; Step 06</a>'
+        bottom=f'<div class="silva-bottom-nav"><a href="{S6}" class="silva-bottom-btn">&#8592; Step 06</a><span></span></div>'
+        return wrap_page(f"Step 7: Present and Reflect | The Important Person Project | {CL_EN} | PVHS", nav("Step 07",dots_for(6),stepnav), top_wrap(en,es), bottom)
+
+    for fname,gen in [(OVER,overview),(S2,step02),(S3,step03),(S4,step04),(S5,step05),(S6,step06),(S7,step07)]:
         html=ent(gen())
         ban_check(html, fname)
         open(os.path.join(ROOT,"curriculum/shared",fname),"w",encoding="utf-8").write(html)
