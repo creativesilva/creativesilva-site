@@ -529,6 +529,12 @@
   .tbq-clear{flex:0 0 auto;display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:var(--g-r-pill);border:1px solid rgba(0,184,184,.45);background:rgba(0,184,184,.08);color:var(--g-teal-lt);font-family:var(--font);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.66rem;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
   .tbq-clear:hover{background:var(--g-primary);color:#04110f;border-color:transparent;}
   .tbq-row .til-chev{flex:0 0 auto;color:var(--faint);font-size:1.1rem;}
+  /* Overdue TAB (full board): each overdue reservation is its OWN full-width frosted glass card in a single
+     column, matching the Incoming/Outgoing card look, with a red left accent and all its info (Clear, cell,
+     due). Kept one column on purpose: the row carries a lot (name + Clear + phone + due) (Chris 2026-11-29). */
+  .tb-odlist{display:flex;flex-direction:column;gap:8px;}
+  .tb-odlist .tbq-row{border-top:0;border:1px solid var(--g-edge);border-left:3px solid var(--red);border-radius:var(--g-r-md);background:var(--g-glass);box-shadow:var(--g-spec);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);padding:12px 15px;}
+  .tb-odlist .tbq-row:hover{background:var(--g-glass);border-color:var(--g-teal-lt);border-left-color:var(--red);}
   @media (max-width:640px){
     .tbq-row{flex-wrap:wrap;}
     .tbq-main{flex:1 1 90px;} .tbq-when{min-width:0;} .tbq-tel{min-width:0;}
@@ -1855,8 +1861,18 @@
   /* Reservations Queue hub header: worksheet glyph + eyebrow + title, matching the Calendar + Wallet hubs */
   .tb-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px 14px;padding:4px 6px 14px;border-bottom:0;}   /* title | centered day cluster | spacer (Chris 2026-11-13) */
   .tb-headspacer{min-width:0;}
-  .tb-clearall{justify-self:end;display:inline-flex;align-items:center;height:36px;padding:0 17px;border-radius:var(--g-r-pill);border:1px solid rgba(224,64,58,.5);background:rgba(224,64,58,.13);color:#ff9a8a;font-family:var(--font);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.72rem;cursor:pointer;transition:background .16s,color .16s,border-color .16s;white-space:nowrap;}   /* Overdue tab only: clear all the inaccurate overdues (Chris 2026-11-13) */
-  .tb-clearall:hover{background:var(--red);color:#fff;border-color:transparent;}
+  /* One-tap bulk action per tab, in the header's right slot: Outgoing = Mark all picked up, Incoming = Check
+     in all, Overdue = Clear all, Requests = Approve all, Cancellations = Clear all. Glass pill, color-coded to
+     the active section, same spot every tab (Chris 2026-11-29). Per-item buttons still work for one at a time. */
+  .tb-headact{justify-self:end;display:inline-flex;align-items:center;height:36px;padding:0 17px;border-radius:var(--g-r-pill);border:1px solid var(--g-edge);background:var(--g-glass);color:var(--g-teal-lt);font-family:var(--font);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.72rem;cursor:pointer;white-space:nowrap;box-shadow:var(--g-spec);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);transition:background .16s,color .16s,border-color .16s;}
+  .tb-headact.out{border-color:rgba(255,212,90,.55);background:rgba(255,212,90,.14);color:#ffd889;}
+  .tb-headact.out:hover{background:var(--gold);color:#2a1e00;border-color:transparent;}
+  .tb-headact.in{border-color:rgba(0,205,205,.55);background:rgba(0,184,184,.14);color:#8ff7f7;}
+  .tb-headact.in:hover{background:var(--teal);color:#04110f;border-color:transparent;}
+  .tb-headact.overdue,.tb-headact.canc{border-color:rgba(224,64,58,.5);background:rgba(224,64,58,.13);color:#ff9a8a;}
+  .tb-headact.overdue:hover,.tb-headact.canc:hover{background:var(--red);color:#fff;border-color:transparent;}
+  .tb-headact.req{border-color:rgba(160,130,250,.55);background:rgba(139,92,246,.16);color:#d9ccff;}
+  .tb-headact.req:hover{background:#8b5cf6;color:#120a24;border-color:transparent;}
   .tb-daynav{display:flex;align-items:center;gap:9px;justify-self:center;flex-wrap:nowrap;}   /* [sort] <  day  > [calendar], centered in the header */
   .tb-calmenu{position:relative;flex:0 0 auto;display:inline-flex;}   /* positioning context so the date popup opens directly under the calendar button (Chris 2026-11-13) */
   .tb-daycap{display:flex;align-items:center;justify-content:center;gap:11px;margin:-2px 0 9px;}   /* off-today: Today pill + Projected/History note, centered below the header */
@@ -3078,6 +3094,31 @@
       Promise.all(jobs).then(function(){ return loadBoard(); }).then(reloadCal).then(function(){ silvaToast('Cleared '+all.length+' overdue.'); }).catch(function(){ silvaToast('Could not clear all. Try again.'); });
     });
   }
+  // ----- One-tap bulk actions per tab (siblings of clearAllOverdue / pickUpAllOutgoing). Each still leaves the
+  //       per-item row buttons for doing them one at a time. (Chris 2026-11-29) -----
+  function incomingOpenIds(){ var ids=[];
+    checkedOutFor(SELDAY).forEach(function(c){ resvItems(c).forEach(function(it){ if(statusOf(it)!=='returned' && it.id) ids.push(it.id); }); });
+    return ids; }
+  function checkInAllIncoming(){
+    var ids=incomingOpenIds(); if(!ids.length){ silvaToast('Nothing to check in.'); return; }
+    silvaConfirm('Check in all '+ids.length+' item'+(ids.length>1?'s':'')+' due back? Each is marked returned. Do this when everything in the Incoming list is physically back on the shelf.', {okLabel:'Check in all', cancelLabel:'Not yet'}).then(function(ok){ if(!ok) return;
+      _lastTBSig=null;
+      Promise.all(ids.map(function(id){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id,status:'returned'})}); }))
+        .then(function(){ return loadBoard(); }).then(reloadCal).then(function(){ silvaToast('Checked in '+ids.length+' item'+(ids.length>1?'s':'')+'.'); }).catch(function(){ silvaToast('Some did not update. Try again.'); });
+    }); }
+  function approveAllRequests(){
+    var groups=pendingGroups(); if(!groups.length){ silvaToast('No requests to approve.'); return; }
+    silvaConfirm('Approve all '+groups.length+' request'+(groups.length>1?'s':'')+'? Each goes onto the board as a booking.', {okLabel:'Approve all', cancelLabel:'Not yet'}).then(function(ok){ if(!ok) return;
+      _lastTBSig=null;
+      var jobs=[]; groups.forEach(function(g){ g.forEach(function(c){ jobs.push(camAPI('/api/camera/update',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:c.id,approved:true})})); }); });
+      Promise.all(jobs).then(function(){ return loadBoard(); }).then(reloadCal).then(function(){ silvaToast('Approved '+groups.length+' request'+(groups.length>1?'s':'')+'.'); }).catch(function(){ silvaToast('Some did not approve. Try again.'); });
+    }); }
+  function clearAllCancellations(){
+    var list=canceledInScope(); if(!list.length){ silvaToast('No cancellations to clear.'); return; }
+    silvaConfirm('Clear all '+list.length+' cancellation'+(list.length>1?'s':'')+'? Each student is marked notified and the card is removed. Do this once you have let them know.', {okLabel:'Clear all', cancelLabel:'Not yet'}).then(function(ok){ if(!ok) return;
+      Promise.all(list.map(function(c){ return camAPI('/api/camera/cancel_resv',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'notified',id:c.id})}); }))
+        .then(function(){ return loadBoard(); }).then(function(){ if(!canceledInScope().length && TBVIEW==='canceled') TBVIEW='out'; _lastTBSig=null; renderTodayBoard(); silvaToast('Cleared '+list.length+' cancellation'+(list.length>1?'s':'')+'.'); }).catch(function(){ silvaToast('Some did not clear. Try again.'); });
+    }); }
   function queueRow(c, kind){
     var cell=String(c.student_cell||'').replace(/\D/g,'');
     var shown=resvItems(c).filter(function(it){ return kind==='call' ? (statusOf(it)==='out'&&isOverdue(it)) : statusOf(it)!=='returned'; });
@@ -3258,7 +3299,7 @@
       }
       // (sortCtl rides the Outgoing/Incoming stepper line; Overdue + Requests place it in their own body.)
       // End-of-day one-tap sweep (Outgoing + today only): mark every remaining reserved item picked up.
-      var pickAllBtn=(view==='out'&&isT&&total>0)?'<button type="button" class="tb-pickall" data-tbpickall="1">Mark all picked up</button>':'';
+      var pickAllBtn='';   // Mark-all-picked-up moved to the header's one-tap bulk slot (clearAllBtn) so every tab's bulk action sits in the same place (Chris 2026-11-29)
       // The sort control now lives in the Queue header (centered day cluster), so the control row carries only
       // the optional Mark-all (Outgoing, today).
       var _rowInner=pickAllBtn;
@@ -3276,7 +3317,16 @@
     // The Reservations QUEUE panel header: a worksheet glyph + eyebrow + title, matching the Calendar + Wallet
     // hubs. The student search moved up into the control row; Simple view moved into the hamburger. (Chris 2026-11-07)
     // Clear-all sits in the header's right zone (opposite the day cluster), only on the Overdue tab (Chris 2026-11-13).
-    var clearAllBtn=(view==='overdue' && nOverdue>0) ? '<button type="button" class="tb-clearall" data-quclearall="1" title="Clear all overdue (mark them returned)">Clear all</button>' : '<span class="tb-headspacer" aria-hidden="true"></span>';
+    // One-tap bulk action for the ACTIVE tab, in the header's right slot (same spot every tab). The per-item
+    // buttons on each row still do one-at-a-time; this is the optional take-it-all shortcut. (Chris 2026-11-29)
+    var clearAllBtn=(function(){
+      if(view==='out'      && isT && nOut>0) return '<button type="button" class="tb-headact out"     data-headbulk="pickout"    title="Mark every item still to hand out as picked up">Mark all picked up</button>';
+      if(view==='in'       && nIn>0)         return '<button type="button" class="tb-headact in"      data-headbulk="checkin"    title="Check in every item due back">Check in all</button>';
+      if(view==='overdue'  && nOverdue>0)    return '<button type="button" class="tb-headact overdue" data-headbulk="clearod"    title="Clear all overdue (mark them returned and free the cameras)">Clear all</button>';
+      if(view==='requests' && nReq>0)        return '<button type="button" class="tb-headact req"     data-headbulk="approveall" title="Approve every request waiting">Approve all</button>';
+      if(view==='canceled' && nCanceled>0)   return '<button type="button" class="tb-headact canc"    data-headbulk="clearcanc"  title="Clear all cancellations (mark the students notified)">Clear all</button>';
+      return '<span class="tb-headspacer" aria-hidden="true"></span>';
+    })();
     var head='<div class="tb-head"><span class="tb-qhead"><span class="tb-qic" aria-hidden="true"><img src="https://www.creativesilva.com/assets/Icons/assignment/worksheet-teal-v1.svg" alt="" width="40" height="40"></span><span class="tb-qtitlebox"><span class="tb-qcode">Reservations</span><span class="tb-qname">Queue</span></span></span>'+daynav+clearAllBtn+'</div>'+dayCaption;
     var _hs=document.getElementById('hambSimple'); if(_hs&&_hs.lastChild) _hs.lastChild.textContent=SIMPLE?'Full view':'Simple view';
     if(SIMPLE){
@@ -3307,7 +3357,8 @@
       silvaConfirm('Return '+esc(((c&&c.kind!=='equipment')?c.camera:gearLabel(c&&c.item))||'this item')+' to stock? This cancels '+esc(nameOf(c||{}))+'’s reservation so you can check it out to someone else.', {okLabel:'Return to stock',cancelLabel:'Keep'})
         .then(function(ok){ if(ok){ _lastTBSig=null; del(id); } }); }; });
     el.querySelectorAll('[data-quclear]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); clearOverdue(b.getAttribute('data-quclear'), b); }; });   // clear one inaccurate overdue
-    var _qca=el.querySelector('[data-quclearall]'); if(_qca) _qca.onclick=function(e){ e.stopPropagation(); clearAllOverdue(); };   // clear-all in the header (overdue only)
+    var _hba=el.querySelector('[data-headbulk]'); if(_hba) _hba.onclick=function(e){ e.stopPropagation(); var k=_hba.getAttribute('data-headbulk');   // one-tap bulk action for the active tab (Chris 2026-11-29)
+      if(k==='pickout') pickUpAllOutgoing(); else if(k==='checkin') checkInAllIncoming(); else if(k==='clearod') clearAllOverdue(); else if(k==='approveall') approveAllRequests(); else if(k==='clearcanc') clearAllCancellations(); };
     el.querySelectorAll('[data-resvopen]').forEach(function(b){ b.onclick=function(){ openReservation(b.getAttribute('data-resvopen')); }; });
     // Quick check-in right on the row (left of the due date): a kit opens its return checklist; a standalone gear piece marks returned. The rest of the row still opens the detail card.
     el.querySelectorAll('[data-quickci]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); openReturnChecklist(b.getAttribute('data-quickci')); }; });
