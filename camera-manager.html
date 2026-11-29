@@ -1934,15 +1934,24 @@
   .att-grid{display:flex;flex-direction:column;gap:7px;}
   .att-row{display:grid;gap:7px;align-items:stretch;}   /* grid-template-columns is set inline per layout so the aisles match the real room */
   .att-gap{min-width:0;}
-  .att-desk{display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.62rem;line-height:1.1;text-align:center;color:var(--g-faint);border:1px dashed var(--g-edge-soft);border-radius:var(--g-r-md);min-height:40px;min-width:0;}
-  .att-empty{display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;font-size:.72rem;color:var(--g-faint);border:1px dashed var(--g-edge-soft);border-radius:var(--g-r-md);opacity:.45;min-width:0;}
-  .att-seat{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 5px 8px;border-radius:var(--g-r-md);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);box-shadow:var(--g-spec);text-align:center;min-width:0;}
-  .att-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;font-size:.78rem;letter-spacing:.02em;color:#fff;background:hsl(var(--ah,200),42%,42%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.3);flex:0 0 auto;}
-  .att-nm{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;line-height:1.12;overflow-wrap:break-word;}
-  .att-fn{font-family:var(--body);font-weight:600;font-size:.76rem;color:#fff;}
-  .att-ln{font-family:var(--body);font-weight:600;font-size:.76rem;color:#fff;}
-  .att-seatno{position:absolute;top:4px;right:7px;font-family:var(--font);font-weight:700;font-size:.76rem;letter-spacing:.02em;line-height:1;color:#fff;}
-  .att-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;margin-top:1px;}
+  /* Every seat tile is the SAME fixed height, always: a circular headshot (initials until the photo
+     loads), up to two name lines, and the A/T/L row docked at the very bottom. EMPTY seats and
+     Mr. Silva's tile share the identical footprint. */
+  .att-rowspace{height:24px;}   /* the aisle between desk 29 and desk 30 in Room 322 */
+  .att-seat{position:relative;box-sizing:border-box;height:150px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px 9px;border-radius:var(--g-r-md);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);box-shadow:var(--g-spec);text-align:center;min-width:0;}
+  .att-hs,.att-av{width:50px;height:50px;border-radius:50%;flex:0 0 auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.3);}
+  .att-hs{object-fit:cover;background:rgba(255,255,255,.07);}
+  .att-av{display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;font-size:1.02rem;letter-spacing:.02em;color:#fff;background:hsl(var(--ah,200),42%,42%);}
+  .att-nm{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;line-height:1.14;}
+  .att-fn,.att-ln{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--body);font-weight:600;font-size:.76rem;color:#fff;}
+  .att-fn{font-weight:500;color:rgba(255,255,255,.82);}
+  .att-seatno{position:absolute;top:5px;right:8px;font-family:var(--font);font-weight:700;font-size:.74rem;letter-spacing:.02em;line-height:1;color:#fff;}
+  .att-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;margin-top:auto;}
+  /* EMPTY seat: same tile size, no photo, no A/T/L. */
+  .att-seat.att-vacant{justify-content:center;gap:2px;border-style:dashed;opacity:.5;}
+  .att-vacant .att-emptylab{font-family:var(--font);font-weight:700;font-size:.66rem;letter-spacing:.11em;color:var(--g-faint);}
+  /* Mr. Silva's own tile: his headshot + name, no A/T/L; a thin teal ring sets it apart. */
+  .att-seat.att-teacher .att-hs,.att-seat.att-teacher .att-av{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(0,0,0,.3),0 0 0 2px rgba(0,184,184,.55);}
   .att-box{font-family:var(--font);font-weight:700;font-size:.74rem;color:var(--g-muted);background:rgba(0,0,0,.25);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-sm);padding:5px 0;cursor:pointer;transition:background .14s,color .14s,border-color .14s;min-height:30px;}
   .att-box:hover{border-color:rgba(255,255,255,.3);}
   .att-box-A.on{background:#e0403a;color:#fff;border-color:#e0403a;} .att-box-T.on{background:#f5b301;color:#201500;border-color:#f5b301;} .att-box-L.on{background:#ff6b1a;color:#1a0b00;border-color:#ff6b1a;}
@@ -2022,7 +2031,7 @@
   /* Orientation gate removed (Chris 2026-11-19): the roll-taker works in any orientation now. The console's
      primary surface is iPad landscape, so the full seating chart shows sharp in portrait AND landscape, no
      blur, no cap, no rotate prompt. */
-  @media (max-width:560px){ .att-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;} .att-seat{padding:7px 4px;gap:3px;} .att-av{width:30px;height:30px;font-size:.72rem;} .att-nm{font-size:.72rem;} .att-box{min-height:28px;font-size:.72rem;padding:5px 0;} }
+  @media (max-width:560px){ .att-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;} .att-seat{height:128px;padding:9px 4px 7px;gap:3px;} .att-hs,.att-av{width:40px;height:40px;} .att-av{font-size:.82rem;} .att-fn,.att-ln{font-size:.7rem;} .att-box{min-height:28px;font-size:.72rem;padding:5px 0;} .att-rowspace{height:16px;} }
 </style>
 </head>
 <body>
@@ -5995,6 +6004,7 @@
       [null,null,null,'21','16',null,'11','07',null,'02'],
       ['27','26',null,'20','17',null,'10','08',null,'01'],
       ['29','28',null,'19','18',null,'09',null,null,null],
+      'space',
       ['30',null,null,null,null,null,null,null,null,'desk']
     ]},
     // Room 331 (Digital Arts): left column 06-14, the 05-01 top row, the inner 22-15 / 23-30 block, open right side.
@@ -6012,6 +6022,8 @@
     ]}
   };
   var ATT_PERIOD=null, ATT_ROSTER=null, ATT_MARKS={}, ATT_LOCKS={}, ATT_DATES=[], ATT_LOADED=false, ATT_FETCHING=false, ATT_FS=false;
+  var ATT_PHOTOS=null;          // Set of student ids (and 'silva') that have a headshot on the backend
+  var ATT_PHOTO_URLS={};        // sid -> object URL, cached so re-renders / period switches never refetch
   function attToday(){ return todayISO(); }
   function attMarksFor(period){ return ATT_MARKS[period]||{}; }
   // Lock state for the open day: {period: epoch_ms}. A locked period's roll is finalized (boxes frozen,
@@ -6033,10 +6045,10 @@
   // Load the roster + the open day's marks: the authed backend in production, synthetic in demo.
   function attFetchFeed(){
     if(ATT_FETCHING) return; ATT_FETCHING=true;
-    if(DEMO){ ATT_ROSTER=attDemoRoster(); try{ ATT_MARKS=JSON.parse(localStorage.getItem('att_cache_'+attToday())||'{}'); }catch(e){ ATT_MARKS={}; } try{ ATT_LOCKS=JSON.parse(localStorage.getItem('att_lock_'+attToday())||'{}'); }catch(e){ ATT_LOCKS={}; } ATT_LOADED=true; ATT_FETCHING=false; return; }
+    if(DEMO){ ATT_ROSTER=attDemoRoster(); ATT_PHOTOS=new Set(); try{ ATT_MARKS=JSON.parse(localStorage.getItem('att_cache_'+attToday())||'{}'); }catch(e){ ATT_MARKS={}; } try{ ATT_LOCKS=JSON.parse(localStorage.getItem('att_lock_'+attToday())||'{}'); }catch(e){ ATT_LOCKS={}; } ATT_LOADED=true; ATT_FETCHING=false; return; }
     camAPI('/api/camera/attendance',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({op:'get',date:attToday()})})
       .then(function(r){ return r.json(); })
-      .then(function(d){ ATT_ROSTER=d.roster||{}; ATT_MARKS=d.marks||{}; ATT_LOCKS=d.locks||{}; ATT_DATES=d.dates||[]; try{ localStorage.setItem('att_cache_'+attToday(), JSON.stringify(ATT_MARKS)); }catch(e){} ATT_LOADED=true; ATT_FETCHING=false; _lastBoardSig=null; renderBoard(); })
+      .then(function(d){ ATT_ROSTER=d.roster||{}; ATT_MARKS=d.marks||{}; ATT_LOCKS=d.locks||{}; ATT_DATES=d.dates||[]; ATT_PHOTOS=new Set(d.photos||[]); try{ localStorage.setItem('att_cache_'+attToday(), JSON.stringify(ATT_MARKS)); }catch(e){} ATT_LOADED=true; ATT_FETCHING=false; _lastBoardSig=null; renderBoard(); })
       .catch(function(){ ATT_ROSTER=ATT_ROSTER||{}; try{ ATT_MARKS=JSON.parse(localStorage.getItem('att_cache_'+attToday())||'{}'); }catch(e){} ATT_LOADED=true; ATT_FETCHING=false; _lastBoardSig=null; renderBoard(); });
   }
   function attMinOf(hhmm){ var p=String(hhmm).split(':'); return (+p[0])*60+(+p[1]); }
@@ -6062,7 +6074,7 @@
     var L=['Angel','Aparicio','Bandilla','Bautista','Betancourt','Calles','Cisneros','Corona','Cortes','Gomez','Gonzalez','Guerrero','Hernandez','Hidalgo','Hokedo','Lopez','Luna','Martinez','Montalvo','Morales','Ortega','Perez','Reyes','Salazar','Torres','Trejo','Vazquez','Villanueva','Ramirez','Flores','Garcia','Diaz','Mendez','Castro','Rivera','Soto','Vega','Ramos','Nava','Ortiz'];
     var G=['9','10','11','12'], out={}, n=1000;
     ATT_PERIODS.forEach(function(P){
-      var seats=[]; ((ATT_LAYOUTS[P.room]||{}).grid||[]).forEach(function(row){ row.forEach(function(s){ if(s && s!=='desk') seats.push(s); }); });
+      var seats=[]; ((ATT_LAYOUTS[P.room]||{}).grid||[]).forEach(function(row){ if(!Array.isArray(row)) return; row.forEach(function(s){ if(s && s!=='desk') seats.push(s); }); });
       seats.sort(function(a,b){ return (+a)-(+b); });
       out[P.p]=seats.map(function(seat,i){ return {sid:String(600000+(n++)), seat:seat, first:F[(i+ (+P.p))%F.length], last:L[(i*7+ (+P.p)*3)%L.length], grade:G[i%4]}; });
     });
@@ -6070,28 +6082,53 @@
   }
   function attInitials(s){ return ((s.first||'?').slice(0,1)+(s.last||'?').slice(0,1)).toUpperCase(); }
   function attAvatarHue(sid){ var h=0,str=String(sid); for(var i=0;i<str.length;i++) h=(h*31+str.charCodeAt(i))%360; return h; }
-  // One seat tile: initials avatar, first name + last initial, seat #, and the A / T / L boxes.
+  // Line 1 = first name (first token only); line 2 = last name capped at TWO tokens, so a student with
+  // three name-parts shows just two. The CSS clamps each to a single line, so the tile height never grows.
+  function attName1(s){ return (String(s.first||'').trim().split(/\s+/)[0]||''); }
+  function attName2(s){ return String(s.last||'').trim().split(/\s+/).filter(Boolean).slice(0,2).join(' '); }
+  // The avatar: the student's headshot when one exists (the cached object URL is inlined; otherwise the
+  // initials carry a data-hsid marker so attLoadPhotos fetches the photo and swaps it in), else initials.
+  function attAvatar(sid, hue, initials){
+    sid=String(sid);
+    if(ATT_PHOTOS && ATT_PHOTOS.has(sid)){
+      if(ATT_PHOTO_URLS[sid]) return '<img class="att-hs" src="'+esc(ATT_PHOTO_URLS[sid])+'" alt="">';
+      return '<span class="att-av" style="--ah:'+hue+'" data-hsid="'+esc(sid)+'">'+esc(initials)+'</span>';
+    }
+    return '<span class="att-av" style="--ah:'+hue+'">'+esc(initials)+'</span>';
+  }
+  // One seat tile: circular headshot (initials until it loads), two name lines, seat #, A/T/L docked low.
   function attSeatTile(period, s, mark, locked){
     var hue=attAvatarHue(s.sid);
     return '<div class="att-seat'+(mark?(' att-m-'+mark):'')+'" data-attseat="'+esc(s.sid)+'">'+
       '<span class="att-seatno">'+esc(s.seat)+'</span>'+
-      '<span class="att-av" style="--ah:'+hue+'">'+esc(attInitials(s))+'</span>'+
-      '<span class="att-nm"><span class="att-fn">'+esc(s.first||'')+'</span><span class="att-ln">'+esc(s.last||'')+'</span></span>'+
+      attAvatar(s.sid, hue, attInitials(s))+
+      '<span class="att-nm"><span class="att-fn">'+esc(attName1(s))+'</span><span class="att-ln">'+esc(attName2(s))+'</span></span>'+
       '<span class="att-boxes">'+
         ['A','T','L'].map(function(k){ return '<button type="button" class="att-box att-box-'+k+(mark===k?' on':'')+'" data-attmark="'+esc(s.sid)+'|'+k+'" aria-pressed="'+(mark===k?'true':'false')+'"'+(locked?' disabled tabindex="-1"':'')+'>'+k+'</button>'; }).join('')+
       '</span>'+
     '</div>';
+  }
+  // Mr. Silva's own seat tile: his headshot (MS initials until it loads), name, no A/T/L.
+  function attDeskTile(){
+    var av;
+    if(ATT_PHOTOS && ATT_PHOTOS.has('silva')){
+      av = ATT_PHOTO_URLS['silva'] ? '<img class="att-hs" src="'+esc(ATT_PHOTO_URLS['silva'])+'" alt="Mr. Silva">'
+                                   : '<span class="att-av" style="--ah:188" data-hsid="silva">MS</span>';
+    } else { av='<span class="att-av" style="--ah:188">MS</span>'; }
+    return '<div class="att-seat att-teacher">'+av+
+      '<span class="att-nm"><span class="att-fn">Mr.</span><span class="att-ln">Silva</span></span></div>';
   }
   function attSeatingHtml(period){
     if(!ATT_LOADED) return '<div class="att-page"><div class="att-sheet"><div class="att-loading">Loading your roster&hellip;</div></div></div>';
     var meta=attPeriodMeta(period), lay=ATT_LAYOUTS[meta.room]||{cols:'1fr',grid:[]}, roster=attRoster(period), marks=attMarksFor(period), locked=attIsLocked(period);
     var bySeat={}; roster.forEach(function(s){ bySeat[String(parseInt(s.seat,10))]=s; });
     var rows=lay.grid.map(function(row){
+      if(row==='space') return '<div class="att-rowspace" aria-hidden="true"></div>';   // the 29/30 aisle
       return '<div class="att-row" style="grid-template-columns:'+lay.cols+'">'+row.map(function(cell){
         if(cell===null) return '<span class="att-gap"></span>';
-        if(cell==='desk') return '<span class="att-desk">Mr. Silva</span>';
+        if(cell==='desk') return attDeskTile();
         var s=bySeat[String(parseInt(cell,10))];
-        if(!s) return '<span class="att-empty">'+esc(cell)+'</span>';
+        if(!s) return '<div class="att-seat att-vacant"><span class="att-seatno">'+esc(cell)+'</span><span class="att-emptylab">EMPTY</span></div>';
         return attSeatTile(period, s, marks[s.sid]||'', locked);
       }).join('')+'</div>';
     }).join('');
@@ -6167,6 +6204,22 @@
     root.querySelectorAll('[data-attfs]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attToggleFullscreen(); }; });
     root.querySelectorAll('[data-attlock]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attToggleLock(ATT_PERIOD); }; });
     root.querySelectorAll('[data-attlog]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attShowLog(ATT_PERIOD); }; });
+    attLoadPhotos(root);
+  }
+  // Fetch each tile's headshot once (authed), cache its object URL, and swap the initials placeholder for
+  // the photo. Cached URLs are inlined on re-render, so only never-seen ids ever hit the network.
+  function attLoadPhotos(root){
+    if(DEMO || !root) return;
+    root.querySelectorAll('.att-av[data-hsid]').forEach(function(el){
+      var sid=el.getAttribute('data-hsid'); if(!sid) return;
+      if(ATT_PHOTO_URLS[sid]){ el.outerHTML='<img class="att-hs" src="'+ATT_PHOTO_URLS[sid]+'" alt="">'; return; }
+      if(el.getAttribute('data-hsloading')) return; el.setAttribute('data-hsloading','1');
+      camAPI('/api/camera/headshot?sid='+encodeURIComponent(sid))
+        .then(function(r){ return r.ok?r.blob():null; })
+        .then(function(b){ if(!b) return; var url=URL.createObjectURL(b); ATT_PHOTO_URLS[sid]=url;
+          document.querySelectorAll('.att-av[data-hsid="'+sid+'"]').forEach(function(n){ n.outerHTML='<img class="att-hs" src="'+url+'" alt="">'; }); })
+        .catch(function(){});
+    });
   }
   // Sync the button if the user leaves native full screen via Esc or the OS gesture.
   document.addEventListener('fullscreenchange', function(){ if(ATT_FS && !document.fullscreenElement){ ATT_FS=false; attRefresh(); } });
