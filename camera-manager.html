@@ -1920,7 +1920,7 @@
   /* ===== Attendance Manager (Mr. Silva only, Chris 2026-11-19): a portrait roll-taker on the real seating chart. ===== */
   .att-body{padding-top:4px;}
   .att-page{position:relative;}
-  .att-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:2px 2px 12px;}
+  .att-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:2px 2px 12px;position:relative;}
   .att-ptabs{display:inline-flex;gap:6px;flex-wrap:wrap;}
   .att-ptab{font-family:var(--font);font-weight:700;font-size:.82rem;letter-spacing:.04em;color:var(--g-muted);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill);padding:7px 13px;cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
   .att-ptab:hover{border-color:rgba(0,184,184,.45);}
@@ -1977,10 +1977,16 @@
   /* No-school day (synced to the pvhs_tools calendar): the chart still shows, but A/T/L is grayed and
      frozen, and an amber banner names the day. */
   .att-sheet.att-noschool .att-box{opacity:.32;pointer-events:none;}
-  .att-closed-banner{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:2px 0 12px;padding:11px 16px;border-radius:var(--g-r-md);background:rgba(245,179,1,.1);border:1px solid rgba(245,179,1,.42);}
-  .att-closed-tag{font-family:var(--font);font-weight:700;font-size:.95rem;letter-spacing:.09em;text-transform:uppercase;color:#ffd277;}
-  .att-closed-why{font-family:var(--body);font-size:.9rem;font-weight:600;color:#eafafa;}
-  .att-closed-sub{font-family:var(--body);font-size:.84rem;color:var(--g-muted);margin-left:auto;}
+  .att-sheet.att-noschool .att-tally{display:none;}   /* the present/A/T/L count is meaningless with no school; hiding it clears room for the centered pill */
+  /* No-school notice: a compact amber pill centered in the header meta area (not a full-width banner). */
+  .att-meta.att-meta-closed{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;pointer-events:none;}
+  /* Narrow (iPad portrait / phone): the tabs reach the middle, so give the pill its own full-width line and
+     center it there, rather than overlaying the tabs. */
+  @media (max-width:1040px){ .att-meta.att-meta-closed{position:static;inset:auto;flex:1 1 100%;justify-content:center;pointer-events:auto;} }
+  .att-closed-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:var(--g-r-pill);background:rgba(245,179,1,.12);border:1px solid rgba(245,179,1,.45);white-space:nowrap;}
+  .att-closed-pill b{font-family:var(--font);font-weight:700;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:#ffd277;}
+  .att-closed-pill .att-cp-why{font-family:var(--body);font-size:.84rem;font-weight:600;color:#eafafa;}
+  .att-cp-sep{color:rgba(245,179,1,.55);}
   .att-loading{padding:44px 10px;text-align:center;font-family:var(--body);font-size:.95rem;color:var(--g-muted);}
   .att-fsbtn{flex:0 0 auto;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--g-r-sm);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);color:var(--g-muted);cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
   .att-fsbtn:hover{border-color:rgba(0,184,184,.5);color:#5ff0f0;}
@@ -6203,7 +6209,9 @@
       '<div class="att-sheet'+(locked?' att-locked':'')+(noSchool?' att-noschool':'')+'">'+
         '<div class="att-head">'+
           '<div class="att-ptabs">'+tabs+'</div>'+
-          '<div class="att-meta"><b>Period '+esc(period)+'</b> &middot; '+esc(meta.course)+' &middot; Room '+esc(meta.room)+'<span class="att-date">'+esc(fmt(attToday()))+'</span>'+(locked?'<span class="att-lockstamp">Locked '+esc(attFmtTime(attLockedAt(period)))+'</span>':'')+'</div>'+
+          '<div class="att-meta'+(noSchool?' att-meta-closed':'')+'">'+(noSchool
+            ? '<span class="att-closed-pill"><b>No School</b><span class="att-cp-sep">&middot;</span><span class="att-cp-why">'+esc(sch.reason||'Closed')+'</span></span>'
+            : '<b>Period '+esc(period)+'</b> &middot; '+esc(meta.course)+' &middot; Room '+esc(meta.room)+'<span class="att-date">'+esc(fmt(attToday()))+'</span>'+(locked?'<span class="att-lockstamp">Locked '+esc(attFmtTime(attLockedAt(period)))+'</span>':''))+'</div>'+
           '<div class="att-right">'+
             '<div class="att-tally"><span class="att-t-p">'+present+' present</span><span class="att-t-a">'+tally.A+' A</span><span class="att-t-t">'+tally.T+' T</span><span class="att-t-l">'+tally.L+' L</span></div>'+
             '<button type="button" class="att-logbtn" data-attlog="1" aria-label="See attendance log">'+attLogIcon()+'<span>See Log</span></button>'+
@@ -6211,7 +6219,6 @@
             '<button type="button" class="att-fsbtn'+(ATT_FS?' on':'')+'" data-attfs="1" aria-label="'+(ATT_FS?'Exit full screen':'Full screen')+'" title="'+(ATT_FS?'Exit full screen':'Full screen')+'">'+attFsIcon()+'</button>'+
           '</div>'+
         '</div>'+
-        (noSchool ? '<div class="att-closed-banner"><span class="att-closed-tag">No School</span>'+(sch.reason?'<span class="att-closed-why">'+esc(sch.reason)+'</span>':'')+'<span class="att-closed-sub">A/T/L is off today</span></div>' : '')+
         '<div class="att-grid">'+rows+'</div>'+
         '<div class="att-note">Unmarked seats count as <b>Present</b>. Initials show until your student photos are added.</div>'+
       '</div>'+
