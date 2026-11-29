@@ -1961,6 +1961,13 @@
   .att-lbname{font-family:var(--font);font-weight:700;font-size:1.16rem;letter-spacing:.01em;color:#eafafa;text-align:center;}
   .att-lbx{position:absolute;top:12px;right:12px;width:36px;height:36px;border:1px solid var(--g-edge-soft);background:var(--g-glass-quiet);color:var(--g-muted);border-radius:var(--g-r-sm,10px);font-size:1.4rem;line-height:1;cursor:pointer;}
   .att-lbx:hover{color:#fff;border-color:rgba(0,184,184,.5);}
+  /* Swipe the seating chart left/right to change period; the new grid slides in, matching the card
+     wallet's horizontal slide. Same animation when a period tab is tapped. */
+  @keyframes attSlideR{from{transform:translateX(26px);opacity:.25;}to{transform:translateX(0);opacity:1;}}
+  @keyframes attSlideL{from{transform:translateX(-26px);opacity:.25;}to{transform:translateX(0);opacity:1;}}
+  .att-grid.att-slidein-r{animation:attSlideR .26s cubic-bezier(.4,0,.2,1);}
+  .att-grid.att-slidein-l{animation:attSlideL .26s cubic-bezier(.4,0,.2,1);}
+  @media (prefers-reduced-motion:reduce){ .att-grid.att-slidein-r,.att-grid.att-slidein-l{animation:none;} }
   .att-box{font-family:var(--font);font-weight:700;font-size:.74rem;color:var(--g-muted);background:rgba(0,0,0,.25);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-sm);padding:5px 0;cursor:pointer;transition:background .14s,color .14s,border-color .14s;min-height:30px;}
   .att-box:hover{border-color:rgba(255,255,255,.3);}
   .att-box-A.on{background:#e0403a;color:#fff;border-color:#e0403a;} .att-box-T.on{background:#f5b301;color:#201500;border-color:#f5b301;} .att-box-L.on{background:#ff6b1a;color:#1a0b00;border-color:#ff6b1a;}
@@ -4185,6 +4192,14 @@
   // from this session always wins (a section the user opened before stays open on re-render).
   function secOpen(k){ try{ var v=sessionStorage.getItem('csec:'+k); if(v!==null) return v==='1'; }catch(e){} return false; }
   function setSecOpen(k,o){ try{ sessionStorage.setItem('csec:'+k,o?'1':'0'); }catch(e){} }
+  // Horizontal swipe detector (touch): onDir(+1) on a left swipe (go forward), onDir(-1) on a right
+  // swipe (go back). Passive, so vertical scrolling is never blocked; ignores taps and vertical drags.
+  function attachSwipe(el, onDir){
+    if(!el || el._swipeBound) return; el._swipeBound=true;
+    var x0=0,y0=0,t0=0,ok=false;
+    el.addEventListener('touchstart', function(e){ if(e.touches.length!==1){ ok=false; return; } var t=e.touches[0]; x0=t.clientX; y0=t.clientY; t0=Date.now(); ok=true; }, {passive:true});
+    el.addEventListener('touchend', function(e){ if(!ok) return; ok=false; var t=e.changedTouches[0]; var dx=t.clientX-x0, dy=t.clientY-y0; if(Date.now()-t0<600 && Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.6) onDir(dx<0?1:-1); }, {passive:true});
+  }
 
   // Consolidated camera tile: ONE card per camera, colored by today's status, tap -> full window.
   function camState(cam){ var a=assetOf(cam); if(a.oos||a.no_card) return 'oos'; var c=activeFor(cam); if(!c) return 'avail';
@@ -4467,7 +4482,9 @@
     b.querySelectorAll('[data-invslide]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); var cam=el.getAttribute('data-invslide'); if(!invLogState) return; invLogState[cam]=(invLogState[cam]==='out')?'here':'out'; _lastBoardSig=null; renderBoard(); }; });
     b.querySelectorAll('[data-invover]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); invLogSendOverdue(el.getAttribute('data-invover'), el); }; });
     // Wallet accordion: open the tapped wallet, close the other (one open at a time). Pure class toggle, no re-render.
-    b.querySelectorAll('[data-cwallet]').forEach(function(el){ el.onclick=function(){ var n=+el.getAttribute('data-cwallet'); var rap=el.closest('.cwrap'); if(rap){ rap.setAttribute('data-cwactive',n); rap.querySelectorAll('.cwseg').forEach(function(s){ var on=(+s.getAttribute('data-cwallet')===n); s.classList.toggle('on',on); s.setAttribute('aria-pressed',on?'true':'false'); }); } setCardWalletOpen(n); }; });
+    function setWallet(rap,n){ if(!rap) return; rap.setAttribute('data-cwactive',n); rap.querySelectorAll('.cwseg').forEach(function(s){ var on=(+s.getAttribute('data-cwallet')===n); s.classList.toggle('on',on); s.setAttribute('aria-pressed',on?'true':'false'); }); setCardWalletOpen(n); }
+    b.querySelectorAll('[data-cwallet]').forEach(function(el){ el.onclick=function(){ setWallet(el.closest('.cwrap'), +el.getAttribute('data-cwallet')); }; });
+    b.querySelectorAll('.cwviewport').forEach(function(vp){ attachSwipe(vp, function(d){ var rap=vp.closest('.cwrap'); if(!rap) return; var n=d>0?2:1; if(n!==(+rap.getAttribute('data-cwactive'))) setWallet(rap,n); }); });   // swipe the wallet left/right to switch
     // Attendance Manager: period switch / A/T/L mark / full-screen toggle all bind in place (keeps the hub alive).
     var _attHub=b.querySelector('.attend-hub'); if(_attHub) attBindHub(_attHub);
     b.querySelectorAll('[data-approve]').forEach(function(el){ el.onclick=function(){ approve(el.getAttribute('data-approve'), el); }; });
@@ -6197,24 +6214,37 @@
   }
   // Refresh the attendance hub in place (no full board re-render): keeps the element alive so full screen
   // survives period switches + the poll.
-  function attRefresh(){
+  function attRefresh(dir){
     var hub=document.querySelector('.attend-hub'); if(!hub){ _lastBoardSig=null; renderBoard(); return; }
     hub.classList.toggle('att-fs', ATT_FS);
     document.body.classList.toggle('att-fs-on', ATT_FS);   // lifts the galaxy backdrop so it shows through in full screen
     document.documentElement.classList.toggle('att-fs-on', ATT_FS);   // locks page scroll so no scrollbar drifts behind the card
     if(ATT_FS && !hub.classList.contains('open')) hub.classList.add('open');
-    var body=hub.querySelector('.att-body'); if(body) body.innerHTML=attSeatingHtml(ATT_PERIOD);
+    var body=hub.querySelector('.att-body'); if(body){ body.innerHTML=attSeatingHtml(ATT_PERIOD); if(dir){ var g=body.querySelector('.att-grid'); if(g) g.classList.add(dir==='next'?'att-slidein-r':'att-slidein-l'); } }
     var chip=hub.querySelector('.camhub-head .csec-n'); if(chip) chip.textContent='Period '+ATT_PERIOD;
     attBindHub(hub);
   }
+  // Move to a period WITH the slide (direction from its spot in the tab order vs the current one).
+  // attStep(+1/-1) walks to the next / previous period. Used by the tabs and by the swipe gesture.
+  function attGoToPeriod(p){
+    if(!p || p===ATT_PERIOD) return;
+    var order=ATT_PERIODS.map(function(P){ return P.p; });
+    var dir=order.indexOf(p) > order.indexOf(ATT_PERIOD) ? 'next' : 'prev';
+    ATT_PERIOD=p; setSecOpen('attend',true); attRefresh(dir);
+  }
+  function attStep(d){
+    var order=ATT_PERIODS.map(function(P){ return P.p; }), j=order.indexOf(ATT_PERIOD)+d;
+    if(j>=0 && j<order.length) attGoToPeriod(order[j]);
+  }
   function attBindHub(root){
-    root.querySelectorAll('[data-attperiod]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); ATT_PERIOD=el.getAttribute('data-attperiod'); setSecOpen('attend',true); attRefresh(); }; });
+    root.querySelectorAll('[data-attperiod]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attGoToPeriod(el.getAttribute('data-attperiod')); }; });
     root.querySelectorAll('[data-attmark]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); var pm=el.getAttribute('data-attmark').split('|'); attTapMark(pm[0], pm[1]); }; });
     root.querySelectorAll('[data-attfs]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attToggleFullscreen(); }; });
     root.querySelectorAll('[data-attlock]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attToggleLock(ATT_PERIOD); }; });
     root.querySelectorAll('[data-attlog]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attShowLog(ATT_PERIOD); }; });
     attLoadPhotos(root);
     attBindLightbox();
+    var _ag=root.querySelector('.att-grid'); if(_ag) attachSwipe(_ag, function(d){ attStep(d); });   // swipe the chart to change period
   }
   // Tap any headshot to see it enlarged with the student's full name. One delegated listener on the
   // document (headshots swap in asynchronously), bound once; floats above all page chrome.
