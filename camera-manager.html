@@ -1952,6 +1952,15 @@
   .att-vacant .att-emptylab{font-family:var(--font);font-weight:700;font-size:.66rem;letter-spacing:.11em;color:var(--g-faint);}
   /* Mr. Silva's own tile: his headshot + name, no A/T/L; a thin teal ring sets it apart. */
   .att-seat.att-teacher .att-hs,.att-seat.att-teacher .att-av{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(0,0,0,.3),0 0 0 2px rgba(0,184,184,.55);}
+  /* Tap a headshot to enlarge it: a glass popup above all page chrome (below only confirm/toast). */
+  .att-hs{cursor:zoom-in;}
+  .att-lb{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(2,12,12,.72);backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1);opacity:0;transition:opacity .18s;}
+  .att-lb.open{opacity:1;}
+  .att-lbcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:15px;padding:26px 26px 22px;border-radius:var(--g-r-lg,18px);background:radial-gradient(130% 80% at 12% -8%, rgba(222,250,255,.14), transparent 52%),linear-gradient(162deg, rgba(10,30,54,.97), rgba(8,18,40,.98));border:1px solid var(--g-edge);box-shadow:var(--g-shadow-lg,0 30px 80px rgba(0,0,0,.6));}
+  .att-lbimg{width:min(74vw,316px);height:min(74vw,316px);border-radius:50%;object-fit:cover;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 34px rgba(0,0,0,.5);}
+  .att-lbname{font-family:var(--font);font-weight:700;font-size:1.16rem;letter-spacing:.01em;color:#eafafa;text-align:center;}
+  .att-lbx{position:absolute;top:12px;right:12px;width:36px;height:36px;border:1px solid var(--g-edge-soft);background:var(--g-glass-quiet);color:var(--g-muted);border-radius:var(--g-r-sm,10px);font-size:1.4rem;line-height:1;cursor:pointer;}
+  .att-lbx:hover{color:#fff;border-color:rgba(0,184,184,.5);}
   .att-box{font-family:var(--font);font-weight:700;font-size:.74rem;color:var(--g-muted);background:rgba(0,0,0,.25);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-sm);padding:5px 0;cursor:pointer;transition:background .14s,color .14s,border-color .14s;min-height:30px;}
   .att-box:hover{border-color:rgba(255,255,255,.3);}
   .att-box-A.on{background:#e0403a;color:#fff;border-color:#e0403a;} .att-box-T.on{background:#f5b301;color:#201500;border-color:#f5b301;} .att-box-L.on{background:#ff6b1a;color:#1a0b00;border-color:#ff6b1a;}
@@ -6091,7 +6100,7 @@
   function attAvatar(sid, hue, initials){
     sid=String(sid);
     if(ATT_PHOTOS && ATT_PHOTOS.has(sid)){
-      if(ATT_PHOTO_URLS[sid]) return '<img class="att-hs" src="'+esc(ATT_PHOTO_URLS[sid])+'" alt="">';
+      if(ATT_PHOTO_URLS[sid]) return '<img class="att-hs" data-sid="'+esc(sid)+'" src="'+esc(ATT_PHOTO_URLS[sid])+'" alt="">';
       return '<span class="att-av" style="--ah:'+hue+'" data-hsid="'+esc(sid)+'">'+esc(initials)+'</span>';
     }
     return '<span class="att-av" style="--ah:'+hue+'">'+esc(initials)+'</span>';
@@ -6112,7 +6121,7 @@
   function attDeskTile(){
     var av;
     if(ATT_PHOTOS && ATT_PHOTOS.has('silva')){
-      av = ATT_PHOTO_URLS['silva'] ? '<img class="att-hs" src="'+esc(ATT_PHOTO_URLS['silva'])+'" alt="Mr. Silva">'
+      av = ATT_PHOTO_URLS['silva'] ? '<img class="att-hs" data-sid="silva" src="'+esc(ATT_PHOTO_URLS['silva'])+'" alt="Mr. Silva">'
                                    : '<span class="att-av" style="--ah:188" data-hsid="silva">MS</span>';
     } else { av='<span class="att-av" style="--ah:188">MS</span>'; }
     return '<div class="att-seat att-teacher">'+av+
@@ -6205,19 +6214,42 @@
     root.querySelectorAll('[data-attlock]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attToggleLock(ATT_PERIOD); }; });
     root.querySelectorAll('[data-attlog]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attShowLog(ATT_PERIOD); }; });
     attLoadPhotos(root);
+    attBindLightbox();
   }
+  // Tap any headshot to see it enlarged with the student's full name. One delegated listener on the
+  // document (headshots swap in asynchronously), bound once; floats above all page chrome.
+  function attBindLightbox(){
+    if(attBindLightbox._on) return; attBindLightbox._on=true;
+    document.addEventListener('click', function(e){
+      var img=e.target && e.target.closest && e.target.closest('.att-hs'); if(!img) return;
+      e.stopPropagation(); attShowPhoto(img.getAttribute('data-sid'), img.getAttribute('src'));
+    });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') attClosePhoto(); });
+  }
+  function attShowPhoto(sid, src){
+    if(!src) return;
+    var name='Mr. Silva';
+    if(sid && sid!=='silva'){ var list=attRoster(ATT_PERIOD); for(var i=0;i<list.length;i++){ if(String(list[i].sid)===String(sid)){ name=((list[i].first||'')+' '+(list[i].last||'')).trim(); break; } } }
+    attClosePhoto();
+    var lb=document.createElement('div'); lb.className='att-lb'; lb.id='attLb';
+    lb.innerHTML='<div class="att-lbcard"><button type="button" class="att-lbx" aria-label="Close">&times;</button><img class="att-lbimg" src="'+esc(src)+'" alt=""><div class="att-lbname">'+esc(name)+'</div></div>';
+    lb.addEventListener('click', function(e){ if(e.target===lb || (e.target.closest && e.target.closest('.att-lbx'))) attClosePhoto(); });
+    document.body.appendChild(lb);
+    requestAnimationFrame(function(){ lb.classList.add('open'); });
+  }
+  function attClosePhoto(){ var lb=document.getElementById('attLb'); if(lb && lb.parentNode) lb.parentNode.removeChild(lb); }
   // Fetch each tile's headshot once (authed), cache its object URL, and swap the initials placeholder for
   // the photo. Cached URLs are inlined on re-render, so only never-seen ids ever hit the network.
   function attLoadPhotos(root){
     if(DEMO || !root) return;
     root.querySelectorAll('.att-av[data-hsid]').forEach(function(el){
       var sid=el.getAttribute('data-hsid'); if(!sid) return;
-      if(ATT_PHOTO_URLS[sid]){ el.outerHTML='<img class="att-hs" src="'+ATT_PHOTO_URLS[sid]+'" alt="">'; return; }
+      if(ATT_PHOTO_URLS[sid]){ el.outerHTML='<img class="att-hs" data-sid="'+sid+'" src="'+ATT_PHOTO_URLS[sid]+'" alt="">'; return; }
       if(el.getAttribute('data-hsloading')) return; el.setAttribute('data-hsloading','1');
       camAPI('/api/camera/headshot?sid='+encodeURIComponent(sid))
         .then(function(r){ return r.ok?r.blob():null; })
         .then(function(b){ if(!b) return; var url=URL.createObjectURL(b); ATT_PHOTO_URLS[sid]=url;
-          document.querySelectorAll('.att-av[data-hsid="'+sid+'"]').forEach(function(n){ n.outerHTML='<img class="att-hs" src="'+url+'" alt="">'; }); })
+          document.querySelectorAll('.att-av[data-hsid="'+sid+'"]').forEach(function(n){ n.outerHTML='<img class="att-hs" data-sid="'+sid+'" src="'+url+'" alt="">'; }); })
         .catch(function(){});
     });
   }
