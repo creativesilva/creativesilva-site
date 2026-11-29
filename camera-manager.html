@@ -963,7 +963,7 @@
   .camsortdd.open .camsortdd-cv{transform:rotate(-135deg);}
   /* Wheel selector: same width as the trigger, 3 options visible, center enlarged (= selected),
      vertical scroll only (horizontal locked), blurred + semi-opaque behind. */
-  .camsortdd-wheel{display:none;position:absolute;top:calc(100% + 5px);left:0;min-width:100%;width:max-content;z-index:60;background:rgba(4,20,19,.68);backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1);border:1px solid var(--teal);box-shadow:0 16px 40px rgba(0,0,0,.7);overflow:hidden;}
+  .camsortdd-wheel{display:none;position:absolute;top:calc(100% + 5px);right:0;left:auto;min-width:100%;width:max-content;z-index:200;background:linear-gradient(162deg,rgba(10,30,54,.985),rgba(8,18,40,.99));backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15);border:1px solid var(--teal);box-shadow:0 18px 44px rgba(0,0,0,.72);overflow:hidden;}
   .camsortdd.open .camsortdd-wheel{display:block;}
   .camsortdd-list{max-height:280px;overflow-y:auto;overflow-x:hidden;padding:4px;scrollbar-width:thin;}
   .csw-item{display:block;width:100%;text-align:left;padding:9px 13px;font-family:var(--font);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.66rem;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background .12s,color .12s;border-radius:var(--g-r-sm);}
@@ -971,7 +971,7 @@
   .csw-item.on{color:var(--teal-lt);background:rgba(0,184,184,.14);}
   .camgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:9px;margin-bottom:10px;}
   /* ===== Update Inventory Log (physical reconciliation): a HERE|OUT slider per camera kit (Chris 2026-11-13). ===== */
-  .mh-toolbar{display:flex;justify-content:flex-start;margin:0 0 12px;}
+  .mh-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 12px;margin:0 0 12px;position:relative;z-index:30;}
   .mh-invlog{display:inline-flex;align-items:center;gap:9px;font-family:var(--font);font-weight:700;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#5ff0f0;background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-md);padding:11px 16px;cursor:pointer;transition:border-color .18s,background .18s;}
   .mh-invlog:hover{border-color:rgba(0,184,184,.5);background:rgba(0,184,184,.08);}
   .mh-invlog svg{width:17px;height:17px;flex:0 0 auto;}
@@ -4397,12 +4397,11 @@
     } else if(INVLOG_MODE){
       invLogBtn='<div class="mh-invbar"><span class="mh-invbar-txt">Flip each item to <b>Here</b> or <b>Out</b> to match what is physically on hand, then Save. One marked <b>Here</b> that is still out gets checked in; one marked <b>Out</b> that nobody reserved gets flagged to send to Overdue.</span><span class="mh-invbar-acts"><button type="button" class="mh-invcancel" data-invcancel="1">Cancel</button><button type="button" class="mh-invsave" data-invsave="1">Save inventory</button></span></div>';
     } else {
-      invLogBtn='<div class="mh-toolbar"><button type="button" class="mh-invlog" data-invlog="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Update Inventory Log</button></div>';
+      invLogBtn='<div class="mh-toolbar"><button type="button" class="mh-invlog" data-invlog="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Update Inventory Log</button>'+camSortDropdown()+'</div>';
     }
     var manageHtml='<div class="camhub manage-hub'+(mOpen?' open':'')+'">'+
       '<div class="camhub-head" data-sectoggle="manage">'+
         '<span class="camhub-titlebox"><span class="camhub-code">Catalog</span><span class="camhub-title">Manage Equipment</span></span>'+
-        camSortDropdown()+
         '<span class="camhub-meta"><span class="csec-n">'+mcams.length+' cameras &middot; '+gpool.length+' units</span><span class="camhub-chev"></span></span>'+
       '</div>'+
       '<div class="camhub-body">'+invLogBtn+mbody+'</div>'+
