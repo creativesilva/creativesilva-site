@@ -6241,19 +6241,16 @@
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/></svg>';
   }
-  // Full-screen the attendance card: a CSS viewport lock (reliable on iPad) + the native Fullscreen API
-  // where supported. While full screen, the 7s board poll is deferred and period switches refresh in place,
-  // so it never pops back out. Exit via the same button, Esc, or the OS gesture.
+  // Full-screen the attendance card: a CSS viewport lock (reliable on iPad, keeps the galaxy look). While
+  // full screen, the 7s board poll is deferred and period switches refresh in place, so it never pops back
+  // out. Exit via the same button or Esc.
   function attToggleFullscreen(){
     ATT_FS=!ATT_FS;
-    var hub=document.querySelector('.attend-hub');
-    try{
-      // Native full screen is best-effort: some embeddings block it by Permissions-Policy and the call
-      // REJECTS asynchronously, which a try/catch cannot catch, so swallow the returned promise too.
-      // The CSS pseudo-full-screen (.att-fs) is what actually drives the look, so a block is harmless.
-      if(ATT_FS){ var req=hub&&(hub.requestFullscreen||hub.webkitRequestFullscreen); if(req){ var rp=req.call(hub); if(rp&&rp.catch) rp.catch(function(){}); } }
-      else { var ex=document.exitFullscreen||document.webkitExitFullscreen; if(ex&&(document.fullscreenElement||document.webkitFullscreenElement)){ var xp=ex.call(document); if(xp&&xp.catch) xp.catch(function(){}); } }
-    }catch(e){}
+    // CSS pseudo-full-screen ONLY (.att-fs fills the viewport; its z-index sits below the galaxy, so the
+    // REAL galaxy backdrop + mesh + glow show through exactly as in the normal view). The native Fullscreen
+    // API is deliberately NOT used: it renders only the card element on the browser's own (black) backdrop,
+    // which turned the translucent glass dark/navy because the galaxy is a page-level sibling, not inside
+    // the card. Same look and color, just enlarged. Exit via the button or Esc. (Chris 2026-11-29)
     if(ATT_FS) setSecOpen('attend',true);
     attRefresh();
     try{ window.scrollTo(0,0); var h=document.querySelector('.attend-hub'); if(h&&ATT_FS) h.scrollTop=0; }catch(e){}
@@ -6300,7 +6297,7 @@
       var img=e.target && e.target.closest && e.target.closest('.att-hs'); if(!img) return;
       e.stopPropagation(); attShowPhoto(img.getAttribute('data-sid'), img.getAttribute('src'));
     });
-    document.addEventListener('keydown', function(e){ if(e.key==='Escape') attClosePhoto(); });
+    document.addEventListener('keydown', function(e){ if(e.key!=='Escape') return; if(document.getElementById('attLb')) attClosePhoto(); else if(ATT_FS) attToggleFullscreen(); });
   }
   function attShowPhoto(sid, src){
     if(!src) return;
@@ -6330,8 +6327,8 @@
     });
   }
   // Sync the button if the user leaves native full screen via Esc or the OS gesture.
-  document.addEventListener('fullscreenchange', function(){ if(ATT_FS && !document.fullscreenElement){ ATT_FS=false; attRefresh(); } });
-  document.addEventListener('webkitfullscreenchange', function(){ if(ATT_FS && !document.webkitFullscreenElement){ ATT_FS=false; attRefresh(); } });
+  // (No native-fullscreen listeners: the roll-taker uses the CSS pseudo-full-screen only, so the galaxy
+  //  look is preserved; Esc exits it via the keydown handler above.)
 
   // ---- Lock roll + See Log (Stage 3) ----
   function attLockIcon(closed){
