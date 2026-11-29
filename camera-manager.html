@@ -1974,6 +1974,13 @@
   .att-seat.att-m-A{border-color:rgba(224,64,58,.6);background:rgba(224,64,58,.1);} .att-seat.att-m-T{border-color:rgba(245,179,1,.55);background:rgba(245,179,1,.1);} .att-seat.att-m-L{border-color:rgba(255,107,26,.55);background:rgba(255,107,26,.1);}
   .att-note{margin-top:12px;font-family:var(--body);font-size:.82rem;color:var(--g-faint);line-height:1.4;}
   .att-note b{color:#8ff0b0;}
+  /* No-school day (synced to the pvhs_tools calendar): the chart still shows, but A/T/L is grayed and
+     frozen, and an amber banner names the day. */
+  .att-sheet.att-noschool .att-box{opacity:.32;pointer-events:none;}
+  .att-closed-banner{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:2px 0 12px;padding:11px 16px;border-radius:var(--g-r-md);background:rgba(245,179,1,.1);border:1px solid rgba(245,179,1,.42);}
+  .att-closed-tag{font-family:var(--font);font-weight:700;font-size:.95rem;letter-spacing:.09em;text-transform:uppercase;color:#ffd277;}
+  .att-closed-why{font-family:var(--body);font-size:.9rem;font-weight:600;color:#eafafa;}
+  .att-closed-sub{font-family:var(--body);font-size:.84rem;color:var(--g-muted);margin-left:auto;}
   .att-loading{padding:44px 10px;text-align:center;font-family:var(--body);font-size:.95rem;color:var(--g-muted);}
   .att-fsbtn{flex:0 0 auto;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--g-r-sm);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);color:var(--g-muted);cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
   .att-fsbtn:hover{border-color:rgba(0,184,184,.5);color:#5ff0f0;}
@@ -6061,6 +6068,7 @@
   // + the authed backend (persists per period+date, all semester). Re-tapping the active mark clears to Present.
   function attSetMark(period, sid, mark){
     if(attIsLocked(period)) return (ATT_MARKS[period]&&ATT_MARKS[period][sid])||'';   // roll finalized: ignore taps
+    var _sc=attSchool(); if(_sc.ok && !_sc.schoolDay) return (ATT_MARKS[period]&&ATT_MARKS[period][sid])||'';   // no school: A/T/L frozen
     ATT_MARKS[period]=ATT_MARKS[period]||{};
     var next=(mark && ATT_MARKS[period][sid]!==mark)?mark:'';
     if(next) ATT_MARKS[period][sid]=next; else delete ATT_MARKS[period][sid];
@@ -6079,11 +6087,41 @@
   }
   function attMinOf(hhmm){ var p=String(hhmm).split(':'); return (+p[0])*60+(+p[1]); }
   function attPeriodMeta(p){ for(var i=0;i<ATT_PERIODS.length;i++){ if(ATT_PERIODS[i].p===p) return ATT_PERIODS[i]; } return ATT_PERIODS[0]; }
-  function attCurrentPeriod(){   // the class happening now by wall time, else the next one today, else period 1
-    var d=new Date(), nowm=d.getHours()*60+d.getMinutes(), i;
-    for(i=0;i<ATT_PERIODS.length;i++){ var P=ATT_PERIODS[i]; if(nowm>=attMinOf(P.start)-5 && nowm<=attMinOf(P.end)+10) return P.p; }
-    for(i=0;i<ATT_PERIODS.length;i++){ if(nowm<attMinOf(ATT_PERIODS[i].start)) return ATT_PERIODS[i].p; }
-    return ATT_PERIODS[0].p;
+  // ---- School calendar sync (pvhs_tools schedule-data.js, already loaded above) ----
+  // Today's live period start/end for Mr. Silva's classes, from the real bell schedule (so minimum
+  // and finals days land on the right period); null if the calendar data did not load.
+  function attLiveTimes(){
+    try{
+      if(typeof getNow!=='function' || typeof getScheduleBlocks!=='function') return null;
+      var blocks=getScheduleBlocks(getNow().dateStr)||[], t={};
+      blocks.forEach(function(b){ var m=/(\d+)(?:ST|ND|RD|TH)\s*PERIOD/i.exec(b.l||''); if(m){ var p=('0'+m[1]).slice(-2); if(!t[p]) t[p]={s:b.s,e:b.e}; } });
+      return t;
+    }catch(e){ return null; }
+  }
+  // Is today a school day, and if not, why. ok=false means the calendar data did not load, so we assume
+  // a school day and never block the roll. Named breaks (Thanksgiving, etc.) come from currentBreaks.
+  function attSchool(){
+    var o={ok:false, schoolDay:true, reason:''};
+    try{
+      if(typeof getNow!=='function') return o;
+      o.ok=true; var ds=getNow().dateStr;
+      o.schoolDay=(typeof schoolDays!=='undefined' && Array.isArray(schoolDays)) ? schoolDays.indexOf(ds)!==-1 : true;
+      if(!o.schoolDay){
+        if(typeof currentBreaks!=='undefined' && Array.isArray(currentBreaks)){ for(var i=0;i<currentBreaks.length;i++){ if(ds>=currentBreaks[i].start && ds<=currentBreaks[i].end){ o.reason=currentBreaks[i].name; break; } } }
+        if(!o.reason){ var wd=getNow().weekday; if(wd==='Saturday'||wd==='Sunday') o.reason='Weekend'; }
+      }
+    }catch(e){}
+    return o;
+  }
+  function attNowMin(){ try{ if(typeof getNow==='function') return Math.floor(getNow().totalSec/60); }catch(e){} var d=new Date(); return d.getHours()*60+d.getMinutes(); }
+  // The period's chip label: "No School" when the calendar says so, else "Period NN".
+  function attChip(){ var s=attSchool(); return (s.ok && !s.schoolDay) ? 'No School' : 'Period '+ATT_PERIOD; }
+  function attCurrentPeriod(){   // the class happening now (live bell times when available), else the next today, else period 1
+    var live=attLiveTimes(), nowm=attNowMin(), i;
+    var list=ATT_PERIODS.map(function(P){ var t=(live&&live[P.p])||{s:P.start,e:P.end}; return {p:P.p, s:attMinOf(t.s), e:attMinOf(t.e)}; }).sort(function(a,b){ return a.s-b.s; });
+    for(i=0;i<list.length;i++){ if(nowm>=list[i].s-5 && nowm<=list[i].e+10) return list[i].p; }
+    for(i=0;i<list.length;i++){ if(nowm<list[i].s) return list[i].p; }
+    return list[0].p;
   }
   // Roster for a period: [{sid, seat, first, last, grade, aeries}]; the 2-digit Aeries # = alphabetical
   // rank by last name (how Aeries orders the roll sheet). Synthetic in demo; authed seatmap in prod.
@@ -6147,6 +6185,7 @@
   function attSeatingHtml(period){
     if(!ATT_LOADED) return '<div class="att-page"><div class="att-sheet"><div class="att-loading">Loading your roster&hellip;</div></div></div>';
     var meta=attPeriodMeta(period), lay=ATT_LAYOUTS[meta.room]||{cols:'1fr',grid:[]}, roster=attRoster(period), marks=attMarksFor(period), locked=attIsLocked(period);
+    var sch=attSchool(), noSchool=(sch.ok && !sch.schoolDay), frozen=locked||noSchool;
     var bySeat={}; roster.forEach(function(s){ bySeat[String(parseInt(s.seat,10))]=s; });
     var rows=lay.grid.map(function(row){
       if(row==='space') return '<div class="att-rowspace" aria-hidden="true"></div>';   // the 29/30 aisle
@@ -6155,14 +6194,14 @@
         if(cell==='desk') return attDeskTile();
         var s=bySeat[String(parseInt(cell,10))];
         if(!s) return '<div class="att-seat att-vacant"><span class="att-seatno">'+esc(cell)+'</span><span class="att-emptylab">EMPTY</span></div>';
-        return attSeatTile(period, s, marks[s.sid]||'', locked);
+        return attSeatTile(period, s, marks[s.sid]||'', frozen);
       }).join('')+'</div>';
     }).join('');
     var tally={A:0,T:0,L:0}; roster.forEach(function(s){ var mk=marks[s.sid]; if(mk) tally[mk]++; });
     var present=roster.length-(tally.A+tally.T+tally.L);
     var tabs=ATT_PERIODS.map(function(P){ return '<button type="button" class="att-ptab'+(P.p===period?' on':'')+'" data-attperiod="'+P.p+'">P'+P.p+'</button>'; }).join('');
     return '<div class="att-page">'+
-      '<div class="att-sheet'+(locked?' att-locked':'')+'">'+
+      '<div class="att-sheet'+(locked?' att-locked':'')+(noSchool?' att-noschool':'')+'">'+
         '<div class="att-head">'+
           '<div class="att-ptabs">'+tabs+'</div>'+
           '<div class="att-meta"><b>Period '+esc(period)+'</b> &middot; '+esc(meta.course)+' &middot; Room '+esc(meta.room)+'<span class="att-date">'+esc(fmt(attToday()))+'</span>'+(locked?'<span class="att-lockstamp">Locked '+esc(attFmtTime(attLockedAt(period)))+'</span>':'')+'</div>'+
@@ -6173,6 +6212,7 @@
             '<button type="button" class="att-fsbtn'+(ATT_FS?' on':'')+'" data-attfs="1" aria-label="'+(ATT_FS?'Exit full screen':'Full screen')+'" title="'+(ATT_FS?'Exit full screen':'Full screen')+'">'+attFsIcon()+'</button>'+
           '</div>'+
         '</div>'+
+        (noSchool ? '<div class="att-closed-banner"><span class="att-closed-tag">No School</span>'+(sch.reason?'<span class="att-closed-why">'+esc(sch.reason)+'</span>':'')+'<span class="att-closed-sub">A/T/L is off today</span></div>' : '')+
         '<div class="att-grid">'+rows+'</div>'+
         '<div class="att-note">Unmarked seats count as <b>Present</b>. Initials show until your student photos are added.</div>'+
       '</div>'+
@@ -6185,7 +6225,7 @@
     return '<div class="camhub attend-hub'+(aOpen?' open':'')+(ATT_FS?' att-fs':'')+'">'+
       '<div class="camhub-head" data-sectoggle="attend">'+
         '<span class="camhub-titlebox"><span class="camhub-code">Roll</span><span class="camhub-title">Attendance Manager</span></span>'+
-        '<span class="camhub-meta"><span class="csec-n">Period '+esc(ATT_PERIOD)+'</span><span class="camhub-chev"></span></span>'+
+        '<span class="camhub-meta"><span class="csec-n">'+esc(attChip())+'</span><span class="camhub-chev"></span></span>'+
       '</div>'+
       '<div class="camhub-body att-body">'+attSeatingHtml(ATT_PERIOD)+'</div>'+
     '</div>';
@@ -6221,7 +6261,7 @@
     document.documentElement.classList.toggle('att-fs-on', ATT_FS);   // locks page scroll so no scrollbar drifts behind the card
     if(ATT_FS && !hub.classList.contains('open')) hub.classList.add('open');
     var body=hub.querySelector('.att-body'); if(body){ body.innerHTML=attSeatingHtml(ATT_PERIOD); if(dir){ var g=body.querySelector('.att-grid'); if(g) g.classList.add(dir==='next'?'att-slidein-r':'att-slidein-l'); } }
-    var chip=hub.querySelector('.camhub-head .csec-n'); if(chip) chip.textContent='Period '+ATT_PERIOD;
+    var chip=hub.querySelector('.camhub-head .csec-n'); if(chip) chip.textContent=attChip();
     attBindHub(hub);
   }
   // Move to a period WITH the slide (direction from its spot in the tab order vs the current one).
