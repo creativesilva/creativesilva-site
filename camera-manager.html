@@ -1947,14 +1947,22 @@
   /* ===== Attendance Manager (Mr. Silva only, Chris 2026-11-19): a portrait roll-taker on the real seating chart. ===== */
   .att-body{padding-top:4px;}
   .att-page{position:relative;}
+  /* LOCKED control-pill height (Chris 2026-12-01): ONE token drives every header pill AND the padlock slider
+     (attendance header + reservation card) so they are always the SAME pixel height, site-wide. Do NOT hand-size
+     these; change the token, never a single rule. On :root so it resolves outside .attend-hub too. See the glass
+     framework §7 / the attendance-manager memory. */
+  :root{--att-ctrl-h:38px;}
   .att-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:2px 2px 12px;position:relative;}
   .att-ptabs{display:inline-flex;gap:6px;flex-wrap:wrap;}
-  .att-ptab{font-family:var(--font);font-weight:700;font-size:.82rem;letter-spacing:.04em;color:var(--g-muted);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill);height:38px;display:inline-flex;align-items:center;padding:0 15px;cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
+  .att-ptab{font-family:var(--font);font-weight:700;font-size:.82rem;letter-spacing:.04em;color:var(--g-muted);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill);height:var(--att-ctrl-h);display:inline-flex;align-items:center;padding:0 15px;cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
   /* Full period meta pinned to the TOP accordion header, expanded-only (Chris 2026-12-01). Matches a header control height. */
-  .att-hubmeta{display:none;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--body);font-size:.92rem;color:var(--g-muted);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill);min-height:38px;padding:4px 16px;box-sizing:border-box;}
+  /* Period meta: plain text (NO pill), CENTERED in the header bar, baseline-aligned with the bottom of
+     ATTENDANCE MANAGER (Chris 2026-12-01). Absolutely centered so the title stays left + the chevron stays right. */
+  .attend-hub .camhub-head{position:relative;}
+  .att-hubmeta{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:21px;white-space:nowrap;font-family:var(--body);font-size:1.04rem;line-height:1;color:var(--g-muted);}
   .att-hubmeta b{color:#5ff0f0;font-family:var(--font);letter-spacing:.03em;}
-  .att-hubmeta .att-date{color:var(--g-faint);font-size:.84rem;}
-  .attend-hub.open:not(.att-fs) .att-hubmeta{display:inline-flex;}
+  .att-hubmeta .att-date{color:var(--g-faint);font-size:.92rem;margin-left:7px;}
+  .attend-hub.open:not(.att-fs) .att-hubmeta{display:block;}
   /* When expanded (not full screen) the full meta shows at the top, so hide the collapsed "Period N" chip + hide the att-head's own meta (that copy is only for full screen, where the top header is gone). */
   .attend-hub.open:not(.att-fs) .camhub-head .csec-n{display:none;}
   .att-head .att-meta{display:none;}
@@ -1964,8 +1972,8 @@
   .att-meta{font-family:var(--body);font-size:.9rem;color:var(--g-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .att-meta b{color:#5ff0f0;font-family:var(--font);letter-spacing:.03em;}
   .att-date{color:var(--g-faint);font-size:.82rem;}
-  .att-tally{margin-left:auto;display:inline-flex;gap:8px;font-family:var(--font);font-weight:700;font-size:.72rem;letter-spacing:.03em;}
-  .att-tally span{padding:4px 9px;border-radius:var(--g-r-pill);border:1px solid var(--g-edge-soft);}
+  .att-tally{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-family:var(--font);font-weight:700;font-size:.72rem;letter-spacing:.03em;}
+  .att-tally span{height:var(--att-ctrl-h);display:inline-flex;align-items:center;padding:0 13px;border-radius:var(--g-r-pill);border:1px solid var(--g-edge-soft);}
   .att-t-p{color:#8ff0b0;background:rgba(63,168,99,.14);} .att-t-a{color:#ff9a8a;background:rgba(224,64,58,.16);} .att-t-t{color:#ffd889;background:rgba(245,179,1,.16);} .att-t-l{color:#ffb28a;background:rgba(255,107,26,.16);}
   .att-grid{display:flex;flex-direction:column;gap:7px;}
   .att-row{display:grid;gap:7px;align-items:stretch;}   /* grid-template-columns is set inline per layout so the aisles match the real room */
@@ -2029,19 +2037,19 @@
   .att-closed-pill .att-cp-why{font-family:var(--body);font-size:.84rem;font-weight:600;color:#eafafa;}
   .att-cp-sep{color:rgba(245,179,1,.55);}
   .att-loading{padding:44px 10px;text-align:center;font-family:var(--body);font-size:.95rem;color:var(--g-muted);}
-  .att-fsbtn{flex:0 0 auto;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--g-r-sm);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);color:var(--g-muted);cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
+  .att-fsbtn{flex:0 0 auto;width:var(--att-ctrl-h);height:var(--att-ctrl-h);display:inline-flex;align-items:center;justify-content:center;border-radius:var(--g-r-sm);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);color:var(--g-muted);cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
   .att-fsbtn:hover{border-color:rgba(0,184,184,.5);color:#5ff0f0;}
   .att-fsbtn.on{color:#5ff0f0;border-color:rgba(0,184,184,.5);background:rgba(0,184,184,.12);}
   .att-fsbtn svg{width:19px;height:19px;}
   /* Right-side control cluster: tally + See Log + lock slider + full screen, grouped so they wrap as a unit. */
   .att-right{margin-left:auto;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
   .att-right .att-tally{margin-left:0;}
-  .att-lockstamp{font-family:var(--font);font-weight:700;font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;color:#ffcf8a;background:rgba(245,179,1,.14);border:1px solid rgba(245,179,1,.4);border-radius:var(--g-r-pill);height:38px;display:inline-flex;align-items:center;padding:0 13px;white-space:nowrap;}
-  .att-logbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;font-family:var(--font);font-weight:700;font-size:.76rem;letter-spacing:.03em;color:var(--g-muted);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill);cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
+  .att-lockstamp{font-family:var(--font);font-weight:700;font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;color:#ffcf8a;background:rgba(245,179,1,.14);border:1px solid rgba(245,179,1,.4);border-radius:var(--g-r-pill);height:var(--att-ctrl-h);display:inline-flex;align-items:center;padding:0 13px;white-space:nowrap;}
+  .att-logbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:var(--att-ctrl-h);padding:0 14px;font-family:var(--font);font-weight:700;font-size:.76rem;letter-spacing:.03em;color:var(--g-muted);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill);cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
   .att-logbtn:hover{border-color:rgba(0,184,184,.5);color:#5ff0f0;}
   .att-logbtn svg{width:16px;height:16px;flex:0 0 auto;}
   /* Slide-to-lock the roll: a padlock rides the knob (open -> closed), track turns teal when locked. */
-  .att-lock{flex:0 0 auto;position:relative;width:62px;height:38px;padding:0;border:1px solid var(--g-edge-soft);border-radius:999px;background:var(--g-glass-quiet);cursor:pointer;transition:background .2s,border-color .2s;}
+  .att-lock{flex:0 0 auto;position:relative;width:62px;height:var(--att-ctrl-h);padding:0;border:1px solid var(--g-edge-soft);border-radius:999px;background:var(--g-glass-quiet);cursor:pointer;transition:background .2s,border-color .2s;}
   .att-lock .att-lock-knob{position:absolute;top:3px;left:3px;width:32px;height:32px;border-radius:50%;background:#e9f6f6;color:#0a2440;display:flex;align-items:center;justify-content:center;transition:left .22s cubic-bezier(.4,0,.2,1),background .2s,color .2s;box-shadow:0 2px 6px rgba(0,0,0,.4);}
   .att-lock .att-lock-knob svg{width:16px;height:16px;}
   .att-lock.on{background:var(--g-teal-lt);border-color:transparent;}
