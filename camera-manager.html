@@ -3179,6 +3179,16 @@
       Promise.all(list.map(function(c){ return camAPI('/api/camera/cancel_resv',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'notified',id:c.id})}); }))
         .then(function(){ return loadBoard(); }).then(function(){ if(!canceledInScope().length && TBVIEW==='canceled') TBVIEW='out'; _lastTBSig=null; renderTodayBoard(); silvaToast('Cleared '+list.length+' cancellation'+(list.length>1?'s':'')+'.'); }).catch(function(){ silvaToast('Some did not clear. Try again.'); });
     }); }
+  // Overdue "Text" action, Mr. Silva only (Chris 2026-12-01): Google Voice has NO public send API and its iOS app
+  // can't be pre-filled by a URL, so this copies the student's number and hands off to Google Voice for a one-tap
+  // paste into a new message. GV opens in the SAME tap (an async open gets popup-blocked on iOS).
+  function gvText(num){
+    var n=String(num||'').replace(/\D/g,''); if(n.length===11 && n.charAt(0)==='1') n=n.slice(1);
+    try{ window.open('https://voice.google.com/','_blank','noopener'); }catch(e){ try{ location.assign('https://voice.google.com/'); }catch(_){} }
+    var ok=function(){ silvaToast('Number copied. In Google Voice, start a new message and paste it.'); };
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(n).then(ok, function(){ attCopyFallback(n); ok(); }); return; } }catch(e){}
+    attCopyFallback(n); ok();
+  }
   function queueRow(c, kind){
     var cell=String(c.student_cell||'').replace(/\D/g,'');
     var shown=resvItems(c).filter(function(it){ return kind==='call' ? (statusOf(it)==='out'&&isOverdue(it)) : statusOf(it)!=='returned'; });
@@ -3186,9 +3196,12 @@
     var dotCls=(kind==='call'?'overdue':'reserved'), wp=whenParts(c,kind);
     var per=c.period?'<span class="tbq-per">Period '+esc(('0'+c.period).slice(-2))+'</span>':'';
     var telHtml=cell ? '<span class="tbq-tel">'+esc(fmtPhone(c.student_cell))+'</span>' : '<span class="tbq-tel none">No cell</span>';
-    // Overdue: no Call/Text (the teacher already knows to reach out, and dials the number on the row from a desk phone).
-    // Missed pickup: Text the no-show, or Return the unit to stock.
-    var actsHtml=(kind==='call') ? '' :
+    // Overdue (Chris 2026-12-01): a "Text" button on Mr. Silva's account ONLY (hidden when Garcia or anyone else
+    // is covering his board), which copies the student's number + opens Google Voice. Missed pickup keeps its own
+    // Text (native Messages) + Return to stock.
+    var odActs=(kind==='call' && SELECTED_POOL==='silva' && cell)
+      ? '<span class="tbq-acts"><button type="button" class="tbq-act text" data-gvtext="'+esc(cell)+'" data-stop="1" title="Copy the number and open Google Voice">Text</button></span>' : '';
+    var actsHtml=(kind==='call') ? odActs :
       '<span class="tbq-acts">'+(cell?'<a class="tbq-act text" href="sms:'+cell+'" data-stop="1">Text</a>':'')+'<button type="button" class="tbq-act stock" data-questock="'+esc(c.id)+'">Return to stock</button></span>';
     // Overdue only: a Clear button LEFT of the phone number, to clear an inaccurate overdue (marks the kit
     // returned and frees the camera) (Chris 2026-11-13).
@@ -3413,6 +3426,7 @@
     // (student search now lives statically in the control row, wired once on load; no per-render rewire)
     // Queue rows: Call/Text links must not also open the reservation; Return to stock cancels the no-show.
     el.querySelectorAll('.tbq-act[data-stop]').forEach(function(a){ a.onclick=function(e){ e.stopPropagation(); }; });
+    el.querySelectorAll('[data-gvtext]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); gvText(b.getAttribute('data-gvtext')); }; });   // Overdue Text -> copy number + open Google Voice (Silva only)
     el.querySelectorAll('[data-questock]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); var id=b.getAttribute('data-questock'); var c=findRec(id);
       silvaConfirm('Return '+esc(((c&&c.kind!=='equipment')?c.camera:gearLabel(c&&c.item))||'this item')+' to stock? This cancels '+esc(nameOf(c||{}))+'’s reservation so you can check it out to someone else.', {okLabel:'Return to stock',cancelLabel:'Keep'})
         .then(function(ok){ if(ok){ _lastTBSig=null; del(id); } }); }; });
