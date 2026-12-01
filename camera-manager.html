@@ -2078,6 +2078,16 @@
   .attend-hub.att-fs .camhub-head{display:none;}
   .attend-hub.att-fs .camhub-body{display:block;}
   .attend-hub.att-fs .att-body{padding:14px 16px 28px;}
+  /* Fill-the-screen in full screen (Chris 2026-12-01, tuned for the iPad Pro 12.9" M1): size the seat tiles to
+     the viewport height so the WHOLE seating chart fits on one screen with no scroll. Both rooms are 6 seat
+     rows; ~196px is the header + note + padding + gaps. Capped at 150 so a tall portrait screen never balloons,
+     floored at 120 so the avatar + names + A/T/L stay legible. The avatar tracks the tile height. dvh accounts
+     for the iOS toolbar; vh is the fallback. */
+  .attend-hub.att-fs{ --att-tileh: clamp(120px, calc((100vh - 196px) / 6), 150px); }
+  @supports (height:100dvh){ .attend-hub.att-fs{ --att-tileh: clamp(120px, calc((100dvh - 196px) / 6), 150px); } }
+  .attend-hub.att-fs .att-seat{ height:var(--att-tileh); }
+  .attend-hub.att-fs .att-hs,.attend-hub.att-fs .att-av{ width:calc(var(--att-tileh) * .333); height:calc(var(--att-tileh) * .333); }
+  .attend-hub.att-fs .att-av{ font-size:calc(var(--att-tileh) * .107); }
   /* Header stays reachable while scrolling. No glass band / blur here (Chris 2026-12-01): the tabs + controls
      float on the real galaxy exactly like the normal view, so there is no soft blurred strip at the top edge. */
   .attend-hub.att-fs .att-head{position:sticky;top:0;z-index:3;padding:11px 16px;margin:-14px -16px 12px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .18s;}
