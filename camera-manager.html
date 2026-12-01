@@ -1433,22 +1433,15 @@
   .eds-dcell .dp{display:block;}
   .eds-dcell .dp-trig{align-self:flex-start;color:var(--teal-lt);background:rgba(0,184,184,.12);border:0 !important;cursor:pointer;padding:7px 13px;border-radius:9px !important;font-weight:600;font-size:.98rem;font-family:var(--body);font-variant-numeric:tabular-nums;}
   .eds-dcell .dp-trig:not(.set){color:var(--faint);background:rgba(255,255,255,.06);}
-  /* Dates Edit -> Save gate (Chris 2026-12-01): dates are read-only until you tap Edit, then Save commits. */
+  /* Dates Edit -> Save via the SAME padlock slider as the roll-taker (Chris 2026-12-01), for a cohesive,
+     uniform control: locked = dates read-only; slide to unlock to edit; slide to lock = SAVE. Reuses .att-lock. */
   .eds-gh-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-  .eds-dateedit{display:inline-flex;align-items:center;gap:8px;}
-  .eds-editbtn,.eds-savebtn,.eds-cancelbtn{font-family:var(--font);font-weight:700;letter-spacing:.04em;font-size:.68rem;text-transform:uppercase;border-radius:var(--g-r-pill) !important;padding:7px 15px;cursor:pointer;transition:filter .15s,background .15s,border-color .15s,color .15s;display:inline-flex;align-items:center;gap:6px;}
-  .eds-editbtn{color:var(--teal-lt);background:rgba(0,184,184,.14);border:1px solid rgba(0,184,184,.4);}
-  .eds-editbtn:hover{background:rgba(0,184,184,.24);border-color:var(--teal);}
-  .eds-editbtn svg{width:13px;height:13px;}
-  .eds-savebtn{color:#04110f;background:var(--teal-lt);border:0;}
-  .eds-savebtn:hover{filter:brightness(1.08);}
-  .eds-savebtn[disabled]{opacity:.45;cursor:default;filter:none;}
-  .eds-cancelbtn{color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--line);}
-  .eds-cancelbtn:hover{color:var(--text);border-color:rgba(255,255,255,.25);}
-  /* Locked (read-only) dates: the value still shows clearly, but tapping does nothing until Edit. */
+  .eds-dateedit{display:inline-flex;align-items:center;gap:10px;}
+  .eds-locklab{font-family:var(--font);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.58rem;color:var(--faint);transition:color .2s;}
+  .eds-dateedit.editing .eds-locklab{color:var(--teal-lt);}
+  /* Locked (read-only) dates: the value still shows clearly, but tapping does nothing until you unlock. */
   .eds-daterow.ed-locked .dp-trig{pointer-events:none;cursor:default;background:rgba(255,255,255,.05);color:var(--text);}
-  .eds-daterow.ed-locked .dp-trig::after{content:none;}
-  /* Editing: a soft teal frame so it's obvious the dates are now live. */
+  /* Editing: a soft teal frame so it's obvious the dates are live and need locking to save. */
   .eds-grp.ed-editing{border-color:rgba(0,184,184,.45);box-shadow:0 0 0 1px rgba(0,184,184,.25) inset;}
   .eds-daterow:not(.ed-locked) .dp-trig{box-shadow:0 0 0 1px rgba(0,184,184,.4);}
   /* conflict banner (conditional) */
@@ -5505,7 +5498,7 @@
     edOrigOut=c.out||''; edOrigDue=c.due||'';   // baseline for the date-change review popup + its Cancel-revert
     mkDatePicker(document.getElementById('ed-out')); mkDatePicker(document.getElementById('ed-due'));
     document.getElementById('ed-out').onchange=edDateChange; document.getElementById('ed-due').onchange=edDateChange;
-    edEditMode=false; renderDateEdit();   // dates open LOCKED (read-only); Edit unlocks them, Save commits (Chris 2026-12-01)
+    edEditMode=false; renderDateEdit();   // dates open LOCKED; the padlock slider unlocks to edit, locks to save (Chris 2026-12-01)
     edSelCam=c.camera||''; edCamDD={value:function(){ return edSelCam; }};   // camera now chosen via the equipment picker wheel (edit modal)
     edStatusDD=null;   // status is driven by the status-smart action buttons now, not a dropdown (edCommit falls back to the record's own status)
     eqInitGearState(c); edAdding=false; renderEquipPicker(c);
@@ -5841,38 +5834,39 @@
   // The reservation card opens with its dates LOCKED (read-only). "Edit" unlocks the date pickers and shows
   // the availability checker live; "Save" commits (applying any resolvable swap/drop plan) with a confirmation
   // toast and drops back to the locked view; "Cancel" reverts to the saved dates. No more silent auto-save.
+  // The dates use the SAME padlock slider as the roll-taker (Chris 2026-12-01: "I love the simplicity of the
+  // padlock slider... way cleaner... cohesive and uniform"). Locked = dates read-only; slide to UNLOCK to edit
+  // (availability checker runs live); slide to LOCK = SAVE (commit + "Reservation updated" toast + back to
+  // read-only). No separate Edit/Save/Cancel buttons; the one padlock is the whole edit/save control.
   function renderDateEdit(){
     var slot=document.getElementById('ed-dateedit'); if(!slot) return;
     var row=document.getElementById('ed-daterow'), grp=row?row.closest('.eds-grp'):null;
-    if(edEditMode){
-      if(row) row.classList.remove('ed-locked');
-      if(grp) grp.classList.add('ed-editing');
-      slot.innerHTML='<button type="button" class="eds-cancelbtn" id="ed-canceldates">Cancel</button>'+
-        '<button type="button" class="eds-savebtn" id="ed-savedates">Save dates</button>';
-      document.getElementById('ed-canceldates').onclick=edCancelDateEdit;
-      document.getElementById('ed-savedates').onclick=edSaveDates;
-      edCheckConflicts(); edUpdateSaveBtn();
-    } else {
-      if(row) row.classList.add('ed-locked');
-      if(grp) grp.classList.remove('ed-editing');
-      slot.innerHTML='<button type="button" class="eds-editbtn" id="ed-editdates">'+
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>Edit</button>';
-      document.getElementById('ed-editdates').onclick=edEnterDateEdit;
+    var locked=!edEditMode;
+    if(row) row.classList.toggle('ed-locked', locked);
+    if(grp) grp.classList.toggle('ed-editing', !locked);
+    slot.classList.toggle('editing', !locked);
+    slot.innerHTML='<span class="eds-locklab">'+(locked?'Locked':'Editing')+'</span>'+
+      '<button type="button" class="att-lock eds-datelock'+(locked?' on':'')+'" id="ed-datelock" role="switch" '+
+      'aria-checked="'+(locked?'true':'false')+'" aria-label="'+(locked?'Dates locked, slide to edit':'Editing dates, slide to save')+'">'+
+      '<span class="att-lock-knob">'+attLockIcon(locked)+'</span></button>';
+    document.getElementById('ed-datelock').onclick=edToggleDateLock;
+    if(!locked) edCheckConflicts();
+  }
+  function edToggleDateLock(){
+    if(edEditMode){                                 // currently editing -> slide to LOCK = save
+      if(!edDatesSavable()){ edCheckConflicts(); return; }   // can't lock on a conflicting / invalid state; line explains
+      edEditMode=false;
+      edCommit(false);   // commits + applies any resolvable plan + "Reservation updated" toast, then reopens LOCKED
+    } else {                                        // currently locked -> slide to UNLOCK = edit
+      edEditMode=true;
+      renderDateEdit();
     }
   }
-  function edEnterDateEdit(){ edEditMode=true; renderDateEdit(); }         // baseline (edOrigOut/Due) set in openEditCheckout
-  function edCancelDateEdit(){ edEditMode=false; edRevertDates(); renderDateEdit(); }
   function edDatesSavable(){
     var out=document.getElementById('ed-out').value, due=document.getElementById('ed-due').value;
     if(!out||!due||due<out) return false;
     var plan=edConflictPlan();
     return !(plan.conflicts.length && !plan.allResolvable);   // clean or resolvable = savable; hard clash = blocked
-  }
-  function edUpdateSaveBtn(){ var sv=document.getElementById('ed-savedates'); if(sv) sv.disabled=!edDatesSavable(); }
-  function edSaveDates(){
-    if(!edDatesSavable()){ edCheckConflicts(); edUpdateSaveBtn(); return; }   // blocked: the line explains why
-    edEditMode=false;
-    edCommit(false);   // commits + applies any resolvable plan + "Reservation updated" toast, then reopens LOCKED
   }
   // ===== Itemized date-change review (Chris 2026-11-16): changing/extending a NOT-yet-picked-up reservation
   //       opens a popup listing each item's status for the new dates and auto-suggesting a swap of THIS
@@ -5941,7 +5935,7 @@
   // Dates are edited behind an explicit Edit -> Save gate now (Chris 2026-12-01: "I should not just be able to
   // change the date and assume it is good"), so a change only re-runs the availability checker (the free /
   // conflict line + the Save-enabled state). Nothing commits until the teacher taps Save.
-  function edDateChange(){ edCheckConflicts(); edUpdateSaveBtn(); }
+  function edDateChange(){ edCheckConflicts(); }
   // Reconcile the toggled gear against what is on the checkout: add new, drop removed, and keep
   // still-attached gear pointing at the same student and dates as its camera.
   function applyGear(gear, pid, sid, out, due, status){
