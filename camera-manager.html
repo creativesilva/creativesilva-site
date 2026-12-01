@@ -1433,6 +1433,24 @@
   .eds-dcell .dp{display:block;}
   .eds-dcell .dp-trig{align-self:flex-start;color:var(--teal-lt);background:rgba(0,184,184,.12);border:0 !important;cursor:pointer;padding:7px 13px;border-radius:9px !important;font-weight:600;font-size:.98rem;font-family:var(--body);font-variant-numeric:tabular-nums;}
   .eds-dcell .dp-trig:not(.set){color:var(--faint);background:rgba(255,255,255,.06);}
+  /* Dates Edit -> Save gate (Chris 2026-12-01): dates are read-only until you tap Edit, then Save commits. */
+  .eds-gh-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .eds-dateedit{display:inline-flex;align-items:center;gap:8px;}
+  .eds-editbtn,.eds-savebtn,.eds-cancelbtn{font-family:var(--font);font-weight:700;letter-spacing:.04em;font-size:.68rem;text-transform:uppercase;border-radius:var(--g-r-pill) !important;padding:7px 15px;cursor:pointer;transition:filter .15s,background .15s,border-color .15s,color .15s;display:inline-flex;align-items:center;gap:6px;}
+  .eds-editbtn{color:var(--teal-lt);background:rgba(0,184,184,.14);border:1px solid rgba(0,184,184,.4);}
+  .eds-editbtn:hover{background:rgba(0,184,184,.24);border-color:var(--teal);}
+  .eds-editbtn svg{width:13px;height:13px;}
+  .eds-savebtn{color:#04110f;background:var(--teal-lt);border:0;}
+  .eds-savebtn:hover{filter:brightness(1.08);}
+  .eds-savebtn[disabled]{opacity:.45;cursor:default;filter:none;}
+  .eds-cancelbtn{color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--line);}
+  .eds-cancelbtn:hover{color:var(--text);border-color:rgba(255,255,255,.25);}
+  /* Locked (read-only) dates: the value still shows clearly, but tapping does nothing until Edit. */
+  .eds-daterow.ed-locked .dp-trig{pointer-events:none;cursor:default;background:rgba(255,255,255,.05);color:var(--text);}
+  .eds-daterow.ed-locked .dp-trig::after{content:none;}
+  /* Editing: a soft teal frame so it's obvious the dates are now live. */
+  .eds-grp.ed-editing{border-color:rgba(0,184,184,.45);box-shadow:0 0 0 1px rgba(0,184,184,.25) inset;}
+  .eds-daterow:not(.ed-locked) .dp-trig{box-shadow:0 0 0 1px rgba(0,184,184,.4);}
   /* conflict banner (conditional) */
   .eds-conf{border-radius:var(--g-r-md) !important;border-left-width:1px !important;margin:10px 0 2px;}
   .eds-conf .go{border-radius:var(--g-r-pill) !important;width:auto;padding:10px 20px;margin-top:9px;}
@@ -2434,9 +2452,9 @@
 
       <div id="ed-equip" class="eds-grp eds-grp-equip"></div>
 
-      <div class="eds-gh">Dates</div>
+      <div class="eds-gh eds-gh-row">Dates<span class="eds-dateedit" id="ed-dateedit"></span></div>
       <div class="eds-grp">
-        <div class="eds-daterow">
+        <div class="eds-daterow ed-locked" id="ed-daterow">
           <span class="eds-dcell"><span class="eds-dlab">Outgoing</span><input type="date" id="ed-out" data-ph="Set date" /></span>
           <span class="eds-dcell"><span class="eds-dlab">Incoming</span><input type="date" id="ed-due" data-ph="Set date" /></span>
         </div>
@@ -5487,6 +5505,7 @@
     edOrigOut=c.out||''; edOrigDue=c.due||'';   // baseline for the date-change review popup + its Cancel-revert
     mkDatePicker(document.getElementById('ed-out')); mkDatePicker(document.getElementById('ed-due'));
     document.getElementById('ed-out').onchange=edDateChange; document.getElementById('ed-due').onchange=edDateChange;
+    edEditMode=false; renderDateEdit();   // dates open LOCKED (read-only); Edit unlocks them, Save commits (Chris 2026-12-01)
     edSelCam=c.camera||''; edCamDD={value:function(){ return edSelCam; }};   // camera now chosen via the equipment picker wheel (edit modal)
     edStatusDD=null;   // status is driven by the status-smart action buttons now, not a dropdown (edCommit falls back to the record's own status)
     eqInitGearState(c); edAdding=false; renderEquipPicker(c);
@@ -5722,7 +5741,7 @@
   // ===== Conflict resolution (Chris 2026-11-06): when an extend/edit clashes, try to auto-resolve instead
   //       of just blocking: bump a FUTURE (not-yet-picked-up) holder to a free same-model/type unit, or drop
   //       an attachable item and keep the rest. One confirm applies the fix AND the edit. Never overbooks. =====
-  var edPlan=null, edReviewT=null, edOrigOut='', edOrigDue='';
+  var edPlan=null, edReviewT=null, edOrigOut='', edOrigDue='', edEditMode=false;
   function edFreeAltFor(hit){                                   // a free same-model camera / same-type unit for THIS holder's own dates
     var ho=hit.out||'', hd=hit.due||ho, hgid=hit.group||hit.id;
     if(hit.kind==='equipment'){ var t=(gearUnit(hit.item)||{}).type;
@@ -5784,10 +5803,8 @@
             return '<b>'+esc(cf.label)+'</b> is reserved for '+esc(nameOf(mv.hit))+' ('+fmt(mv.hit.out)+'). Move them to '+esc(mv.hit.kind==='equipment'?gearLabel(mv.alt):mv.alt)+'.'; }).join(' '); }
           anyDrop=true; return '<b>'+esc(cf.label)+'</b> is booked on the return day. '+esc(conflictSummary(cf.hits))+' Drop it and keep the rest.';
         }).join('<br>');
-        var btn=(anySwap&&!anyDrop)?'Swap & extend':((anyDrop&&!anySwap)?'Drop & extend':'Fix & extend');
         box.className='mconf eds-conf show solve';
-        box.innerHTML=lines+'<div><button type="button" class="go" id="ed-fix">'+esc(btn)+'</button></div>';
-        var fx=document.getElementById('ed-fix'); if(fx) fx.onclick=function(){ edCommit(false); };
+        box.innerHTML=lines;   // informational; the Save button commits and applies this resolvable swap/drop plan (Chris 2026-12-01)
       } else {
         var bad=plan.conflicts.filter(function(x){ return x.res.type==='none'; })[0];
         fail('<b>'+esc(bad.label)+'</b> is already booked. '+esc(conflictSummary(bad.hits))+(bad.kind==='camera'?' It is already picked up, so it cannot be moved.':'')+' Pick another'+(bad.kind==='equipment'?' unit':' camera')+' or a shorter return.');
@@ -5820,6 +5837,43 @@
       .catch(function(e){ var msg=document.getElementById('ed-msg'); if(msg){ msg.className='mmsg err show'; msg.textContent=(e&&e.message)||'Could not save. Try again.'; } });
   }
   function saveEdit(){ edCommit(true); }
+  // ===== Dates Edit -> Save gate (Chris 2026-12-01) =====
+  // The reservation card opens with its dates LOCKED (read-only). "Edit" unlocks the date pickers and shows
+  // the availability checker live; "Save" commits (applying any resolvable swap/drop plan) with a confirmation
+  // toast and drops back to the locked view; "Cancel" reverts to the saved dates. No more silent auto-save.
+  function renderDateEdit(){
+    var slot=document.getElementById('ed-dateedit'); if(!slot) return;
+    var row=document.getElementById('ed-daterow'), grp=row?row.closest('.eds-grp'):null;
+    if(edEditMode){
+      if(row) row.classList.remove('ed-locked');
+      if(grp) grp.classList.add('ed-editing');
+      slot.innerHTML='<button type="button" class="eds-cancelbtn" id="ed-canceldates">Cancel</button>'+
+        '<button type="button" class="eds-savebtn" id="ed-savedates">Save dates</button>';
+      document.getElementById('ed-canceldates').onclick=edCancelDateEdit;
+      document.getElementById('ed-savedates').onclick=edSaveDates;
+      edCheckConflicts(); edUpdateSaveBtn();
+    } else {
+      if(row) row.classList.add('ed-locked');
+      if(grp) grp.classList.remove('ed-editing');
+      slot.innerHTML='<button type="button" class="eds-editbtn" id="ed-editdates">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>Edit</button>';
+      document.getElementById('ed-editdates').onclick=edEnterDateEdit;
+    }
+  }
+  function edEnterDateEdit(){ edEditMode=true; renderDateEdit(); }         // baseline (edOrigOut/Due) set in openEditCheckout
+  function edCancelDateEdit(){ edEditMode=false; edRevertDates(); renderDateEdit(); }
+  function edDatesSavable(){
+    var out=document.getElementById('ed-out').value, due=document.getElementById('ed-due').value;
+    if(!out||!due||due<out) return false;
+    var plan=edConflictPlan();
+    return !(plan.conflicts.length && !plan.allResolvable);   // clean or resolvable = savable; hard clash = blocked
+  }
+  function edUpdateSaveBtn(){ var sv=document.getElementById('ed-savedates'); if(sv) sv.disabled=!edDatesSavable(); }
+  function edSaveDates(){
+    if(!edDatesSavable()){ edCheckConflicts(); edUpdateSaveBtn(); return; }   // blocked: the line explains why
+    edEditMode=false;
+    edCommit(false);   // commits + applies any resolvable plan + "Reservation updated" toast, then reopens LOCKED
+  }
   // ===== Itemized date-change review (Chris 2026-11-16): changing/extending a NOT-yet-picked-up reservation
   //       opens a popup listing each item's status for the new dates and auto-suggesting a swap of THIS
   //       reservation's clashing unit to the next free one (the other student is never touched). One Approve
@@ -5884,20 +5938,10 @@
   }
   // A date change on a NOT-picked-up reservation opens the review popup (debounced so out+due coalesce into one);
   // a picked-up or invalid-date change keeps the existing inline banner + auto-apply behavior.
-  function edDateChange(){
-    var c=findRec(edId), out=document.getElementById('ed-out').value, due=document.getElementById('ed-due').value;
-    var pickedUp=c?resvItems(c).some(function(x){ return statusOf(x)==='out'; }):false;
-    if(!c || pickedUp || !out || !due || due<out){ edCheckConflicts(); if(c && !pickedUp && out && due && due>=out && !edConflictPlan().conflicts.length) edCommit(false); return; }
-    clearTimeout(edReviewT); edReviewT=setTimeout(function(){
-      if(!document.getElementById('editmodal').classList.contains('open')) return;
-      var o=document.getElementById('ed-out').value, d=document.getElementById('ed-due').value;
-      if(!o||!d||d<o){ edCheckConflicts(); return; }
-      if(o===(edOrigOut||'') && d===(edOrigDue||'')){ edCheckConflicts(); return; }   // no real change yet
-      var r=edReview(o,d);
-      if(!r.resolvable){ edCheckConflicts(); return; }   // a unit has no free alternative: use the existing move-other / drop banner
-      showEditReview(o, d, r);
-    }, 350);
-  }
+  // Dates are edited behind an explicit Edit -> Save gate now (Chris 2026-12-01: "I should not just be able to
+  // change the date and assume it is good"), so a change only re-runs the availability checker (the free /
+  // conflict line + the Save-enabled state). Nothing commits until the teacher taps Save.
+  function edDateChange(){ edCheckConflicts(); edUpdateSaveBtn(); }
   // Reconcile the toggled gear against what is on the checkout: add new, drop removed, and keep
   // still-attached gear pointing at the same student and dates as its camera.
   function applyGear(gear, pid, sid, out, due, status){
