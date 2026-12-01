@@ -1949,7 +1949,16 @@
   .att-page{position:relative;}
   .att-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:2px 2px 12px;position:relative;}
   .att-ptabs{display:inline-flex;gap:6px;flex-wrap:wrap;}
-  .att-ptab{font-family:var(--font);font-weight:700;font-size:.82rem;letter-spacing:.04em;color:var(--g-muted);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill);padding:7px 13px;cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
+  .att-ptab{font-family:var(--font);font-weight:700;font-size:.82rem;letter-spacing:.04em;color:var(--g-muted);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill);height:38px;display:inline-flex;align-items:center;padding:0 15px;cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
+  /* Full period meta pinned to the TOP accordion header, expanded-only (Chris 2026-12-01). Matches a header control height. */
+  .att-hubmeta{display:none;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--body);font-size:.92rem;color:var(--g-muted);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill);min-height:38px;padding:4px 16px;box-sizing:border-box;}
+  .att-hubmeta b{color:#5ff0f0;font-family:var(--font);letter-spacing:.03em;}
+  .att-hubmeta .att-date{color:var(--g-faint);font-size:.84rem;}
+  .attend-hub.open:not(.att-fs) .att-hubmeta{display:inline-flex;}
+  /* When expanded (not full screen) the full meta shows at the top, so hide the collapsed "Period N" chip + hide the att-head's own meta (that copy is only for full screen, where the top header is gone). */
+  .attend-hub.open:not(.att-fs) .camhub-head .csec-n{display:none;}
+  .att-head .att-meta{display:none;}
+  .attend-hub.att-fs .att-head .att-meta{display:flex;}
   .att-ptab:hover{border-color:rgba(0,184,184,.45);}
   .att-ptab.on{color:#04110f;background:var(--g-teal-lt);border-color:transparent;}
   .att-meta{font-family:var(--body);font-size:.9rem;color:var(--g-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -2027,16 +2036,16 @@
   /* Right-side control cluster: tally + See Log + lock slider + full screen, grouped so they wrap as a unit. */
   .att-right{margin-left:auto;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
   .att-right .att-tally{margin-left:0;}
-  .att-lockstamp{font-family:var(--font);font-weight:700;font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;color:#ffcf8a;background:rgba(245,179,1,.14);border:1px solid rgba(245,179,1,.4);border-radius:var(--g-r-pill);padding:3px 9px;margin-left:6px;white-space:nowrap;}
+  .att-lockstamp{font-family:var(--font);font-weight:700;font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;color:#ffcf8a;background:rgba(245,179,1,.14);border:1px solid rgba(245,179,1,.4);border-radius:var(--g-r-pill);height:38px;display:inline-flex;align-items:center;padding:0 13px;white-space:nowrap;}
   .att-logbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;font-family:var(--font);font-weight:700;font-size:.76rem;letter-spacing:.03em;color:var(--g-muted);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill);cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
   .att-logbtn:hover{border-color:rgba(0,184,184,.5);color:#5ff0f0;}
   .att-logbtn svg{width:16px;height:16px;flex:0 0 auto;}
   /* Slide-to-lock the roll: a padlock rides the knob (open -> closed), track turns teal when locked. */
-  .att-lock{flex:0 0 auto;position:relative;width:56px;height:32px;padding:0;border:1px solid var(--g-edge-soft);border-radius:999px;background:var(--g-glass-quiet);cursor:pointer;transition:background .2s,border-color .2s;}
-  .att-lock .att-lock-knob{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#e9f6f6;color:#0a2440;display:flex;align-items:center;justify-content:center;transition:left .22s cubic-bezier(.4,0,.2,1),background .2s,color .2s;box-shadow:0 2px 6px rgba(0,0,0,.4);}
-  .att-lock .att-lock-knob svg{width:14px;height:14px;}
+  .att-lock{flex:0 0 auto;position:relative;width:62px;height:38px;padding:0;border:1px solid var(--g-edge-soft);border-radius:999px;background:var(--g-glass-quiet);cursor:pointer;transition:background .2s,border-color .2s;}
+  .att-lock .att-lock-knob{position:absolute;top:3px;left:3px;width:32px;height:32px;border-radius:50%;background:#e9f6f6;color:#0a2440;display:flex;align-items:center;justify-content:center;transition:left .22s cubic-bezier(.4,0,.2,1),background .2s,color .2s;box-shadow:0 2px 6px rgba(0,0,0,.4);}
+  .att-lock .att-lock-knob svg{width:16px;height:16px;}
   .att-lock.on{background:var(--g-teal-lt);border-color:transparent;}
-  .att-lock.on .att-lock-knob{left:28px;background:#04110f;color:#9ff3f3;}
+  .att-lock.on .att-lock-knob{left:27px;background:#04110f;color:#9ff3f3;}
   @media (prefers-reduced-motion:reduce){ .att-lock .att-lock-knob{transition:none;} }
   /* Frozen grid when the roll is locked. */
   .att-sheet.att-locked .att-box{pointer-events:none;}
@@ -6359,10 +6368,11 @@
           '<div class="att-ptabs">'+tabs+'</div>'+
           '<div class="att-meta'+(noSchool?' att-meta-closed':'')+'">'+(noSchool
             ? '<span class="att-closed-pill"><b>No School</b><span class="att-cp-sep">&middot;</span><span class="att-cp-why">'+esc(sch.reason||'Closed')+'</span></span>'
-            : '<b>Period '+esc(period)+'</b> &middot; '+esc(meta.course)+' &middot; Room '+esc(meta.room)+'<span class="att-date">'+esc(fmt(attToday()))+'</span>'+(locked?(attLockedAt(period)?'<span class="att-lockstamp">Locked '+esc(attFmtTime(attLockedAt(period)))+'</span>':'<span class="att-lockstamp att-guard">Locked</span>'):''))+'</div>'+
+            : '<b>Period '+esc(period)+'</b> &middot; '+esc(meta.course)+' &middot; Room '+esc(meta.room)+'<span class="att-date">'+esc(fmt(attToday()))+'</span>')+'</div>'+
           '<div class="att-right">'+
             '<div class="att-tally"><span class="att-t-p">'+present+' present</span><span class="att-t-a">'+tally.A+' A</span><span class="att-t-t">'+tally.T+' T</span><span class="att-t-l">'+tally.L+' L</span></div>'+
             '<button type="button" class="att-logbtn" data-attlog="1" aria-label="See attendance log">'+attLogIcon()+'<span>See Log</span></button>'+
+            (locked?(attLockedAt(period)?'<span class="att-lockstamp">Locked '+esc(attFmtTime(attLockedAt(period)))+'</span>':'<span class="att-lockstamp att-guard">Locked</span>'):'')+
             '<button type="button" class="att-lock'+(locked?' on':'')+'" data-attlock="1" role="switch" aria-checked="'+(locked?'true':'false')+'" aria-label="'+(locked?'Roll locked':'Lock roll')+'"><span class="att-lock-knob">'+attLockIcon(locked)+'</span></button>'+
             '<button type="button" class="att-fsbtn'+(ATT_FS?' on':'')+'" data-attfs="1" aria-label="'+(ATT_FS?'Exit full screen':'Full screen')+'" title="'+(ATT_FS?'Exit full screen':'Full screen')+'">'+attFsIcon()+'</button>'+
           '</div>'+
@@ -6372,6 +6382,15 @@
       '</div>'+
     '</div>';
   }
+  // The full period meta ("Period 05 · CTE Photo 1A · Room 322 · Dec 1"). Shows at the TOP of the accordion
+  // header ONLY when expanded (not full screen), via .att-hubmeta; the att-head keeps its own copy for full
+  // screen, where the accordion header is hidden. (Chris 2026-12-01)
+  function attHubMetaHtml(){
+    var sch=attSchool();
+    if(sch.ok && !sch.schoolDay) return '<span class="att-closed-pill"><b>No School</b><span class="att-cp-sep">&middot;</span><span class="att-cp-why">'+esc(sch.reason||'Closed')+'</span></span>';
+    var meta=attPeriodMeta(ATT_PERIOD);
+    return '<b>Period '+esc(ATT_PERIOD)+'</b> &middot; '+esc(meta.course)+' &middot; Room '+esc(meta.room)+'<span class="att-date">'+esc(fmt(attToday()))+'</span>';
+  }
   function attHubHtml(){
     if(!ATT_LOADED && !ATT_FETCHING) attFetchFeed();   // demo: synchronous; prod: async, then re-render
     if(ATT_PERIOD===null) ATT_PERIOD=attCurrentPeriod();
@@ -6379,6 +6398,7 @@
     return '<div class="camhub attend-hub'+(aOpen?' open':'')+(ATT_FS?' att-fs':'')+'">'+
       '<div class="camhub-head" data-sectoggle="attend">'+
         '<span class="camhub-titlebox"><span class="camhub-code">Roll</span><span class="camhub-title">Attendance Manager</span></span>'+
+        '<span class="att-hubmeta" id="attHubMeta">'+attHubMetaHtml()+'</span>'+
         '<span class="camhub-meta"><span class="csec-n">'+esc(attChip())+'</span><span class="camhub-chev"></span></span>'+
       '</div>'+
       '<div class="camhub-body att-body">'+attSeatingHtml(ATT_PERIOD)+'</div>'+
@@ -6413,6 +6433,7 @@
     if(ATT_FS && !hub.classList.contains('open')) hub.classList.add('open');
     var body=hub.querySelector('.att-body'); if(body){ body.innerHTML=attSeatingHtml(ATT_PERIOD); if(dir){ var g=body.querySelector('.att-grid'); if(g) g.classList.add(dir==='next'?'att-slidein-r':'att-slidein-l'); } }
     var chip=hub.querySelector('.camhub-head .csec-n'); if(chip) chip.textContent=attChip();
+    var hubmeta=hub.querySelector('#attHubMeta'); if(hubmeta) hubmeta.innerHTML=attHubMetaHtml();
     attBindHub(hub);
   }
   // Move to a period WITH the slide (direction from its spot in the tab order vs the current one).
