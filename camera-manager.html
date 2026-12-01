@@ -2058,6 +2058,19 @@
   .att-copybtn.ok{background:#8ff0bf;}
   .att-dlbtn{background:var(--g-glass-quiet);color:#dfeeee;border:1px solid var(--g-edge-soft);}
   .att-dlbtn:hover{border-color:rgba(0,184,184,.5);color:#fff;}
+  /* Attendance log: period tabs + date picker so Mr. Silva can browse the whole semester's history, not just today (Chris 2026-12-01). */
+  .att-logctl{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--g-edge-soft);}
+  .att-logptabs{display:inline-flex;gap:6px;flex-wrap:wrap;}
+  .att-logdatewrap{position:relative;flex:0 0 auto;}
+  .att-logdatewrap .dp-trig{height:38px;border-radius:var(--g-r-pill);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);color:#dfeeee;font-size:.82rem;font-family:var(--font);font-weight:700;letter-spacing:.02em;}
+  .att-logdatewrap .dp-trig:hover,.att-logdatewrap .dp-trig.set{border-color:rgba(0,184,184,.42);color:#eafafa;}
+  .att-logdatewrap .dp-pop{left:auto;right:0;}
+  .att-logdatewrap .dp-day:disabled{opacity:.28;cursor:default;background:transparent;border-color:transparent;}
+  .dp-day.has{position:relative;}
+  .dp-day.has::after{content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--teal-lt);}
+  .dp-day.sel::after{display:none;}
+  /* Guard-locked (not the current class): the switch reads closed, the boxes freeze, but no finalize stamp. */
+  .att-lockstamp.att-guard{color:#9fd9ff;background:rgba(0,184,184,.12);border-color:rgba(0,184,184,.34);}
   /* Full-screen lock: the card fills the whole viewport (reliable on iPad); native fullscreen rides on top where supported. */
   /* Full screen = the SAME card, enlarged: keep the card's own glass surface and let the real galaxy
      backdrop show through (raised below, via body.att-fs-on). No new background or color scheme. */
@@ -2065,8 +2078,12 @@
   .attend-hub.att-fs .camhub-head{display:none;}
   .attend-hub.att-fs .camhub-body{display:block;}
   .attend-hub.att-fs .att-body{padding:14px 16px 28px;}
-  /* Header stays reachable while scrolling; backed by the card's OWN glass material, not a new color. */
-  .attend-hub.att-fs .att-head{position:sticky;top:0;z-index:3;padding:11px 16px;margin:-14px -16px 12px;background:var(--g-glass);backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%);}
+  /* Header stays reachable while scrolling. No glass band / blur here (Chris 2026-12-01): the tabs + controls
+     float on the real galaxy exactly like the normal view, so there is no soft blurred strip at the top edge. */
+  .attend-hub.att-fs .att-head{position:sticky;top:0;z-index:3;padding:11px 16px;margin:-14px -16px 12px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .18s;}
+  /* On scroll the header takes a SOLID (never blurred) dark fill so the chart can't ghost through behind the
+     tabs; at the very top it stays transparent, floating on the galaxy. No frosted blur at any point. */
+  .attend-hub.att-fs.att-scrolled .att-head{background:linear-gradient(180deg,rgba(7,16,30,.99),rgba(7,16,30,.95));box-shadow:0 1px 0 var(--g-edge-soft);}
   /* While an attendance card is full screen, lift the galaxy backdrop above the rest of the page so it
      (not the other hubs) is what shows through the card, identical to the normal view. */
   body.att-fs-on .galaxy{z-index:122;}
@@ -6111,14 +6128,30 @@
     ]}
   };
   var ATT_PERIOD=null, ATT_ROSTER=null, ATT_MARKS={}, ATT_LOCKS={}, ATT_DATES=[], ATT_LOADED=false, ATT_FETCHING=false, ATT_FS=false;
+  // Guardrail (Chris 2026-12-01): only the class happening now opens unlocked; every other period is locked
+  // until the teacher taps its lock, so an earlier/later roll can't be edited by accident. Session-scoped
+  // (a page reload re-locks everything but the current class). Finalized rolls (ATT_LOCKS) stay locked regardless.
+  var ATT_UNLOCKED={};
+  // Semester history: the log can browse any past day. ATT_HIST caches fetched days {date:{marks,locks}};
+  // ATT_LOG_PERIOD / ATT_LOG_DATE are what the open log is showing.
+  var ATT_HIST={}, ATT_LOG_PERIOD=null, ATT_LOG_DATE=null;
   var ATT_PHOTOS=null;          // Set of student ids (and 'silva') that have a headshot on the backend
   var ATT_PHOTO_URLS={};        // sid -> object URL, cached so re-renders / period switches never refetch
   function attToday(){ return todayISO(); }
   function attMarksFor(period){ return ATT_MARKS[period]||{}; }
-  // Lock state for the open day: {period: epoch_ms}. A locked period's roll is finalized (boxes frozen,
-  // report "taken at" stamped); slide the lock off to reopen it for edits.
-  function attIsLocked(period){ return !!(ATT_LOCKS && ATT_LOCKS[period]); }
-  function attLockedAt(period){ return (ATT_LOCKS && ATT_LOCKS[period]) || 0; }
+  // Lock state for the open day. Two reasons a period reads locked:
+  //  1. FINALIZED  - the teacher locked the roll in (ATT_LOCKS[period]=epoch_ms, stamped "Locked 9:15am").
+  //  2. GUARDRAIL  - it is simply not the class happening right now, so it stays frozen until tapped open
+  //                  (so a stray tap can't change an earlier or later period). Current class = open by default.
+  // A period the teacher taps open this session (ATT_UNLOCKED) is editable regardless of the guardrail.
+  function attIsFinalized(period){ return !!(ATT_LOCKS && ATT_LOCKS[period]); }
+  function attActivePeriod(){ return attCurrentPeriod(); }   // the class happening now (by the bell clock)
+  function attIsLocked(period){
+    if(ATT_UNLOCKED[period]) return false;          // teacher opened it this session
+    if(attIsFinalized(period)) return true;         // roll finalized
+    return period !== attActivePeriod();            // guardrail: everything but the current class is locked
+  }
+  function attLockedAt(period){ return (ATT_LOCKS && ATT_LOCKS[period]) || 0; }   // >0 only when finalized
   function attFmtTime(ms){ if(!ms) return ''; try{ return new Date(+ms).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}).replace(/\s?([AP])M/i,function(_,x){return x.toLowerCase();}); }catch(e){ return ''; } }
   // Set/clear one A/T/L mark: in-memory (source of truth for the open day) + a localStorage cache (offline)
   // + the authed backend (persists per period+date, all semester). Re-tapping the active mark clears to Present.
@@ -6262,7 +6295,7 @@
           '<div class="att-ptabs">'+tabs+'</div>'+
           '<div class="att-meta'+(noSchool?' att-meta-closed':'')+'">'+(noSchool
             ? '<span class="att-closed-pill"><b>No School</b><span class="att-cp-sep">&middot;</span><span class="att-cp-why">'+esc(sch.reason||'Closed')+'</span></span>'
-            : '<b>Period '+esc(period)+'</b> &middot; '+esc(meta.course)+' &middot; Room '+esc(meta.room)+'<span class="att-date">'+esc(fmt(attToday()))+'</span>'+(locked?'<span class="att-lockstamp">Locked '+esc(attFmtTime(attLockedAt(period)))+'</span>':''))+'</div>'+
+            : '<b>Period '+esc(period)+'</b> &middot; '+esc(meta.course)+' &middot; Room '+esc(meta.room)+'<span class="att-date">'+esc(fmt(attToday()))+'</span>'+(locked?(attLockedAt(period)?'<span class="att-lockstamp">Locked '+esc(attFmtTime(attLockedAt(period)))+'</span>':'<span class="att-lockstamp att-guard">Locked</span>'):''))+'</div>'+
           '<div class="att-right">'+
             '<div class="att-tally"><span class="att-t-p">'+present+' present</span><span class="att-t-a">'+tally.A+' A</span><span class="att-t-t">'+tally.T+' T</span><span class="att-t-l">'+tally.L+' L</span></div>'+
             '<button type="button" class="att-logbtn" data-attlog="1" aria-label="See attendance log">'+attLogIcon()+'<span>See Log</span></button>'+
@@ -6330,6 +6363,14 @@
     var order=ATT_PERIODS.map(function(P){ return P.p; }), j=order.indexOf(ATT_PERIOD)+d;
     if(j>=0 && j<order.length) attGoToPeriod(order[j]);
   }
+  // Full-screen scroll state: add .att-scrolled once the chart is scrolled, so the sticky header takes a solid
+  // (never blurred) fill and the tiles don't ghost through behind the tabs. Bound once per hub element.
+  function attBindFsScroll(root){
+    if(!root || root._attScrollBound) return; root._attScrollBound=true;
+    var onScroll=function(){ root.classList.toggle('att-scrolled', root.scrollTop>4); };
+    root.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+  }
   function attBindHub(root){
     root.querySelectorAll('[data-attperiod]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attGoToPeriod(el.getAttribute('data-attperiod')); }; });
     root.querySelectorAll('[data-attmark]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); var pm=el.getAttribute('data-attmark').split('|'); attTapMark(pm[0], pm[1]); }; });
@@ -6338,6 +6379,7 @@
     root.querySelectorAll('[data-attlog]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attShowLog(ATT_PERIOD); }; });
     attLoadPhotos(root);
     attBindLightbox();
+    attBindFsScroll(root);
     var _ag=root.querySelector('.att-grid'); if(_ag) attachSwipe(_ag, function(d){ attStep(d); });   // swipe the chart to change period
   }
   // Tap any headshot to see it enlarged with the student's full name. One delegated listener on the
@@ -6393,32 +6435,62 @@
   function attMarkLabel(k){ return k==='A'?'Absent':(k==='T'?'Tardy':(k==='L'?'Late':'')); }
   function attMarkLong(k){ return k==='A'?'Absent':(k==='T'?'Tardy (15 min or less)':(k==='L'?'Late (more than 15 min)':'')); }
   function attLongDate(iso){ var p=String(iso).split('-'); if(p.length!==3) return iso; var dt=new Date(+p[0],+p[1]-1,+p[2]); try{ return dt.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric', year:'numeric'}); }catch(e){ return iso; } }
-  // Slide-to-lock one period's roll. Locking freezes the boxes, stamps the time, persists, and opens the
-  // report so it is generated the moment you lock. Slide off to reopen for edits.
+  // Tap the lock. If the period is open (the current class, or one you opened) -> FINALIZE: freeze the boxes,
+  // stamp the time, persist, open the report. If it is locked, tap OPENS it for edits: a guard-lock (just not
+  // the current class) opens with no backend change; a finalized roll also clears its finalize lock. (Chris 2026-12-01)
   function attToggleLock(period){
-    var willLock=!attIsLocked(period);
-    if(willLock) ATT_LOCKS[period]=Date.now(); else delete ATT_LOCKS[period];
+    if(attIsLocked(period)){
+      ATT_UNLOCKED[period]=1;                                  // open this period for editing this session
+      if(attIsFinalized(period)){                             // was finalized -> also clear the finalize lock
+        delete ATT_LOCKS[period];
+        try{ localStorage.setItem('att_lock_'+attToday(), JSON.stringify(ATT_LOCKS)); }catch(e){}
+        if(!DEMO){ camAPI('/api/camera/attendance',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({op:'unlock',date:attToday(),period:period})}).catch(function(){}); }
+      }
+      attRefresh();
+      return;
+    }
+    // FINALIZE
+    delete ATT_UNLOCKED[period];
+    ATT_LOCKS[period]=Date.now();
     try{ localStorage.setItem('att_lock_'+attToday(), JSON.stringify(ATT_LOCKS)); }catch(e){}
-    if(!DEMO){ camAPI('/api/camera/attendance',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({op:(willLock?'lock':'unlock'),date:attToday(),period:period})})
+    if(!DEMO){ camAPI('/api/camera/attendance',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({op:'lock',date:attToday(),period:period})})
       .then(function(r){ return r.json(); })
-      .then(function(d){ if(d&&willLock&&d.at){ ATT_LOCKS[period]=d.at; } })
+      .then(function(d){ if(d&&d.at){ ATT_LOCKS[period]=d.at; } })
       .catch(function(){}); }   // optimistic: stays set locally if the write fails; next fetch reconciles
     attRefresh();
-    if(willLock) attShowLog(period);
+    attShowLog(period, attToday());
   }
-  // Exceptions (A/T/L) for a period, sorted by the 2-digit Aeries #, with the running counts.
-  function attLogData(period){
-    var roster=attRoster(period), marks=attMarksFor(period), ex=[], c={A:0,T:0,L:0};
+  // ---- Semester history: read any day, not just today (Chris 2026-12-01) ----
+  // Marks/locks for a date: today is live in memory; a past day is fetched once into ATT_HIST. The current
+  // roster is always used (exceptions key by student id), which is what the Aeries roll needs.
+  function attMarksAll(date){ return (date===attToday()) ? ATT_MARKS : ((ATT_HIST[date]&&ATT_HIST[date].marks)||{}); }
+  function attLocksAll(date){ return (date===attToday()) ? ATT_LOCKS : ((ATT_HIST[date]&&ATT_HIST[date].locks)||{}); }
+  function attLogFinalized(period, date){ var lk=attLocksAll(date); return !!(lk && lk[period]); }
+  function attLogFinalizedAt(period, date){ var lk=attLocksAll(date); return (lk && lk[period]) || 0; }
+  // Pull one past day's marks/locks (cached in ATT_HIST). cb runs once ready (synchronous for today + cached days).
+  function attFetchDate(date, cb){
+    if(date===attToday() || ATT_HIST[date]){ cb(); return; }
+    if(DEMO){ var mk={}, lk={}; try{ mk=JSON.parse(localStorage.getItem('att_cache_'+date)||'{}'); }catch(e){} try{ lk=JSON.parse(localStorage.getItem('att_lock_'+date)||'{}'); }catch(e){} ATT_HIST[date]={marks:mk, locks:lk}; cb(); return; }
+    camAPI('/api/camera/attendance',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({op:'get',date:date})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ ATT_HIST[date]={marks:d.marks||{}, locks:d.locks||{}}; if(Array.isArray(d.dates)) ATT_DATES=d.dates; cb(); })
+      .catch(function(){ ATT_HIST[date]={marks:{}, locks:{}}; cb(); });
+  }
+  // Exceptions (A/T/L) for a period on a date, sorted by the 2-digit Aeries #, with the running counts.
+  function attLogData(period, date){
+    date=date||attToday();
+    var roster=attRoster(period), marks=attMarksAll(date)[period]||{}, ex=[], c={A:0,T:0,L:0};
     roster.forEach(function(s){ var mk=marks[s.sid]; if(mk==='A'||mk==='T'||mk==='L'){ c[mk]++; ex.push({aeries:s.aeries, name:(s.last||'')+', '+(s.first||''), sid:s.sid, seat:s.seat, mark:mk}); } });
     ex.sort(function(a,b){ return (+a.aeries)-(+b.aeries); });
     return {roster:roster, ex:ex, counts:c, present:roster.length-(c.A+c.T+c.L)};
   }
   // Aeries-ready markdown: exceptions table ordered by Aeries #, for pasting into a chat that drives Aeries.
-  function attBuildMarkdown(period){
-    var meta=attPeriodMeta(period), data=attLogData(period), locked=attIsLocked(period), L=[];
-    L.push('# Attendance · Period '+period+' · '+attLongDate(attToday()));
+  function attBuildMarkdown(period, date){
+    date=date||attToday();
+    var meta=attPeriodMeta(period), data=attLogData(period, date), locked=attLogFinalized(period, date), L=[];
+    L.push('# Attendance · Period '+period+' · '+attLongDate(date));
     L.push('Room '+meta.room+' · '+meta.course+' · Mr. Silva');
-    L.push(locked ? ('Roll locked '+attFmtTime(attLockedAt(period))) : 'Draft (not locked yet)');
+    L.push(locked ? ('Roll locked '+attFmtTime(attLogFinalizedAt(period, date))) : 'Draft (not locked yet)');
     L.push(''); L.push('Exceptions only. Everyone not listed is Present.'); L.push('');
     if(!data.ex.length){ L.push('All students present.'); }
     else {
@@ -6431,24 +6503,62 @@
     return L.join('\n');
   }
   function attCopyFallback(text){ try{ var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }catch(e){} }
-  function attCopyLog(period, btn){
-    var md=attBuildMarkdown(period);
+  function attCopyLog(period, date, btn){
+    var md=attBuildMarkdown(period, date);
     function ok(){ if(btn){ var t=btn.getAttribute('data-lbl')||btn.textContent; btn.setAttribute('data-lbl',t); btn.textContent='Copied'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent=t; btn.classList.remove('ok'); },1400); } }
     try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(md).then(ok, function(){ attCopyFallback(md); ok(); }); return; } }catch(e){}
     attCopyFallback(md); ok();
   }
-  function attDownloadLog(period){
-    var md=attBuildMarkdown(period), blob=new Blob([md],{type:'text/markdown'}), url=URL.createObjectURL(blob);
-    var a=document.createElement('a'); a.href=url; a.download='attendance-P'+period+'-'+attToday()+'.md'; document.body.appendChild(a); a.click();
+  function attDownloadLog(period, date){
+    date=date||attToday();
+    var md=attBuildMarkdown(period, date), blob=new Blob([md],{type:'text/markdown'}), url=URL.createObjectURL(blob);
+    var a=document.createElement('a'); a.href=url; a.download='attendance-P'+period+'-'+date+'.md'; document.body.appendChild(a); a.click();
     setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){} },120);
   }
   function attCloseLog(){ var ov=document.querySelector('.att-logmodal'); if(ov){ if(ov._attkey) document.removeEventListener('keydown', ov._attkey); try{ document.body.removeChild(ov); }catch(e){} } }
   // The report: a receipt-style exceptions list + Aeries export. Portaled to <body> so it floats above the
   // full-screen hub + the site nav (pop-out rule: header always visible, only the body scrolls).
-  function attShowLog(period){
+  // The report. Portaled to <body> so it floats above the full-screen hub + the site nav (pop-out rule:
+  // header always visible, only the body scrolls). Period tabs + a date picker let Mr. Silva browse the whole
+  // semester's history, not just today; the shell is built once and attRenderLog() fills it. (Chris 2026-12-01)
+  function attShowLog(period, date){
     attCloseLog();
-    var meta=attPeriodMeta(period), data=attLogData(period), locked=attIsLocked(period);
-    var statusTxt=locked ? ('Roll locked '+esc(attFmtTime(attLockedAt(period)))) : 'Draft · not locked yet';
+    ATT_LOG_PERIOD=period; ATT_LOG_DATE=date||attToday();
+    var tabs=ATT_PERIODS.map(function(P){ return '<button type="button" class="att-ptab" data-logperiod="'+P.p+'">P'+P.p+'</button>'; }).join('');
+    var ov=document.createElement('div'); ov.className='att-logmodal'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+    ov.innerHTML='<div class="att-logpanel">'+
+      '<div class="att-loghead"><div class="att-logtitle"><b>Attendance Log</b><span class="att-logsubt"></span></div><button type="button" class="att-logx" aria-label="Close">&times;</button></div>'+
+      '<div class="att-logctl"><div class="att-logptabs">'+tabs+'</div>'+
+        '<span class="att-logdatewrap"><button type="button" class="dp-trig set att-logdate" aria-label="Pick a date"></button></span>'+
+      '</div>'+
+      '<div class="att-logbody" id="attLogBody"></div>'+
+      '<div class="att-logacts"><button type="button" class="att-copybtn" data-attcopy="1">Copy for Aeries</button><button type="button" class="att-dlbtn" data-attdl="1">Download .md</button></div>'+
+    '</div>';
+    document.body.appendChild(ov);
+    function done(){ attCloseLog(); }
+    ov.addEventListener('click', function(e){ if(e.target===ov) done(); });
+    ov.querySelector('.att-logx').onclick=done;
+    ov.querySelectorAll('[data-logperiod]').forEach(function(b){ b.onclick=function(){ ATT_LOG_PERIOD=b.getAttribute('data-logperiod'); attRenderLog(); }; });
+    ov.querySelector('.att-logdate').onclick=function(e){ e.stopPropagation(); attLogDatePicker(this); };
+    ov.querySelector('[data-attcopy]').onclick=function(){ attCopyLog(ATT_LOG_PERIOD, ATT_LOG_DATE, this); };
+    ov.querySelector('[data-attdl]').onclick=function(){ attDownloadLog(ATT_LOG_PERIOD, ATT_LOG_DATE); };
+    ov._attkey=function(e){ if(e.key==='Escape'){ var p=document.getElementById('attLogCal'); if(p) p.remove(); else done(); } };
+    document.addEventListener('keydown', ov._attkey);
+    requestAnimationFrame(function(){ ov.classList.add('open'); });
+    attRenderLog();
+  }
+  // Fill the open log for ATT_LOG_PERIOD + ATT_LOG_DATE (period tabs / date button re-call this). A past day
+  // not yet loaded shows a one-line loader while it fetches, then re-renders.
+  function attRenderLog(){
+    var ov=document.querySelector('.att-logmodal'); if(!ov) return;
+    var period=ATT_LOG_PERIOD, date=ATT_LOG_DATE||attToday(), meta=attPeriodMeta(period);
+    var subt=ov.querySelector('.att-logsubt'); if(subt) subt.textContent='Period '+period+' · '+meta.course+' · Room '+meta.room;
+    ov.querySelectorAll('[data-logperiod]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-logperiod')===period); });
+    var dbtn=ov.querySelector('.att-logdate'); if(dbtn) dbtn.textContent=(date===attToday()?'Today, ':'')+attLongDate(date);
+    var body=ov.querySelector('#attLogBody'); if(!body) return;
+    if(date!==attToday() && !ATT_HIST[date]){ body.innerHTML='<div class="att-logempty">Loading '+esc(attLongDate(date))+'&hellip;</div>'; attFetchDate(date, function(){ if(ATT_LOG_DATE===date) attRenderLog(); }); return; }
+    var data=attLogData(period, date), locked=attLogFinalized(period, date);
+    var statusTxt=locked ? ('Roll locked '+esc(attFmtTime(attLogFinalizedAt(period, date)))) : 'Draft · not locked yet';
     var sum='<span class="att-sum-p">'+data.present+' Present</span><span class="att-sum-a">'+data.counts.A+' Absent</span><span class="att-sum-t">'+data.counts.T+' Tardy</span><span class="att-sum-l">'+data.counts.L+' Late</span>';
     var tbl;
     if(!data.ex.length){ tbl='<div class="att-logempty">Everyone is marked <b>Present</b>.<br>No absences, tardies, or lates.</div>'; }
@@ -6457,26 +6567,30 @@
       var rowsx=data.ex.map(function(r){ return '<div class="att-logrow"><span class="att-lg-ae">'+esc(r.aeries)+'</span><span class="att-lg-nm">'+esc(r.name)+'</span><span class="att-lg-id">'+esc(r.sid)+'</span><span class="att-lg-st">'+esc(r.seat)+'</span><span class="att-lg-mk att-mk-'+r.mark+'">'+attMarkLabel(r.mark)+'</span></div>'; }).join('');
       tbl='<div class="att-logtbl">'+head+rowsx+'</div>';
     }
-    var ov=document.createElement('div'); ov.className='att-logmodal'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
-    ov.innerHTML='<div class="att-logpanel">'+
-      '<div class="att-loghead"><div class="att-logtitle"><b>Attendance Log</b><span>Period '+esc(period)+' · '+esc(meta.course)+' · Room '+esc(meta.room)+'</span></div><button type="button" class="att-logx" aria-label="Close">&times;</button></div>'+
-      '<div class="att-logbody">'+
-        '<div class="att-logstatus'+(locked?' on':'')+'">'+statusTxt+' · '+esc(attLongDate(attToday()))+'</div>'+
-        '<div class="att-logsum">'+sum+'</div>'+
-        '<div class="att-lognote">Exceptions only. Everyone not listed is <b>Present</b>.</div>'+
-        tbl+
-      '</div>'+
-      '<div class="att-logacts"><button type="button" class="att-copybtn" data-attcopy="'+esc(period)+'">Copy for Aeries</button><button type="button" class="att-dlbtn" data-attdl="'+esc(period)+'">Download .md</button></div>'+
-    '</div>';
-    document.body.appendChild(ov);
-    function done(){ attCloseLog(); }
-    ov.addEventListener('click', function(e){ if(e.target===ov) done(); });
-    ov.querySelector('.att-logx').onclick=done;
-    ov.querySelector('[data-attcopy]').onclick=function(){ attCopyLog(period, this); };
-    ov.querySelector('[data-attdl]').onclick=function(){ attDownloadLog(period); };
-    ov._attkey=function(e){ if(e.key==='Escape') done(); };
-    document.addEventListener('keydown', ov._attkey);
-    requestAnimationFrame(function(){ ov.classList.add('open'); });
+    body.innerHTML='<div class="att-logstatus'+(locked?' on':'')+'">'+statusTxt+' · '+esc(attLongDate(date))+'</div>'+
+      '<div class="att-logsum">'+sum+'</div>'+
+      '<div class="att-lognote">Exceptions only. Everyone not listed is <b>Present</b>.</div>'+tbl;
+  }
+  // The log's date picker: the same frosted month calendar as the Reservations Queue. School days (and any day
+  // with a roll on record) up to today are pickable; a teal dot marks days that have a saved roll. (Chris 2026-12-01)
+  function attLogDatePicker(anchor){
+    var ex=document.getElementById('attLogCal'); if(ex){ ex.remove(); if(attLogDatePicker._out){ document.removeEventListener('click', attLogDatePicker._out, true); attLogDatePicker._out=null; } return; }   // toggle closed
+    function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+    var cur=ATT_LOG_DATE||attToday(), vy=+cur.split('-')[0], vm=+cur.split('-')[1]-1, tISO=attToday();
+    var has={}; (ATT_DATES||[]).forEach(function(d){ has[d]=1; });
+    var pop=document.createElement('div'); pop.className='dp-pop'; pop.id='attLogCal';
+    function close(){ var p=document.getElementById('attLogCal'); if(p) p.remove(); if(attLogDatePicker._out){ document.removeEventListener('click', attLogDatePicker._out, true); attLogDatePicker._out=null; } }
+    function draw(){
+      var first=new Date(vy,vm,1), start=new Date(first); start.setDate(1-first.getDay());
+      var h='<div class="dp-head"><button type="button" class="dp-nav" data-d="-1">&lsaquo;</button><span class="dp-mtitle">'+MON[vm]+' '+vy+'</span><button type="button" class="dp-nav" data-d="1">&rsaquo;</button></div><div class="dp-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="dp-grid">';
+      for(var i=0;i<42;i++){ var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), di=iso(d); var pick=(di<=tISO) && (isSchoolDayISO(di) || has[di]); h+='<button type="button" class="dp-day'+(d.getMonth()!==vm?' om':'')+(has[di]?' has':'')+(di===ATT_LOG_DATE?' sel':'')+(di===tISO?' today':'')+'" data-iso="'+di+'"'+(pick?'':' disabled aria-disabled="true"')+'>'+d.getDate()+'</button>'; }
+      h+='</div>'; pop.innerHTML=h;
+      pop.querySelectorAll('.dp-nav').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); vm+=+b.getAttribute('data-d'); if(vm<0){vm=11;vy--;} if(vm>11){vm=0;vy++;} draw(); }; });
+      pop.querySelectorAll('.dp-day:not([disabled])').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); ATT_LOG_DATE=b.getAttribute('data-iso'); close(); attRenderLog(); }; });
+    }
+    draw(); anchor.parentNode.appendChild(pop);
+    attLogDatePicker._out=function(e){ if(pop && !pop.contains(e.target) && e.target!==anchor && !anchor.contains(e.target)) close(); };
+    setTimeout(function(){ document.addEventListener('click', attLogDatePicker._out, true); },0);
   }
 
   // Mark a seat (A/T/L), update the tile + the running tally in place (no full board re-render).
