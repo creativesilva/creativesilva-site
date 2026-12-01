@@ -1966,6 +1966,11 @@
   /* EMPTY seat: same tile size, no photo, no A/T/L. */
   .att-seat.att-vacant{justify-content:center;gap:2px;border-style:dashed;opacity:.5;}
   .att-vacant .att-emptylab{font-family:var(--font);font-weight:700;font-size:.66rem;letter-spacing:.11em;color:var(--g-faint);}
+  /* Out-of-service workstation (e.g. a down computer): amber maintenance tile, never a student (Chris 2026-12-01). */
+  .att-seat.att-oos{justify-content:center;gap:6px;border-style:dashed;border-color:rgba(245,179,1,.5);background:linear-gradient(rgba(245,179,1,.12),rgba(245,179,1,.05));}
+  .att-oos .att-seatno{color:#ffcf8a;}
+  .att-oos .att-oos-ic{width:26px;height:26px;color:#ffcf8a;opacity:.92;}
+  .att-oos .att-ooslab{font-family:var(--font);font-weight:700;font-size:.58rem;letter-spacing:.09em;text-transform:uppercase;color:#ffcf8a;text-align:center;line-height:1.3;}
   /* Mr. Silva's own tile: his headshot + name, no A/T/L; a thin teal ring sets it apart. */
   .att-seat.att-teacher .att-hs,.att-seat.att-teacher .att-av{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(0,0,0,.3),0 0 0 2px rgba(0,184,184,.55);}
   /* Tap a headshot to enlarge it: a glass popup above all page chrome (below only confirm/toast). */
@@ -6144,6 +6149,16 @@
   // Semester history: the log can browse any past day. ATT_HIST caches fetched days {date:{marks,locks}};
   // ATT_LOG_PERIOD / ATT_LOG_DATE are what the open log is showing.
   var ATT_HIST={}, ATT_LOG_PERIOD=null, ATT_LOG_DATE=null;
+  // Out-of-service workstations, keyed by ROOM -> {seat: reason}. A down computer shows a Maintenance tile and
+  // never holds a student (Chris 2026-12-01: computer 23 in room 322 is down; students were moved off it).
+  var ATT_OOS={ '322': {'23':'Maintenance'} };
+  function attIsOOS(room, seat){ var m=ATT_OOS[String(room)]; return !!(m && m[String(parseInt(seat,10))]); }
+  function attOOSTile(cell){
+    return '<div class="att-seat att-oos" aria-label="Workstation '+esc(cell)+' out of service">'+
+      '<span class="att-seatno">'+esc(cell)+'</span>'+
+      '<svg class="att-oos-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.3L3 18l3 3 6.4-6.3a4 4 0 0 0 5.3-5.4l-2.8 2.8-2.8-.7-.7-2.8z"/></svg>'+
+      '<span class="att-ooslab">Out of<br>Service</span></div>';
+  }
   var ATT_PHOTOS=null;          // Set of student ids (and 'silva') that have a headshot on the backend
   var ATT_PHOTO_URLS={};        // sid -> object URL, cached so re-renders / period switches never refetch
   function attToday(){ return todayISO(); }
@@ -6290,7 +6305,9 @@
       return '<div class="att-row" style="grid-template-columns:'+lay.cols+'">'+row.map(function(cell){
         if(cell===null) return '<span class="att-gap"></span>';
         if(cell==='desk') return attDeskTile();
-        var s=bySeat[String(parseInt(cell,10))];
+        var _sn=String(parseInt(cell,10));
+        if(attIsOOS(meta.room, _sn)) return attOOSTile(cell);
+        var s=bySeat[_sn];
         if(!s) return '<div class="att-seat att-vacant"><span class="att-seatno">'+esc(cell)+'</span><span class="att-emptylab">EMPTY</span></div>';
         return attSeatTile(period, s, marks[s.sid]||'', frozen);
       }).join('')+'</div>';
