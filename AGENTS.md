@@ -66,6 +66,7 @@ If files disagree, follow this order:
 These rules apply to every build and edit.
 
 - Do not use em dashes. Never use `—` or `&mdash;`.
+- Never write the words "shoot", "shooting", "shot" or "shots" yourself. Use capture, photograph, session, photo, image, or frame instead. This is Mr. Silva's preference, not a district rule: in a school setting he does not want to contribute to the use of those words. The test is whether we are the author of them. Three carve-outs: "screenshot" is fine (though "screen capture" reads better), quoting a third-party source accurately is fine (Adobe Classroom in a Book and many articles say "compose a shot"), and a manufacturer's real menu name is fine as the literal term, e.g. Canon's "Shooting" menu. Enforced by `ban_check()` in `tools/silva_framework.py`, which every builder calls before writing a page.
 - Use student-facing language at about 5th grade reading level.
 - Keep sentences short and direct.
 - Use active voice.
