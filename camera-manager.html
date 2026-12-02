@@ -1237,15 +1237,34 @@
   .notif-ititle{display:block;color:#fff;font-size:.82rem;font-weight:700;line-height:1.3;}
   .notif-isub{display:block;color:var(--muted);font-size:.74rem;line-height:1.3;margin-top:1px;overflow:hidden;text-overflow:ellipsis;}
   .notif-time{display:block;color:var(--faint);font-size:.66rem;margin-top:2px;}
-  .notif-banners{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:430;display:flex;flex-direction:column;gap:8px;width:min(420px,92vw);pointer-events:none;}
-  .notif-banner{pointer-events:auto;display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:var(--g-r-md);background:linear-gradient(135deg,rgba(0,184,184,.17),rgba(8,20,40,.97));border:1px solid var(--g-edge);box-shadow:var(--g-shadow-lg),var(--g-spec);-webkit-backdrop-filter:var(--g-blur-heavy);backdrop-filter:var(--g-blur-heavy);color:#fff;cursor:pointer;opacity:0;transform:translateY(-12px);transition:opacity .28s,transform .28s;}
-  .notif-banner.show{opacity:1;transform:translateY(0);}
-  .notif-banner.nb-request{border-left:4px solid #8b5cf6;}
-  .notif-banner.nb-reservation{border-left:4px solid var(--teal);}
-  .nb-ic{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#eafcff;}
+  /* macOS-style notification banners (Chris 2026-12-02): pinned top-right, slide in from the right, frosted dark glass,
+     hover shows a close X (always shown on touch), swipe right to dismiss, Clear All when 2+, max 4 shown. */
+  .notif-banners{position:fixed;top:14px;right:14px;z-index:430;display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(360px,calc(100vw - 28px));pointer-events:none;}
+  .nb-tools{pointer-events:auto;display:flex;justify-content:flex-end;gap:8px;}
+  .nb-tools[hidden]{display:none;}
+  .nb-pill{font:600 .74rem/1 system-ui,-apple-system,sans-serif;color:#eef6ff;padding:7px 12px;border-radius:999px;cursor:pointer;background:rgba(44,46,62,.58);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);}
+  .nb-pill:hover{background:rgba(60,64,84,.7);}
+  .notif-banner{position:relative;pointer-events:auto;display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;padding:11px 13px 12px;border-radius:18px;
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(38,40,56,.60);
+    border:1px solid rgba(255,255,255,.15);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10);
+    -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);color:#fff;cursor:pointer;touch-action:pan-y;user-select:none;
+    opacity:0;transform:translateX(calc(100% + 24px));transition:opacity .3s ease,transform .32s cubic-bezier(.2,.8,.2,1);}
+  .notif-banner.show{opacity:1;transform:translateX(0);}
+  .notif-banner.dragging{transition:none;}
+  .notif-banner.out{opacity:0;transform:translateX(calc(100% + 24px));}
+  .nb-ic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;
+    background:linear-gradient(160deg,#19c6c6,#0a6f86);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);}
+  .notif-banner.nb-request .nb-ic{background:linear-gradient(160deg,#a78bfa,#6d28d9);}
   .nb-txt{flex:1 1 auto;min-width:0;}
-  .nb-title{display:block;font-size:.88rem;font-weight:700;line-height:1.3;}
-  .nb-sub{display:block;font-size:.76rem;color:var(--muted);line-height:1.3;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nb-head{display:flex;align-items:baseline;gap:8px;}
+  .nb-title{flex:1 1 auto;min-width:0;display:block;font-size:.86rem;font-weight:700;line-height:1.3;}
+  .nb-time{flex:0 0 auto;font-size:.72rem;color:rgba(235,240,255,.6);}
+  .nb-sub{display:block;font-size:.8rem;color:rgba(235,240,255,.78);line-height:1.3;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nb-x{position:absolute;top:-7px;left:-7px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+    font:700 13px/1 system-ui,sans-serif;color:#e8ecf5;background:rgba(70,72,90,.92);border:1px solid rgba(255,255,255,.22);box-shadow:0 2px 8px rgba(0,0,0,.4);opacity:0;transition:opacity .15s;}
+  .notif-banner:hover .nb-x,.notif-banner:focus-within .nb-x{opacity:1;}
+  @media (hover:none){ .nb-x{opacity:1;} }
+  .notif-banner.nb-hidden{display:none;}
   .silva-confirm-acts{display:flex;gap:10px;justify-content:flex-end;}
   .silva-confirm-btn{font-family:var(--font);font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:11px 18px;cursor:pointer;border:1px solid var(--line);border-radius:var(--g-r-pill);}
   .silva-confirm-btn.cancel{background:rgba(0,0,0,.3);color:var(--muted);}
@@ -4991,14 +5010,47 @@
     try{ if(n.type==='request'){ if(typeof openRequests==='function') openRequests(); }
       else if(n.sid && typeof openStudentProfile==='function'){ openStudentProfile(n.sid); } }catch(e){}
   }
-  function notifBanner(n){
+  var NB_MAX=4;
+  function nbHost(){
+    var host=document.getElementById('notifBanners'); if(!host) return null;
+    if(!host.querySelector('.nb-tools')){
+      var t=document.createElement('div'); t.className='nb-tools'; t.hidden=true;
+      t.innerHTML='<button type="button" class="nb-pill" data-nbmore hidden></button><button type="button" class="nb-pill" data-nbclear>Clear All</button>';
+      host.appendChild(t);
+      t.querySelector('[data-nbclear]').onclick=function(e){ e.stopPropagation(); host.querySelectorAll('.notif-banner').forEach(function(b){ if(b._dismiss) b._dismiss(); }); };
+      t.querySelector('[data-nbmore]').onclick=function(e){ e.stopPropagation(); if(typeof openNotifPanel==='function') openNotifPanel(); };
+    }
+    return host;
+  }
+  function nbLayout(){
     var host=document.getElementById('notifBanners'); if(!host) return;
-    var el=document.createElement('button'); el.type='button'; el.className='notif-banner nb-'+n.type;
-    el.innerHTML='<span class="nb-ic">'+notifIcon(n.type)+'</span><span class="nb-txt"><span class="nb-title">'+esc(n.title)+'</span>'+(n.sub?'<span class="nb-sub">'+esc(n.sub)+'</span>':'')+'</span>';
-    var to=setTimeout(dismiss,9000);
-    function dismiss(){ clearTimeout(to); el.classList.remove('show'); setTimeout(function(){ try{ host.removeChild(el); }catch(e){} },300); }
-    el.onclick=function(){ notifOpen(n); dismiss(); };
-    host.appendChild(el); requestAnimationFrame(function(){ el.classList.add('show'); });
+    var cards=[].slice.call(host.querySelectorAll('.notif-banner:not(.out)')), tools=host.querySelector('.nb-tools');
+    cards.forEach(function(c,i){ c.classList.toggle('nb-hidden', i>=NB_MAX); });
+    if(tools){ tools.hidden=cards.length<2; var more=tools.querySelector('[data-nbmore]'), extra=cards.length-NB_MAX;
+      more.hidden=extra<1; more.textContent=extra+' more'; }
+  }
+  function notifBanner(n){
+    var host=nbHost(); if(!host) return;
+    var el=document.createElement('div'); el.className='notif-banner nb-'+n.type; el.setAttribute('role','button'); el.tabIndex=0;
+    el.innerHTML='<button type="button" class="nb-x" aria-label="Close">&times;</button><span class="nb-ic">'+notifIcon(n.type)+'</span><span class="nb-txt"><span class="nb-head"><span class="nb-title">'+esc(n.title)+'</span><span class="nb-time">now</span></span>'+(n.sub?'<span class="nb-sub">'+esc(n.sub)+'</span>':'')+'</span>';
+    var to=null, gone=false;
+    function arm(){ clearTimeout(to); to=setTimeout(dismiss,9000); }
+    function dismiss(){ if(gone) return; gone=true; clearTimeout(to); el.style.transform=''; el.classList.add('out'); el.classList.remove('show'); nbLayout(); setTimeout(function(){ try{ host.removeChild(el); }catch(e){} nbLayout(); },320); }
+    el._dismiss=dismiss;
+    el.querySelector('.nb-x').onclick=function(e){ e.stopPropagation(); dismiss(); };
+    el.addEventListener('mouseenter',function(){ clearTimeout(to); }); el.addEventListener('mouseleave',arm);
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'){ notifOpen(n); dismiss(); } if(e.key==='Escape'||e.key==='Delete'||e.key==='Backspace'){ dismiss(); } });
+    // Swipe right to dismiss (mouse, trackpad drag, or touch). A tap without a drag opens it.
+    var x0=null, dx=0, t0=0, moved=false;
+    el.addEventListener('pointerdown',function(e){ if(e.target.closest('.nb-x')) return; x0=e.clientX; dx=0; t0=Date.now(); moved=false; clearTimeout(to); try{ el.setPointerCapture(e.pointerId); }catch(_){} });
+    el.addEventListener('pointermove',function(e){ if(x0===null) return; dx=Math.max(0,e.clientX-x0); if(dx>4){ moved=true; el.classList.add('dragging'); el.style.transform='translateX('+dx+'px)'; el.style.opacity=String(Math.max(.2,1-dx/260)); } });
+    function end(){ if(x0===null) return; var v=dx/Math.max(1,Date.now()-t0); x0=null; el.classList.remove('dragging'); el.style.opacity='';
+      if(dx>90||v>0.6){ dismiss(); } else { el.style.transform=''; arm(); } }
+    el.addEventListener('pointerup',function(){ var wasMove=moved; end(); if(!wasMove && !gone){ notifOpen(n); dismiss(); } });
+    el.addEventListener('pointercancel',end);
+    host.insertBefore(el, host.querySelector('.nb-tools').nextSibling);
+    nbLayout(); arm();
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add('show'); }); });
   }
   function renderNotifBell(){
     var u=notifUnread(), b=document.getElementById('notifBadge'), bell=document.getElementById('notifBell');
