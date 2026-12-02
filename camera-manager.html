@@ -2970,7 +2970,18 @@
   // only the reservation LISTS are owner-scoped. Garcia/Mankin/legacy 'all' keep the original pool scoping:
   // Garcia 01-15 (no Photo-2 clutter), Mankin 19-21 + her gear (every Digital Arts return in her room).
   function resvInScope(c){
-    if(SELECTED_POOL==='silva'){ var o=ownerOf(c); return o==='silva' || o==='garcia'; }
+    if(SELECTED_POOL==='silva'){
+      var o=ownerOf(c);
+      if(o==='silva' || o==='garcia') return true;
+      // Dual-enrolled students (on his Photo roster AND another teacher's, e.g. Randy/Gabriel in Mankin's Digital
+      // Arts) get stamped to the OTHER teacher, which hid their PHOTO reservations from him. A Photo camera (01-18)
+      // or Photo-gear reservation can only be made by a Photo student, so it belongs on HIS board no matter the
+      // stamp; the same student's Digital-Arts items (styluses) are not in his pool, so they stay on Mankin's
+      // board (no flood). This also un-hides the student from his search, which is scoped by resvInScope. (Chris 2026-12-01)
+      return c.kind==='equipment'
+        ? (((DATA.equipment_pools||{}).silva||[]).indexOf(c.item)>=0)
+        : (((DATA.pools||{}).silva||[]).indexOf(c.camera)>=0);
+    }
     if(SELECTED_POOL==='garcia' && ownerOf(c)==='silva') return true;   // Garcia covers Silva: his camera reservations show on her board so she can check them in/out when he is away (Chris 2026-11-09)
     var ps=scopePools(), inCam=false, inGear=false;           // union across every subject this view teaches
     ps.forEach(function(p){ if(((DATA.pools||{})[p]||[]).indexOf(c.camera)>=0) inCam=true; if(((DATA.equipment_pools||{})[p]||[]).indexOf(c.item)>=0) inGear=true; });
