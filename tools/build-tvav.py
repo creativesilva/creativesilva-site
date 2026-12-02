@@ -12,6 +12,10 @@ Priority; ISO Auto; RF-S 18-45 kit, RF 50mm f/1.8, RF-S 55-210 telephoto).
 Project-folder and reflection buttons are placeholders with no link yet.
 """
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from silva_framework import ban_check  # shared guard: em dashes + banned violence words
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'curriculum', 'mrc')
 RAWBASE = 'https://www.creativesilva.com/'
@@ -185,12 +189,13 @@ def page(filename, title_tag, crumb, links, dl, eyebrow, btitle, tagline, cards)
             banner(eyebrow, btitle, tagline) + body +
             '\n    </div>\n\n  </div>\n  </div>\n  </div>\n' +
             (SCRIPTS % {'dl': dl}) + '\n</body>\n</html>\n')
+    ban_check(html, filename)   # fail loudly rather than ship a banned word
     open(os.path.join(OUT, filename), 'w').write(html)
     print('  %s  divs=%s  em=%d' % (filename, 'OK' if html.count('<div') == html.count('</div>') else 'IMBALANCE',
                                     html.count('—') + html.count('&mdash;')))
 
 # =========================================================================
-# PAGE 1 — OVERVIEW
+# PAGE 1: OVERVIEW
 # =========================================================================
 triangle = [
     tile('Part 01', 'Aperture', 'How wide the lens opens to let light in. It also controls how much of the photo is in focus.'),
@@ -211,12 +216,12 @@ vocab_tvav = [
 ]
 
 res_tvav = [
-    tile('Resource', 'Canon: Shooting Modes', 'When to use Program, Shutter Priority (TV), and Aperture Priority (AV), from Canon. ' + ilink('https://snapshot.canon-asia.com/reg/article/eng/photographing-people-when-to-use-program-mode-shutter-priority-and-aperture-priority', 'Open &rarr;')),
+    tile('Resource', 'Canon: Camera Modes', 'When to use Program, Shutter Priority (TV), and Aperture Priority (AV), from Canon. ' + ilink('https://snapshot.canon-asia.com/reg/article/eng/photographing-people-when-to-use-program-mode-shutter-priority-and-aperture-priority', 'Open &rarr;')),
     tile('Resource', 'TV vs AV Explained', 'A clear beginner guide to aperture priority and shutter priority modes. ' + ilink('https://digital-photography-school.com/aperture-and-shutter-priority-modes/', 'Open &rarr;')),
 ]
 
 mission = [
-    tile('STEP 01', 'Capture', 'Shoot eight photos: four in AV and four in TV. Turn in a screenshot of your RAW folder.'),
+    tile('STEP 01', 'Capture', 'Capture eight photos: four in AV and four in TV. Turn in a screen capture of your RAW folder.'),
     tile('STEP 02', 'Cull &amp; Edit', 'Pick and polish your best eight photos, then submit them as JPGs.'),
     tile('STEP 03', 'Reflect', 'Answer a few short questions about what you learned.'),
 ]
@@ -228,9 +233,9 @@ page(
     'Digital Arts 1A &nbsp;&bull;&nbsp; Module', 'Camera Modes: TV &amp; AV',
     'Take control of motion and focus.',
     [
-        headerimg(IMG + 'tvav-header.png', 'Patricia Guererro framing a shot with a Canon camera in front of the MRC campus at golden hour'),
+        headerimg(IMG + 'tvav-header.png', 'Patricia Guererro framing a photo with a Canon camera in front of the MRC campus at golden hour'),
         card('TWO CAMERA MODES / 01 / 07', 'Take the Wheel',
-             para('Until now, you shot in <strong>Auto</strong> and the camera made every choice for you. Now you take the wheel with two new modes on your <strong>Canon EOS R50</strong>: <strong>TV</strong> and <strong>AV</strong>.')
+             para('Until now, you captured in <strong>Auto</strong> and the camera made every choice for you. Now you take the wheel with two new modes on your <strong>Canon EOS R50</strong>: <strong>TV</strong> and <strong>AV</strong>.')
              + para('These are <strong>semi-manual</strong> modes. You make one important choice, and the camera figures out the rest. They are the easiest way to start controlling how your photos look.')),
         card('THE EXPOSURE TRIANGLE / 02 / 07', 'Three Things Make a Photo Bright',
              para('Every photo gets its brightness from three things working together. Photographers call this the <strong>exposure triangle</strong>.')
@@ -251,7 +256,7 @@ page(
              para('Want more on these modes? These break down TV and AV with examples. Click to open in a new tab.')
              + scrollrow(res_tvav)),
         card('YOUR MISSION / 07 / 07', 'What You Will Do',
-             para('You will shoot, edit, and reflect, just like a real photographer. Three steps, three turn-ins.')
+             para('You will capture, edit, and reflect, just like a real photographer. Three steps, three turn-ins.')
              + scrollrow(mission)
              + notecard('START HERE', 'Download Your Project Folder', 'Download the project folder below and move it into your <strong>OneDrive Digital Arts</strong> folder. Inside is a <strong>RAW Images</strong> folder for your photos and your reflection sheet.')
              + '<div style="margin-top:18px;">' + dlbutton(ZIP_URL, 'Download the Project Folder') + '</div>'),
@@ -259,19 +264,19 @@ page(
 )
 
 # =========================================================================
-# PAGE 2 — STEP 01 CAPTURE
+# PAGE 2: STEP 01 CAPTURE
 # =========================================================================
 setup = [
-    tile('Setup 01', 'Shoot RAW', 'Set image quality to <strong>RAW</strong> so you have room to edit later. On the R50 these are <strong>.CR3</strong> files.'),
+    tile('Setup 01', 'Capture RAW', 'Set image quality to <strong>RAW</strong> so you have room to edit later. On the R50 these are <strong>.CR3</strong> files.'),
     tile('Setup 02', 'ISO on Auto', 'Set <strong>ISO</strong> to <strong>Auto</strong> in the menu and leave it there. The camera handles brightness for you.'),
-    tile('Setup 03', 'Pick Your Lens', 'For AV depth-of-field shots use the <strong>50mm</strong> lens. For TV motion shots the <strong>18-45mm kit</strong> lens is easiest, but the 50mm or the <strong>55-210mm</strong> telephoto work too.'),
+    tile('Setup 03', 'Pick Your Lens', 'For AV depth-of-field photos use the <strong>50mm</strong> lens. For TV motion photos the <strong>18-45mm kit</strong> lens is easiest, but the 50mm or the <strong>55-210mm</strong> telephoto work too.'),
     tile('Setup 04', 'Turn the Dial', 'Turn the mode dial to <strong>AV</strong> or <strong>TV</strong>. The screen shows the setting you control. Spin the top dial to change its number.'),
 ]
-av_shots = [
+av_photos = [
     tile('AV: Shallow', 'Blurry Background (take 2)', 'Use a <strong>low f-number</strong> (f/1.8 to f/4). Get close to your subject so the background melts into a soft blur. Try a portrait or a close-up detail.'),
     tile('AV: Deep', 'All in Focus (take 2)', 'Use a <strong>high f-number</strong> (f/11 or more). Find a scene with depth and layers so the front and the back are both sharp.'),
 ]
-tv_shots = [
+tv_photos = [
     tile('TV: Freeze', 'Freeze the Action (take 2)', 'Use a <strong>fast shutter</strong> (1/500 or faster). Catch something quick: a jump, a run, a kick. The motion looks frozen and sharp.'),
     tile('TV: Blur', 'Blur the Motion (take 2)', 'Use a <strong>slow shutter</strong> (1/30 or slower). Hold steady and let a moving subject streak: a walking student, a bike, a waving flag.'),
 ]
@@ -284,30 +289,30 @@ page(
     'Camera Modes &nbsp;&bull;&nbsp; Step 1', 'Capture Eight Photos',
     'Four in AV, four in TV.',
     [
-        card('YOUR EIGHT SHOTS / 01 / 05', 'What to Capture',
+        card('YOUR EIGHT PHOTOS / 01 / 05', 'What to Capture',
              para('You and your partner will capture <strong>eight photos</strong> around the MRC campus: <strong>four in AV mode</strong> and <strong>four in TV mode</strong>.')
              + para('Keep your <strong>ISO on Auto</strong> the whole time. That lets the camera handle brightness while you focus on your one setting.'),
              floatimg(IMG + 'tvav-capture-float.png', 'Patricia Guererro photographing a jumping subject to capture motion at the MRC campus')),
-        card('SET UP THE CAMERA / 02 / 05', 'Before You Shoot',
-             para('Get the camera ready before each set of shots. Scroll through each setting.')
+        card('SET UP THE CAMERA / 02 / 05', 'Before You Capture',
+             para('Get the camera ready before each set of photos. Scroll through each setting.')
              + '<div style="clear:both;"></div>'
              + vscroll(setup)),
-        card('AV SHOTS / 03 / 05', 'Control Your Focus',
+        card('AV PHOTOS / 03 / 05', 'Control Your Focus',
              para('Put on the <strong>50mm</strong> lens and turn the dial to <strong>AV</strong>. Spin the top dial to change the f-number. Take <strong>four AV photos</strong>: two with a blurry background and two with everything sharp.')
-             + scrollrow(av_shots)),
-        card('TV SHOTS / 04 / 05', 'Control the Motion',
+             + scrollrow(av_photos)),
+        card('TV PHOTOS / 04 / 05', 'Control the Motion',
              para('Turn the dial to <strong>TV</strong>. The <strong>18-45mm kit</strong> lens is easiest here, but the 50mm or the <strong>55-210mm</strong> telephoto work too. Take <strong>four TV photos</strong>: two that freeze motion and two that blur it.')
-             + scrollrow(tv_shots)),
-        card('TURN IT IN / 05 / 05', 'Screenshot Your RAW Folder',
+             + scrollrow(tv_photos)),
+        card('TURN IT IN / 05 / 05', 'Screen Capture Your RAW Folder',
              para('Use the <strong>project folder</strong> you downloaded from the overview, inside your <strong>OneDrive Digital Arts</strong> folder. Offload all your <strong>.CR3</strong> files into the <strong>RAW Images</strong> subfolder.')
-             + para('Open the <strong>RAW Images</strong> folder in Finder <strong>Icon view</strong> so the thumbnails show. Press the <strong>F15</strong> key to take a screenshot, it saves to your <strong>Desktop</strong> as a PNG. Rename it:')
+             + para('Open the <strong>RAW Images</strong> folder in Finder <strong>Icon view</strong> so the thumbnails show. Press the <strong>F15</strong> key to take a screen capture, it saves to your <strong>Desktop</strong> as a PNG. Rename it:')
              + fname('FirstName LastInitial - TV and AV (PNG)')
-             + para('Upload the PNG screenshot to Step 1 in Canvas.')),
+             + para('Upload the PNG screen capture to Step 1 in Canvas.')),
     ],
 )
 
 # =========================================================================
-# PAGE 3 — STEP 02 CULL & EDIT
+# PAGE 3: STEP 02 CULL & EDIT
 # =========================================================================
 page(
     'tvav-step02-edit.html',
@@ -319,27 +324,27 @@ page(
     'Pick and polish your best eight.',
     [
         card('CULL YOUR BEST / 01 / 03', 'Pick the Best Eight',
-             para('Look through everything you shot. Pick your <strong>best eight</strong>: two shallow and two deep from <strong>AV</strong>, and two freeze and two blur from <strong>TV</strong>.')
-             + para('Choosing your strongest shots and dropping the rest is called <strong>culling</strong>. Keep the photos that show each effect the clearest.'),
+             para('Look through everything you captured. Pick your <strong>best eight</strong>: two shallow and two deep from <strong>AV</strong>, and two freeze and two blur from <strong>TV</strong>.')
+             + para('Choosing your strongest photos and dropping the rest is called <strong>culling</strong>. Keep the photos that show each effect the clearest.'),
              floatimg(IMG + 'tvav-edit-float.jpg', 'Patricia Guererro editing her photos in Adobe Camera Raw at an iMac in the MRC computer lab')),
         card('EDIT YOUR PHOTOS / 02 / 03', 'Make Them Pop',
              para('Open your eight photos in <strong>Photoshop</strong> or <strong>Adobe Camera Raw</strong>. Because they are RAW files, you have lots of room to fix them.')
              + para('Adjust the <strong>exposure, contrast, and color</strong>, and crop for a stronger frame. Keep it looking natural and real, do not overdo it.')),
         card('SAVE AND SUBMIT / 03 / 03', 'Submit Eight JPGs',
-             para('Save each photo as a <strong>JPG</strong>: <strong>File &gt; Save a Copy</strong>, choose JPG, full size. Name them so your AV and TV shots are clear, like:')
+             para('Save each photo as a <strong>JPG</strong>: <strong>File &gt; Save a Copy</strong>, choose JPG, full size. Name them so your AV and TV photos are clear, like:')
              + fname('FirstName LastInitial - AV Shallow 1.jpg')
              + para('Submit all <strong>eight</strong> JPGs to Step 2 in Canvas: four AV and four TV.')),
     ],
 )
 
 # =========================================================================
-# PAGE 4 — STEP 03 REFLECTION
+# PAGE 4: STEP 03 REFLECTION
 # =========================================================================
 questions = [
     tile('Question 01', 'TV or AV?', 'Which mode did you like better, TV or AV, and why?'),
-    tile('Question 02', 'Hardest Shot', 'Which photo was the hardest to get? What did you change to make it work?'),
+    tile('Question 02', 'Hardest Photo', 'Which photo was the hardest to get? What did you change to make it work?'),
     tile('Question 03', 'Your Best', 'Pick your favorite photo. What mode and setting did you use, and why did it work?'),
-    tile('Question 04', 'In Real Life', 'Where could you use TV or AV mode in real life? What would you shoot?'),
+    tile('Question 04', 'In Real Life', 'Where could you use TV or AV mode in real life? What would you photograph?'),
 ]
 page(
     'tvav-step03-reflection.html',
@@ -348,7 +353,7 @@ page(
     [('tvav-step02-edit.html', '&#8592; Step 2')],
     'mrc-tvav-step03-reflection-canvas.html',
     'Camera Modes &nbsp;&bull;&nbsp; Step 3', 'Reflection',
-    'Look back at your shots.',
+    'Look back at your photos.',
     [
         card('ANSWER FOUR QUESTIONS / 01 / 02', 'Reflect on Your Work',
              para('A reflection helps you learn from your work. Open the <strong>reflection document</strong> in your project folder and answer all four questions in complete sentences.')

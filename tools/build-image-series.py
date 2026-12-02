@@ -7,7 +7,7 @@
 # Step 01 embeds the existing scrollable "Lightroom Import" slide deck (12 slides + PDF).
 # HEADER is a PLACEHOLDER (Chris drops art in later).
 import os, re
-from silva_framework import standards_box, banner as _sfbanner, section_header as _sfsection_header, lang_accordion, next_up, CSS_VER, NAV_VER  # green CTE standards box + shared glass banner + full-width gradient section header + Spanish accordion + cache-bust vers
+from silva_framework import standards_box, banner as _sfbanner, section_header as _sfsection_header, lang_accordion, next_up, ent, CSS_VER, NAV_VER  # green CTE standards box + shared glass banner + full-width gradient section header + Spanish accordion + accent entities + cache-bust vers
 SITE="https://www.creativesilva.com"
 ROOT="/Users/riva/RIVA_CODE/01_CREATIVE_Coding/creativesilva-site"
 HEADER=f"{SITE}/assets/images/photo1/image-series/header-v1.png"   # overview header art
@@ -28,13 +28,6 @@ OVER="photo1-image-series-overview.html"
 S1="photo1-image-series-step01-capture-import.html"
 S2="photo1-image-series-step02-cull-edit.html"
 S3="photo1-image-series-step03-reflection.html"
-
-def ent(s):
-    m={"á":"&aacute;","é":"&eacute;","í":"&iacute;","ó":"&oacute;","ú":"&uacute;",
-       "Á":"&Aacute;","É":"&Eacute;","Í":"&Iacute;","Ó":"&Oacute;","Ú":"&Uacute;",
-       "ñ":"&ntilde;","Ñ":"&Ntilde;","ü":"&uuml;","¿":"&iquest;","¡":"&iexcl;",
-       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"-","•":"&bull;","×":"&times;"}
-    return "".join(m.get(c, c if ord(c)<128 else "&#x{:X};".format(ord(c))) for c in s)
 
 HICON_PHOTO_WALK=f"{SITE}/assets/Icons/assignment/photo-walk-white-v1.png"
 HICON_REFLECT=f"{SITE}/assets/Icons/assignment/reflection-white-v4.png"

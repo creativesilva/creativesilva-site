@@ -6,6 +6,23 @@ This repository powers Creative Silva curriculum pages and Canvas-ready assignme
 
 Codex should create, revise, translate, validate, and link assignment pages using the established Silva module framework.
 
+## 0. How To Talk To Mr. Silva: G.U.R. (NON-NEGOTIABLE, LOCKED 2026-12-01)
+
+**G.U.R. = Glance, Understand, Reply.** Every message to Mr. Silva must let him GLANCE and see what it is, UNDERSTAND it instantly as a layman, and REPLY with almost no effort. He reaffirmed this as non-negotiable and asked that all related code and chats follow it.
+
+Why: he is a non-technical teacher running Photo and Digital Arts classes while building software. A wall of text makes him tune out and wing it, which wastes the whole exchange.
+
+- A few short sentences, 5th grade reading level. A multi-paragraph reply is a failure even when every line is simple.
+- Lead with the point. Bold only the few words that matter. No preamble.
+- One decision at a time. Make replying a single word or a yes or no.
+- Action items in a short scannable list, never buried in prose.
+- If there is a step to do FIRST, say it FIRST. Any copy-paste block goes LAST, because he acts on the first paste he sees.
+- Any command he is meant to send goes in a fenced code block, for one-click copy.
+- For anything big or multi-part, present ONE section, get approval, then the next.
+- His typos are speed, not spelling. Never correct or flag them. Read through to his intent.
+
+A technically perfect answer that fails G.U.R. is a failed answer.
+
 ## 1. Primary Mission
 
 When the user asks for a new assignment, module page, design revision, translation, or migration:
@@ -49,6 +66,7 @@ If files disagree, follow this order:
 These rules apply to every build and edit.
 
 - Do not use em dashes. Never use `—` or `&mdash;`.
+- Never write the words "shoot", "shooting", "shot" or "shots" yourself. Use capture, photograph, session, photo, image, or frame instead. This is Mr. Silva's preference, not a district rule: in a school setting he does not want to contribute to the use of those words. The test is whether we are the author of them. Three carve-outs: "screenshot" is fine (though "screen capture" reads better), quoting a third-party source accurately is fine (Adobe Classroom in a Book and many articles say "compose a shot"), and a manufacturer's real menu name is fine as the literal term, e.g. Canon's "Shooting" menu. Enforced by `ban_check()` in `tools/silva_framework.py`, which every builder calls before writing a page.
 - Use student-facing language at about 5th grade reading level.
 - Keep sentences short and direct.
 - Use active voice.

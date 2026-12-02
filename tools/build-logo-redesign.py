@@ -179,7 +179,7 @@ def page(filename, title_tag, crumb, links, dl, eyebrow, btitle, tagline, cards)
                                     html.count('—') + html.count('&mdash;')))
 
 # =========================================================================
-# PAGE 1 — OVERVIEW
+# PAGE 1: OVERVIEW
 # =========================================================================
 principles = [
     tile('Principle 01', 'Simple', 'Few shapes, few colors. If you can draw it from memory, it is working.'),
@@ -245,7 +245,7 @@ page(
 )
 
 # =========================================================================
-# PAGE 2 — STEP 01 THUMBNAILS
+# PAGE 2: STEP 01 THUMBNAILS
 # =========================================================================
 directions = [
     tile('Direction 01', 'Simplify', 'Remove every part the logo does not need. How few shapes can still say the brand? Strip it down.'),
@@ -283,7 +283,7 @@ page(
 )
 
 # =========================================================================
-# PAGE 3 — STEP 02 FINAL SKETCH
+# PAGE 3: STEP 02 FINAL SKETCH
 # =========================================================================
 page(
     'logo-redesign-step02-final-sketch.html',
@@ -313,7 +313,7 @@ page(
 )
 
 # =========================================================================
-# PAGE 4 — STEP 03 DIGITAL REDESIGN
+# PAGE 4: STEP 03 DIGITAL REDESIGN
 # =========================================================================
 tools = [
     tile('Pen Tool (Use This)', 'Pen Tool First', 'The <strong>Pen tool</strong> makes clean, sharp paths you fully control. Click to drop anchor points and drag to make curves. It is the pro way to build a logo and it stays crisp at any size. Use it as much as you can.'),

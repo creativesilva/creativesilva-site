@@ -28,7 +28,10 @@ def ent(s):
     m={"á":"&aacute;","é":"&eacute;","í":"&iacute;","ó":"&oacute;","ú":"&uacute;",
        "Á":"&Aacute;","É":"&Eacute;","Í":"&Iacute;","Ó":"&Oacute;","Ú":"&Uacute;",
        "ñ":"&ntilde;","Ñ":"&Ntilde;","ü":"&uuml;","¿":"&iquest;","¡":"&iexcl;",
-       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"&ndash;","•":"&bull;","×":"&times;"}
+       # en dash maps to a PLAIN HYPHEN, never &ndash;: the dash ban covers the en dash too.
+       # 17 builders used to carry a local ent() override purely to correct this; the fix
+       # belongs here so the other 25 that use this one cannot emit &ndash; onto a page.
+       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"-","•":"&bull;","×":"&times;"}
     return "".join(m.get(c, c if ord(c)<128 else "&#x{:X};".format(ord(c))) for c in s)
 
 def banner(label,title,subtitle,es_href,es_label,hicon=""):
@@ -631,12 +634,54 @@ def wrap_page(title,nav_inner,top_html,bottom):
 </html>
 '''
 
-def ban_check(html, fname):
-    # Shared guard: no em dashes, no violence words (manufacturer menu names like Canon's
-    # "Shooting" menu are allowlisted). Call from each builder's write loop.
-    assert "—" not in html and "&mdash;" not in html, "em dash in "+fname
-    low=html.lower()
-    for allow in ["shooting tab","shooting menu"]:
-        low=low.replace(allow,"")
-    for w in ["shoot","shooting","shot","shots","shoots","screenshot"]:
-        assert not re.search(r'\b'+w+r'\b', low), f"banned '{w}' in {fname}"
+# Words we never write ourselves (Chris, clarified 2026-12-01). This is HIS preference,
+# not a district or legal rule: in a school setting he does not want to contribute to the
+# use of these words. Build-breaking, so our own copy stays clean.
+BAN_HARD = ["shoot", "shooting", "shot", "shots", "shoots"]
+
+# Preferred wording, NOT a violation. "screenshot" is fine; "screen capture" just reads
+# better, so the guard nudges and carries on instead of failing the build.
+BAN_PREFER = {"screenshot": "screen capture", "screenshots": "screen captures"}
+
+# Substrings ban_check ignores before scanning. Three kinds only:
+#   1. Manufacturer menu names. A maker's real menu name, e.g. Canon's "Shooting" menu,
+#      used ONLY as the literal manufacturer term, never in our own prose.
+#   2. Quoted third-party titles and source material. Adobe Classroom in a Book, articles
+#      and other educational content use "shoot" and "compose a shot", and quoting them
+#      accurately is fine. Add a title here when a module cites one.
+#   3. Existing asset and page FILENAMES, the gray area: rename when practical. These are
+#      live and linked from Canvas, so renaming would 404 the student copies (Council Log
+#      ENTRY 013). They stay until a rename is paired with its Canvas update.
+BAN_ALLOW = [
+    "shooting tab",
+    "shooting menu",
+    "step3-shoot-contact.html",
+    "pano-raw-folder-screenshot.png",   # live asset name; nothing to reword, so skip the nudge
+]
+
+
+def ban_check(html, fname, strict=True):
+    """Shared guard: no em dashes, none of BAN_HARD in our own copy.
+
+    Raises AssertionError naming the offending word and file, so a builder fails loudly
+    instead of quietly writing one onto a student page. BAN_PREFER words only print a
+    nudge. Pass strict=False to downgrade everything to a warning.
+    """
+    problems = []
+    if "—" in html or "&mdash;" in html:
+        problems.append("em dash")
+    low = html.lower()
+    for allow in BAN_ALLOW:
+        low = low.replace(allow, "")
+    for w in BAN_HARD:
+        if re.search(r'\b' + w + r'\b', low):
+            problems.append(f"banned '{w}'")
+    # nudges, never fatal
+    for w, better in BAN_PREFER.items():
+        if re.search(r'\b' + w + r'\b', low):
+            print(f"  note: {fname} uses '{w}'; '{better}' reads better")
+    if problems:
+        msg = ", ".join(problems) + " in " + fname
+        if strict:
+            raise AssertionError(msg)
+        print("  WARNING: " + msg)
