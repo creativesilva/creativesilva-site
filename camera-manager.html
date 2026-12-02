@@ -3187,7 +3187,7 @@
     if(TBSEL[key]){ var on=!!TBSELSET[key][it.id];                 // select mode: tap toggles the checkbox, not the card
       return '<div class="til til-'+itemState(it)+' til-selmode'+(on?' on':'')+'" data-selid="'+esc(it.id)+'" data-selcol="'+key+'"><span class="til-chk"></span>'+mid+date+'</div>'; }
     var ci=(mode==='in'||mode==='overdue')?'<button type="button" class="til-ci" data-quickret="'+esc(it.id)+'" title="Check this item in">Check in</button>'
-          :(mode==='out'?'<button type="button" class="til-ci" data-quickpick="'+esc(it.id)+'" title="Hand this out">Hand out</button>':'');
+          :(mode==='out'?'<button type="button" class="til-ci" data-quickpick="'+esc(it.id)+'" title="Mark this as picked up">Picked up</button>':'');
     return '<div class="til til-'+itemState(it)+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+mid+ci+date+'<span class="til-chev">&#8250;</span></div>'; }
   // A camera-kit line: ONE pickup line for the whole kit. The camera carries its linked gear
   // (lens, tripod, remote, lighting) as associated chips, so the teacher packages it as one unit.
@@ -3205,7 +3205,7 @@
       var on=ids.every(function(id){return TBSELSET[key][id];});
       return '<div class="til til-kit til-'+itemState(cam)+' til-selmode'+(on?' on':'')+'" data-selids="'+esc(ids.join(','))+'" data-selcol="'+key+'"><span class="til-chk"></span>'+main+date+'</div>'; }
     var ci=(mode==='in'||mode==='overdue')?'<button type="button" class="til-ci" data-quickci="'+esc(cam.id)+'" title="Check in this kit">Check in</button>'
-          :(mode==='out'?'<button type="button" class="til-ci" data-quickpick="'+esc([cam.id].concat(gear.map(function(g){return g.id;})).join(','))+'" title="Hand out this kit">Hand out</button>':'');
+          :(mode==='out'?'<button type="button" class="til-ci" data-quickpick="'+esc([cam.id].concat(gear.map(function(g){return g.id;})).join(','))+'" title="Mark this kit as picked up">Picked up</button>':'');
     return '<div class="til til-kit til-'+itemState(cam)+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+main+ci+date+'<span class="til-chev">&#8250;</span></div>'; }
   // Split a reservation's visible items into camera KITS (gear folds under its camera via the group link)
   // plus any truly standalone (a-la-carte) gear, which keeps its own line.
