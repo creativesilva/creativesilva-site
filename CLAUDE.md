@@ -21,7 +21,12 @@ Domain is wired via the `CNAME` file (`www.creativesilva.com`). Deploys are pure
 
 ## The User (Chris)
 
-- Teaches Digital Arts 1B, Digital Arts 2B, Photography 1, Photography 2, and Yearbook
+- **Courses (corrected by Chris 2026-12-01).** The letter is the SEMESTER, not a different class: **A = fall, B = spring.** So Photography 1A and Photography 1B are the same course, same cohort, fall then spring.
+  - **Fall:** Digital Arts 1A, Photography 1A, Photography 2A.
+  - **Spring:** Digital Arts 1B, Photography 1B, Photography 2B.
+  - **Six class periods** across three courses.
+  - **NOT taught: Yearbook** (retired). **NOT taught: Digital Arts 2** (any semester) because he does not have the time in his schedule this year.
+  - Consequence for curriculum design: a B-semester course inherits the SAME students from its A semester, so **spring must build on fall, never repeat it.** Photo 2A repeating eight Photo 1A modules is the known violation of this and needs real second-year differentiation.
 - Bilingual classroom (Santa Maria has a large Mexican-American student population)
 - Builds Canvas assignments by writing HTML pages on this site, then copying the rendered HTML into Canvas (or linking directly from Canvas)
 - Works fast and expects polish: he's a designer, "good enough" is not good enough
@@ -46,6 +51,19 @@ When in doubt, ship clean, balanced, and minimal. Bloated copy and visual clutte
 - **Any command he is meant to send goes in a fenced code block** so he gets one-click copy. Never bury a command in a sentence.
 - **For anything big or multi-part: present ONE section, get his approval, then the next.** Never dump the whole thing.
 - **His typos are speed, not spelling.** He types fast and his brain outruns his fingers, so he drops and transposes letters. **Never correct, flag, or stumble on his typos.** Read straight through to his intent.
+
+**Serve the concept, not a word count (clarified by Chris 2026-12-01: *"I don't mind if you have lots of words I get it, maybe my requirements were too harsh and you took them too literal, but yes learn the core concept of GUR and do your best to honor it so that I can effectively Glance Understand and reply."*)** Length is not the rule. The rule is that he can glance, understand, and reply. A longer reply that explains something clearly beats a clipped one that leaves him guessing. These are the habits that actually serve it:
+
+- **Answer the question he asked, first, in the first line.** If he asks "what is damaged," the first words are whether anything is damaged. Context comes after.
+- **One decision at a time**, at the end. Don't stack questions or hand him a menu unless he asked to choose.
+- **Lead with the point**, bold only the few words that matter, and never bury an action item in prose.
+- **Don't report findings he did not ask for** just because you have them. Report what changes his next decision; hold the rest.
+- **Explain rather than summarize when he is confused.** Plain words, short sentences, and an everyday comparison beat precise jargon every time. "Shape" and "pilot" both lost him.
+- **Never call a thing he built a "test case," "pilot," or "candidate"** without first saying it is fine. He reads it as something being wrong with it. This happened with Master Photographer and genuinely alarmed him.
+- **A prerequisite goes FIRST, a copy-paste block LAST**, and any command he should send goes in a fenced code block.
+- **His typos are speed, not spelling.** Never correct or flag them.
+
+**The drift to watch for:** the more I find out, the more I write, and the structure gets heavier (tables, sections, options). That is backwards. A big finding should land in a sharper point, not a longer report.
 
 This is the umbrella rule over everything else in this file. A technically perfect answer that fails G.U.R. is a failed answer. Council Log ENTRY 004 and ENTRY 018; the brain copy lives in `00 START HERE: Council Brain` in Google Drive.
 
@@ -154,7 +172,7 @@ When the user asks for a new Canvas assignment page, follow this exact path. Don
 2. **Run the intake questionnaire** from framework §1. Use a single batched `AskUserQuestion` call when possible. Don't skip the 6-vocab-word question; it's required and easy to forget.
 3. **Build the page** using the §4 outer scaffold and §5 section templates. Drop content into the placeholders.
 4. **Run the §8 Pre-Delivery Checklist** mentally before commit.
-5. **Add the page to `curriculum.html`** for each course the user named (course slugs: `da1b`, `da2b`, `photo1`, `photo2`, `yearbook`).
+5. **Add the page to `curriculum.html`** for each course the user named. Current slugs: `da1a`, `photo1a`, `photo2a` (fall) and `da1b`, `photo1b`, `photo2b` (spring). There is no `yearbook` and no `da2` course.
 6. **Commit and push** per framework §9. Page is live at `https://www.creativesilva.com/curriculum/shared/{slug}.html` in ~60 seconds.
 
 If the user pastes legacy Canvas HTML and asks you to upgrade it, follow framework §14 (rebuild, don't patch).
