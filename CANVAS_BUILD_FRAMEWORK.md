@@ -619,7 +619,7 @@ Every module's **Overview is Step 01**, and work steps are **Step 02, 03, 04...*
 When a module is published to Canvas, every title carries the module name, so a missing-assignment report always shows which module a step belongs to.
 - **Assignments:** `Step 0N: Module Name, Task` (example: `Step 03: Mystery Item, Cull & Edit`).
 - **Overview page:** `Step 01: Module Name, Overview`.
-- **Short task words:** say `Contact`, never `Contact Sheet` (example: `Capture & Contact`). Write `Storyboard` and `Mood Board`.
+- **Short task words (TITLES ONLY):** say `Contact`, never `Contact Sheet` (example: `Capture & Contact`). Write `Storyboard` and `Mood Board`. Page copy, step content, and the curriculum catalog keep "contact sheet" as written.
 - One comma between module name and task. Single spaces. No trailing spaces.
 - **Exceptions:** ungraded extra credit (Print Lab, Día de los Muertos) keeps its own name. Pre-November modules that start at Step 01 without an overview keep their numbers; their overview page is `Module Name, Overview` with no step number.
 
