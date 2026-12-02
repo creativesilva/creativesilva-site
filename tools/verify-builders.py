@@ -45,10 +45,24 @@ MKDIR = ["curriculum", "curriculum/shared", "curriculum/mrc", "curriculum/photo1
 
 
 def build_sandbox(root):
+    """Copy the builders into a sandbox and REDIRECT their hardcoded paths.
+
+    17 of the 48 builders hardcode ROOT to the absolute repo path, so simply
+    running them from another directory still writes into the real repo. Every
+    copied file therefore has the literal repo path rewritten to the sandbox.
+    Without this the sandbox is a fiction and a verify run silently edits live
+    student pages.
+    """
     os.makedirs(os.path.join(root, "tools"))
     for name in os.listdir(os.path.join(REPO, "tools")):
-        if name.endswith(".py"):
-            shutil.copy2(os.path.join(REPO, "tools", name), os.path.join(root, "tools", name))
+        if not name.endswith(".py"):
+            continue
+        src = os.path.join(REPO, "tools", name)
+        with open(src, encoding="utf-8") as fh:
+            text = fh.read()
+        text = text.replace(REPO, root)
+        with open(os.path.join(root, "tools", name), "w", encoding="utf-8") as fh:
+            fh.write(text)
     # link the read-only paths FIRST: creating a real dir of the same name would
     # silently block the symlink and the builders would not find their assets
     for rel in LINK:
@@ -98,6 +112,17 @@ def hash_pages(root):
     return out
 
 
+def repo_dirty():
+    """Set of tracked files currently modified in the real repo."""
+    out = subprocess.run(["git", "status", "--porcelain", "-z"],
+                         cwd=REPO, capture_output=True, text=True).stdout
+    dirty = set()
+    for rec in out.split("\0"):
+        if len(rec) > 3 and "M" in rec[:2]:
+            dirty.add(rec[3:])
+    return dirty
+
+
 def read_manifest():
     if not os.path.exists(MANIFEST):
         return None
@@ -129,10 +154,22 @@ def main():
     ap.add_argument("--save", action="store_true", help="write the manifest instead of checking it")
     args = ap.parse_args()
 
+    before = repo_dirty()
+
     with tempfile.TemporaryDirectory(prefix="silva-verify-") as root:
         build_sandbox(root)
         ran, broken = run_builders(root)
         pages = hash_pages(root)
+
+    # Hard stop if the sandbox leaked. A builder that writes into the real repo
+    # would quietly edit live student pages, which is the one thing this must never do.
+    leaked = repo_dirty() - before
+    if leaked:
+        print(f"ABORT: the sandbox leaked and wrote {len(leaked)} file(s) into the repo:")
+        for p in sorted(leaked)[:10]:
+            print(f"  {p}")
+        print("\nRestore them with:  git checkout -- <paths>")
+        return 2
 
     print(f"builders run: {len(ran)}    pages generated: {len(pages)}")
     if broken:
