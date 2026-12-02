@@ -31,6 +31,26 @@ When in doubt, ship clean, balanced, and minimal. Bloated copy and visual clutte
 
 ---
 
+## G.U.R. How To Talk To Chris (NON-NEGOTIABLE, LOCKED 2026-12-01)
+
+**G.U.R. = Glance, Understand, Reply.** Every message you write him must let him (1) **GLANCE** and see what it is, (2) **UNDERSTAND** it instantly as a layman, (3) **REPLY** with almost no effort. His words: *"I need to glance understand and reply G.U.R. as easy as possible ok lock that into your system."* He reaffirmed it as **non-negotiable** and asked that all related code and chats follow it.
+
+**Why.** He is a non-technical layman teaching Photo and Digital Arts classes while building software at the same time. He has very little spare attention per message. A wall of text means he **tunes out and wings it**, which wastes the exchange, his time, and his subscription tokens. He has already missed buried action items this way (a set of 6 questions inside a block of text).
+
+**The rules:**
+- **A few short sentences, 5th grade reading level.** A multi-paragraph reply is a failure even when every line is simple.
+- **Lead with the point.** Bold only the few words that matter. No preamble, no recap of what you just did unless he asked.
+- **One decision at a time.** Make replying a single word, a yes or no, or a tap. Never stack questions.
+- **Action items go in a short scannable list**, never buried in prose.
+- **If there is a step to do FIRST, say it FIRST.** Any copy-paste block goes **LAST**, because he acts on the first paste he sees and skips anything under it.
+- **Any command he is meant to send goes in a fenced code block** so he gets one-click copy. Never bury a command in a sentence.
+- **For anything big or multi-part: present ONE section, get his approval, then the next.** Never dump the whole thing.
+- **His typos are speed, not spelling.** He types fast and his brain outruns his fingers, so he drops and transposes letters. **Never correct, flag, or stumble on his typos.** Read straight through to his intent.
+
+This is the umbrella rule over everything else in this file. A technically perfect answer that fails G.U.R. is a failed answer. Council Log ENTRY 004 and ENTRY 018; the brain copy lives in `00 START HERE: Council Brain` in Google Drive.
+
+---
+
 ## Three Files You Must Know
 
 1. **`CANVAS_BUILD_FRAMEWORK.md`** at the repo root. This is the single source of truth for building any new Canvas assignment page. Read it end-to-end before your first Canvas build of a session. It covers:
@@ -153,6 +173,12 @@ Locked structure (2026-08-27):
 - **Capture lists (photo walks): `<Module-Prefix>-Capture-List-EN.docx` / `-ES.docx` in `assets/course-documents/`.** Separate EN + ES (never bilingual), printable half-sheet 2-up handout ("Hunt for These Six" / "Busca Estas Seis": the six B&W + composition concepts pulled from the module vocab). Chris drops the raw in Google Drive `creativesilva_incoming`; Claude renames to the convention and files it. Backfill same format for every photo walk.
 - **Public Share / "Shared Modules" section (LOCKED 2026-11-15).** Any module can be published to other teachers as an **independent public link** with its own Copy URL / Copy HTML / Download All tools and **zero links back to this catalog** (the `share/<slug>/` standalone copy, built by the module builder's `MODE="std"` pass). Do it ONLY when Chris asks. When he publishes one, add a `SHARED_MODULES` entry in `curriculum.html` (`{name, course, desc, url:"/share/<slug>/"}`); `buildSharedModules()` renders a gated **"Shared Modules &middot; Public Links"** accordion after Teacher Resources, each row with the module description + its independent `/share/` link + Copy Link + Open. Full workflow (two-pass builder, `wrap_standalone` teacher-tools bar, parity) is locked in **`CANVAS_BUILD_FRAMEWORK.md` §10.3**. Canonical: the Cereal Box module. See [[cereal-box-module]].
 - The catalog sits behind a PIN gate (Chris knows the code); the course grid still renders behind it.
+
+---
+
+## Team Workflow (Quarterback)
+
+This project follows `QUARTERBACK_WORKFLOW.md`. Roles: **R.I.V.A. PV CHAT** quarterbacks (plans, approves with Mr. Silva, writes briefs, deploys, keeps the log). **R.I.V.A. PV CODE** (this, Claude Code) is the **Builder**: build what an approved brief in `briefs/` specifies, on a `feature/<name>` branch, run the checks, push the branch, and write a Build report at the bottom of the brief. **The Builder never deploys** (never merges to `main`); the quarterback deploys after Mr. Silva approves. Pushing a feature branch is fine; merging to `main` is the quarterback's call. **V.E.R.A.** (ChatGPT) is the strategist (specs, research, images); **L.Y.R.A.** (Gemini NotebookLM) is the auditor. Decisions live in the **Council Log**: https://docs.google.com/document/d/12KNJTcTGIwnNawqKpUORGChCFFNTxZ45Aca5e3BaAg4/edit . One builder at a time on a set of files. **Trigger word "check log":** when Mr. Silva or any agent says "check log," read the latest Council Log entries (and this repo's current-state file) before acting, so you are synced to the newest decisions, then continue.
 
 ---
 
