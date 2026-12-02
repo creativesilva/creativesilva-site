@@ -55,7 +55,7 @@ When in doubt, ship clean, balanced, and minimal. Bloated copy and visual clutte
 **Serve the concept, not a word count (clarified by Chris 2026-12-01: *"I don't mind if you have lots of words I get it, maybe my requirements were too harsh and you took them too literal, but yes learn the core concept of GUR and do your best to honor it so that I can effectively Glance Understand and reply."*)** Length is not the rule. The rule is that he can glance, understand, and reply. A longer reply that explains something clearly beats a clipped one that leaves him guessing. These are the habits that actually serve it:
 
 - **Answer the question he asked, first, in the first line.** If he asks "what is damaged," the first words are whether anything is damaged. Context comes after.
-- **One decision at a time**, at the end. Don't stack questions or hand him a menu unless he asked to choose.
+- **THE QUESTION LIMIT: 3 maximum, asked together at the end (Chris, LOCKED 2026-12-01).** One is ideal. **Up to 3 is fine, he can answer 3. Four is pushing it**, and he will simply answer the first one and the rest are lost (he answered 1 of 4 and told me so). **If you have more than 3, say so explicitly and ask the first 3:** "I have a series of questions. Here are the first 3." Then ask the rest after he answers. Number them so he can reply "1 yes, 2 no."
 - **Lead with the point**, bold only the few words that matter, and never bury an action item in prose.
 - **Don't report findings he did not ask for** just because you have them. Report what changes his next decision; hold the rest.
 - **Explain rather than summarize when he is confused.** Plain words, short sentences, and an everyday comparison beat precise jargon every time. "Shape" and "pilot" both lost him.
