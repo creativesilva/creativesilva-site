@@ -15,6 +15,10 @@ Project folder + logos are supplied by the teacher (button no-link for
 now). Image slots are placeholders with hyper-real generation prompts.
 """
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from silva_framework import ban_check  # shared guard: em dashes + banned violence words
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'curriculum', 'mrc')
 RAWBASE = 'https://www.creativesilva.com/'
@@ -217,12 +221,13 @@ def page(filename, title_tag, crumb, links, dl, eyebrow, btitle, tagline, cards)
             banner(eyebrow, btitle, tagline) + body +
             '\n    </div>\n\n  </div>\n  </div>\n  </div>\n' +
             (SCRIPTS % {'dl': dl}) + '\n</body>\n</html>\n')
+    ban_check(html, filename)   # fail loudly rather than ship a banned word
     open(os.path.join(OUT, filename), 'w').write(html)
     print('  %s  divs=%s  em=%d' % (filename, 'OK' if html.count('<div') == html.count('</div>') else 'IMBALANCE',
                                     html.count('—') + html.count('&mdash;')))
 
 # =========================================================================
-# PAGE 1 — OVERVIEW
+# PAGE 1: OVERVIEW
 # =========================================================================
 concepts = [
     tile('Idea 01', 'The Herd', 'After dark, the cattle in the MRC pens stop acting like cattle. They stand in perfect rows, all facing the same way, watching the barn door. The night-feed student is not alone.<br /><strong>Tagline:</strong> &ldquo;The herd is watching.&rdquo;'),
@@ -249,7 +254,7 @@ required = [
 ]
 mission = [
     tile('STEP 01', 'Plan', 'Pick a concept, research the genre, cast your hero and villain, and sketch your poster.'),
-    tile('STEP 02', 'Capture', 'Shoot your moody hero image and supporting shots, then turn in a RAW folder screenshot.'),
+    tile('STEP 02', 'Capture', 'Capture your moody hero image and supporting photos, then turn in a RAW folder screen capture.'),
     tile('STEP 03', 'Design', 'Build the poster with a title treatment, a tagline, and a billing block.'),
     tile('STEP 04', 'Reflect', 'Answer four questions about your poster and the choices you made.'),
 ]
@@ -261,7 +266,7 @@ page(
     'Digital Arts 1A &nbsp;&bull;&nbsp; Module', 'Movie Poster',
     'Sell the scare in one image.',
     [
-        headerimg(IMG + 'movieposter-header.png', 'A nighttime movie poster shoot at the MRC: a student photographer captures an actor holding a flashlight in a foggy field'),
+        headerimg(IMG + 'movieposter-header.png', 'A nighttime movie poster session at the MRC: a student photographer captures an actor holding a flashlight in a foggy field'),
         card('WHAT IS A MOVIE POSTER / 01 / 08', 'One Image, One Scare',
              para('A movie poster is one image that makes you want to see the film. It uses <strong>one strong photo</strong>, a <strong>title</strong>, and a short <strong>tagline</strong> to sell the whole story in a single glance.')
              + para('A scary movie poster does it with <strong>mood</strong>: dark shadows, cold color, and a feeling that something is wrong.')
@@ -274,18 +279,18 @@ page(
         card('KEEP IT PG-13 / 03 / 08', 'Scary, Not Gross',
              para('Scary is great. <strong>Gross is not.</strong> Your movie must stay <strong>PG-13</strong> and school-appropriate. Build fear with <strong>mood, shadow, and suspense</strong>, not blood, gore, or weapons.')
              + para('Think about the scariest part of a movie, the part before anything even happens: the dark hallway, the sound behind you, the thing you cannot quite see. That is your goal.')
-             + notecard('THE RULE', 'Get It Approved', 'Mr. Silva must approve your concept before you shoot. No blood, no gore, no weapons, nothing that breaks school rules. When in doubt, ask.')),
+             + notecard('THE RULE', 'Get It Approved', 'Mr. Silva must approve your concept before you capture. No blood, no gore, no weapons, nothing that breaks school rules. When in doubt, ask.')),
         card('WHAT YOUR POSTER MUST HAVE / 04 / 08', 'Set the Standard',
              para('Every finished poster must include all eight of these. This is the standard you are graded on. The protagonist and antagonist should be clear and recognizable at first glance.')
              + scrollrow(required)),
         card('WORK AS A TEAM / 05 / 08', 'Brainstorm Together, Build Your Own',
-             para('You may work in a <strong>group</strong>. Slow down and brainstorm together: share concept ideas, act in each other&rsquo;s shoots, and trade photos so everyone has plenty to work with.')
-             + para('But every student turns in their <strong>own unique poster</strong>. Same group and same shoot, different design. Your title, your mood, and your choices must be your own.')
+             para('You may work in a <strong>group</strong>. Slow down and brainstorm together: share concept ideas, act in each other&rsquo;s sessions, and trade photos so everyone has plenty to work with.')
+             + para('But every student turns in their <strong>own unique poster</strong>. Same group and same session, different design. Your title, your mood, and your choices must be your own.')
              + notecard('TEAM RULE', 'Share Ideas, Not Posters', 'Help each other with ideas, acting, and photos. Then make a poster that is one hundred percent yours.')),
-        card('LEARN THE LIGHTING / 06 / 08', 'Watch This Before We Shoot',
+        card('LEARN THE LIGHTING / 06 / 08', 'Watch This Before We Capture',
              videothumb('https://www.youtube.com/watch?v=fPJC1e_MmS0', IMG + 'movieposter-lighting-thumb.png', 'Watch the lighting tutorial on YouTube')
              + para('Most scary posters turn <strong>day into night</strong>, and the secret is <strong>lighting</strong>. We have a <strong>Godox AD200</strong> portable flash with a light stand and a trigger that connects to your <strong>Canon EOS R50</strong>.')
-             + para('Watch this short tutorial to see how the lighting works (click the thumbnail). When we head out to shoot, Mr. Silva will coach you, but if you have studied this first it will all make sense fast and we can move quickly together.')),
+             + para('Watch this short tutorial to see how the lighting works (click the thumbnail). When we head out to capture, Mr. Silva will coach you, but if you have studied this first it will all make sense fast and we can move quickly together.')),
         card('WORDS TO KNOW / 07 / 08', 'Movie Poster Vocabulary',
              para('Learn these six terms. You will use them all the way through the project.')
              + scrollrow(vocab)),
@@ -297,7 +302,7 @@ page(
 )
 
 # =========================================================================
-# PAGE 2 — STEP 01 PLAN
+# PAGE 2: STEP 01 PLAN
 # =========================================================================
 research = [
     tile('Look For 01', 'Colors', 'What colors keep coming back? Look across a few posters and find the pattern yourself.'),
@@ -317,7 +322,7 @@ decide = [
 ]
 scout = [
     tile('Scout 01', 'Walk the Spot', 'Visit your location ahead of time with just a camera. No tripod and no flash, travel light.'),
-    tile('Scout 02', 'Shoot References', 'Take quick reference photos of a few spots and angles. These are notes, not your final shots.'),
+    tile('Scout 02', 'Capture References', 'Take quick reference photos of a few spots and angles. These are notes, not your final images.'),
     tile('Scout 03', 'Read the Light', 'Notice where the light falls and how the background looks. Look for the cleanest, strongest angle.'),
     tile('Scout 04', 'Decide on a Computer', 'Back in the lab, study your reference photos on the big screen and pick your best spot and angle.'),
     tile('Scout 05', 'Plan the Setup', 'Decide where you, your subject, and your flash will go before you haul all the gear out.'),
@@ -333,7 +338,7 @@ page(
     [
         card('PICK YOUR CONCEPT / 01 / 06', 'Choose or Pitch',
              para('Use one of the three ideas from the overview as a starting point, or pitch your own creative concept to <strong>Mr. Silva for approval</strong>. Then write your <strong>logline</strong>: one sentence that says who the story is about, where it happens, and what is wrong.')
-             + notecard('KEEP IT PG-13', 'Get It Approved First', 'Your concept must be school-appropriate and approved by Mr. Silva before you shoot. Scary with mood and suspense, never with blood, gore, or weapons.')),
+             + notecard('KEEP IT PG-13', 'Get It Approved First', 'Your concept must be school-appropriate and approved by Mr. Silva before you capture. Scary with mood and suspense, never with blood, gore, or weapons.')),
         card('RESEARCH THE GENRE / 02 / 06', 'Study Scary Posters You Love',
              para('Start with the scary movies <strong>you</strong> love. Pull up their posters and really look. Then look up a few more from horror and thriller films you have heard about.')
              + para('Hunt for what <strong>keeps showing up</strong>. Good scary posters repeat the tricks that work, so the same colors, fonts, and ideas come back again and again. Your job is to spot those patterns yourself. Spend real time here, good research leads to good design.')
@@ -349,26 +354,26 @@ page(
              + notecard('TURN IT IN', 'Photograph Your Sketch', 'When your sketch is done, take a clear <strong>photo of it with your phone</strong>. Turn in that <strong>.jpg</strong> to Step 1 in Canvas for grading. Name it:')
              + fname('FirstName LastInitial - Movie Poster Sketch.jpg'),
              floatimg(IMG + 'movieposter-plan-float.png', 'Ricardo Gomez sketching a movie poster layout in a sketchbook at the MRC studio')),
-        card('SCOUT YOUR LOCATION / 05 / 06', 'Scout Before You Shoot',
-             para('Real photographers <strong>scout</strong> a location before the real shoot. Scouting means visiting a spot early to study the light, the angles, and the background, so shoot day runs smoothly.')
+        card('SCOUT YOUR LOCATION / 05 / 06', 'Scout Before You Capture',
+             para('Real photographers <strong>scout</strong> a location before the real session. Scouting means visiting a spot early to study the light, the angles, and the background, so session day runs smoothly.')
              + para('Go out with <strong>just your camera</strong>, no flash or tripod yet, and take reference photos. You are not making finals, you are gathering notes to choose the best spot.')
              + scrollrow(scout)
-             + notecard('WHY SCOUT', 'A Scouted Shoot Is a Fast Shoot', 'When you already know your spot and your setup, shoot day is spent making great photos instead of figuring out where to stand. Then you bring out the flash and gear.')),
+             + notecard('WHY SCOUT', 'A Scouted Session Is a Fast Session', 'When you already know your spot and your setup, session day is spent making great photos instead of figuring out where to stand. Then you bring out the flash and gear.')),
         card('GET IT CHECKED / 06 / 06', 'Get Approved',
-             para('Before you shoot, show Mr. Silva your <strong>concept</strong>, your <strong>cast and location</strong>, your <strong>scouting photos</strong>, and your <strong>layout sketch</strong>. This is a required checkpoint.')
-             + notecard('CHECKPOINT', 'Approval First, Shoot Second', 'Your concept must be approved so it stays PG-13 and school-safe. Get the green light, then bring out the camera and flash for Step 2.')),
+             para('Before you capture, show Mr. Silva your <strong>concept</strong>, your <strong>cast and location</strong>, your <strong>scouting photos</strong>, and your <strong>layout sketch</strong>. This is a required checkpoint.')
+             + notecard('CHECKPOINT', 'Approval First, Capture Second', 'Your concept must be approved so it stays PG-13 and school-safe. Get the green light, then bring out the camera and flash for Step 2.')),
     ],
 )
 
 # =========================================================================
-# PAGE 3 — STEP 02 CAPTURE
+# PAGE 3: STEP 02 CAPTURE
 # =========================================================================
 heroshot = [
-    tile('Shot 01', 'Shoot Vertical', 'Turn the camera tall (portrait). Posters are tall, so your hero photo should be too.'),
-    tile('Shot 02', 'Use Dramatic Light', 'Light from one side, from below, or with a flashlight. Hard shadows feel scary.'),
-    tile('Shot 03', 'Strong Expression', 'Direct your character: a stare, a look back, fear in the eyes. Mood is everything.'),
-    tile('Shot 04', 'Leave Title Room', 'Keep the top or bottom a little open so your title and tagline will fit later.'),
-    tile('Shot 05', 'Shoot a Lot', 'Try many angles, low and high. Creepy angles make a creepy poster.'),
+    tile('Frame 01', 'Capture Vertical', 'Turn the camera tall (portrait). Posters are tall, so your hero photo should be too.'),
+    tile('Frame 02', 'Use Dramatic Light', 'Light from one side, from below, or with a flashlight. Hard shadows feel scary.'),
+    tile('Frame 03', 'Strong Expression', 'Direct your character: a stare, a look back, fear in the eyes. Mood is everything.'),
+    tile('Frame 04', 'Leave Title Room', 'Keep the top or bottom a little open so your title and tagline will fit later.'),
+    tile('Frame 05', 'Capture a Lot', 'Try many angles, low and high. Creepy angles make a creepy poster.'),
 ]
 page(
     'movieposter-step02-capture.html',
@@ -376,38 +381,38 @@ page(
     'Step 2',
     [('movieposter-step01-plan.html', '&#8592; Step 1'), ('movieposter-step03-design.html', 'Step 3 &#8594;')],
     'mrc-movieposter-step02-capture-canvas.html',
-    'Movie Poster &nbsp;&bull;&nbsp; Step 2', 'Shoot Your Scene',
+    'Movie Poster &nbsp;&bull;&nbsp; Step 2', 'Capture Your Scene',
     'Capture your moody hero image.',
     [
-        card('SHOOT YOUR SCENE / 01 / 05', 'Shoot by Day, Go Dark Later',
+        card('CAPTURE YOUR SCENE / 01 / 05', 'Capture by Day, Go Dark Later',
              para('Go to the spot you scouted: the field, the barn, or the shop. Build fear with <strong>light, shadow, and angle</strong>, not action.')
-             + para('We cannot be on campus at night, so you will shoot in the <strong>daytime</strong> and turn it into night later in Photoshop.')
-             + notecard('SHOOT VERTICAL', 'Hold the Camera Tall (Portrait)', 'Your poster is a <strong>tall, vertical</strong> shape, so every photo must be shot in <strong>portrait orientation</strong>. Turn the camera <strong>sideways so the frame is taller than it is wide</strong>. A wide (landscape) photo will not fill the poster and leaves empty gaps. If your shot is wider than it is tall, turn the camera and take it again.')
-             + notecard('REQUIRED', 'Light It With the Off-Camera Flash', 'You must light your shot with the <strong>off-camera flash</strong> (the Godox AD200 on a stand, triggered from your Canon R50), not just natural light. The flash lets you shape the look and mood: light from one side, from below, or rim-light your subject from behind. Watch the lighting video in the overview first.')
-             + notecard('SHOOT FOR NIGHT', 'Make the Convert Easy', 'Shoot on an overcast day or in open shade so the light is soft and even. Keep some <strong>sky</strong> in your frame so you can replace it, and keep harsh sun off your subject. Soft daytime photos turn into night the cleanest.'),
+             + para('We cannot be on campus at night, so you will capture in the <strong>daytime</strong> and turn it into night later in Photoshop.')
+             + notecard('CAPTURE VERTICAL', 'Hold the Camera Tall (Portrait)', 'Your poster is a <strong>tall, vertical</strong> shape, so every photo must be captured in <strong>portrait orientation</strong>. Turn the camera <strong>sideways so the frame is taller than it is wide</strong>. A wide (landscape) photo will not fill the poster and leaves empty gaps. If your photo is wider than it is tall, turn the camera and take it again.')
+             + notecard('REQUIRED', 'Light It With the Off-Camera Flash', 'You must light your photo with the <strong>off-camera flash</strong> (the Godox AD200 on a stand, triggered from your Canon R50), not just natural light. The flash lets you shape the look and mood: light from one side, from below, or rim-light your subject from behind. Watch the lighting video in the overview first.')
+             + notecard('CAPTURE FOR NIGHT', 'Make the Convert Easy', 'Capture on an overcast day or in open shade so the light is soft and even. Keep some <strong>sky</strong> in your frame so you can replace it, and keep harsh sun off your subject. Soft daytime photos turn into night the cleanest.'),
              floatimg(IMG + 'movieposter-capture-float.png', 'Ricardo Gomez photographing his actor in a doorway in daylight at the MRC')),
-        card('SHOOT YOUR PROTAGONIST / 02 / 05', 'Frame the Hero',
-             para('Start with your <strong>protagonist</strong>, the star of the film. This hero shot carries the whole poster. Scroll through each pointer as you shoot.')
+        card('CAPTURE YOUR PROTAGONIST / 02 / 05', 'Frame the Hero',
+             para('Start with your <strong>protagonist</strong>, the star of the film. This hero photo carries the whole poster. Scroll through each pointer as you capture.')
              + scrollrow(heroshot)),
-        card('SHOOT YOUR ANTAGONIST / 03 / 05', 'Capture the Threat',
+        card('CAPTURE YOUR ANTAGONIST / 03 / 05', 'Capture the Threat',
              para('Now capture your <strong>antagonist</strong>, the villain or scary monster, so it reads as a clear threat. Keep it PG-13: scary, not gross.')
              + para('Ideas: a second actor in deep <strong>shadow</strong>, a <strong>silhouette</strong> in a doorway, a figure in a mask, a pair of eyes, or a looming shape you will darken later. Often the villain looms large or hides in the dark.')
-             + para('Also grab <strong>two or more atmosphere shots</strong>: fog, the empty location, a creepy detail, or a texture, to blend in when you design.')),
+             + para('Also grab <strong>two or more atmosphere photos</strong>: fog, the empty location, a creepy detail, or a texture, to blend in when you design.')),
         card('ORGANIZE YOUR FILES / 04 / 05', 'Keep It Organized',
              para('Use the <strong>project folder</strong> you downloaded from the overview. If you have not yet, move it into your <strong>OneDrive Digital Arts</strong> folder.')
              + para('Offload all your <strong>RAW</strong> files into the <strong>RAW Images</strong> subfolder inside it. Keep every part of this project organized here.')),
-        card('TURN IT IN / 05 / 05', 'Screenshot Your RAW Folder',
+        card('TURN IT IN / 05 / 05', 'Screen Capture Your RAW Folder',
              para('Open <strong>Finder</strong> and switch to <strong>Icon view</strong> so you can see the photo thumbnails.')
-             + para('Open your <strong>RAW Images</strong> folder so the window shows the folder name and your thumbnails inside. Press the <strong>F15</strong> key to take the screenshot. On our Macs, F15 saves it straight to your <strong>Desktop</strong> as a PNG.')
+             + para('Open your <strong>RAW Images</strong> folder so the window shows the folder name and your thumbnails inside. Press the <strong>F15</strong> key to take the screen capture. On our Macs, F15 saves it straight to your <strong>Desktop</strong> as a PNG.')
              + para('Find it on the Desktop and rename it:')
              + fname('FirstName LastInitial - Movie Poster (PNG)')
-             + imgfull(IMG + 'pano-raw-folder-screenshot.png', 'Example screenshot of a RAW Images folder in Finder Icon view', 'Your screenshot should look like this')
-             + para('Upload the PNG screenshot to Step 2 in Canvas.')),
+             + imgfull(IMG + 'pano-raw-folder-screenshot.png', 'Example screen capture of a RAW Images folder in Finder Icon view', 'Your screen capture should look like this')
+             + para('Upload the PNG screen capture to Step 2 in Canvas.')),
     ],
 )
 
 # =========================================================================
-# PAGE 4 — STEP 03 DESIGN
+# PAGE 4: STEP 03 DESIGN
 # =========================================================================
 words = [
     tile('Words 01', 'Tagline and Subtitle', 'Add your one creepy <strong>tagline</strong> and a short <strong>subtitle</strong>. Keep both short and easy to read. You decide where they go.'),
@@ -447,7 +452,7 @@ page(
              floatimg(IMG + 'movieposter-template-guides.png', 'The 13 by 19 inch movie poster template in Photoshop, showing the cyan text-safe guide lines a half inch in from each edge')),
         card('SET THE MOOD / 02 / 07', 'Turn Day into Night',
              videothumb('https://www.youtube.com/watch?v=WmbYzkcjQ7E', IMG + 'movieposter-daynight-thumb.png', 'Turning day into night in Photoshop with LUT profiles, one-minute tutorial')
-             + para('Set the mood early. It is one of the first edits and it shapes every choice after it. You shot in the daytime, so make it <strong>night</strong> and grade the whole poster dark, cold, and tense.')
+             + para('Set the mood early. It is one of the first edits and it shapes every choice after it. You captured in the daytime, so make it <strong>night</strong> and grade the whole poster dark, cold, and tense.')
              + para('Swap the bright sky first: <strong>Edit &gt; Sky Replacement</strong>, and pick a dark, stormy, or night sky. Then grade with the <strong>Camera Raw Filter</strong> (<strong>Filter &gt; Camera Raw Filter</strong>): lower the brightness, cool the colors toward blue, deepen the shadows, and add a <strong>vignette</strong>.')
              + para('For a fast color grade, watch the <strong>one-minute tutorial</strong> on turning <strong>day into night with LUT profiles</strong> (Edit &gt; Color Lookup). Then blend in your <strong>supporting images</strong> for fog or texture until it feels like a real horror one-sheet.')),
         card('MATCH THE MOOD / 03 / 07', 'Make Every Choice Match',
@@ -477,12 +482,12 @@ page(
 )
 
 # =========================================================================
-# PAGE 5 — STEP 04 REFLECTION
+# PAGE 5: STEP 04 REFLECTION
 # =========================================================================
 questions = [
     tile('Question 01', 'Your Concept', 'Which concept did you choose or pitch, and what makes it scary?'),
     tile('Question 02', 'Working Together', 'This was your first project with a partner. How did teaming up on the concept help you, and what was tricky about working together?'),
-    tile('Question 03', 'Off-Camera Light', 'This was your first time using an off-camera flash to light a shot. How did the flash change your photo, and what did you learn about lighting?'),
+    tile('Question 03', 'Off-Camera Light', 'This was your first time using an off-camera flash to light a photo. How did the flash change your photo, and what did you learn about lighting?'),
     tile('Question 04', 'Day to Night', 'How did you turn your daytime photo into a scary night scene? What did you change in Photoshop?'),
     tile('Question 05', 'The Trailer', 'If your movie were real, what would the trailer show? Would you watch it?'),
 ]

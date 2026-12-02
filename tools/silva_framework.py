@@ -631,12 +631,30 @@ def wrap_page(title,nav_inner,top_html,bottom):
 </html>
 '''
 
+# Substrings ban_check ignores before scanning. Two kinds only:
+#   1. Manufacturer menu names. CLAUDE.md rule 1b allows a maker's real menu name, e.g.
+#      Canon's "Shooting" menu, used ONLY as the literal manufacturer term.
+#   2. Existing asset and page FILENAMES. Rule 1b calls filenames the gray area and says
+#      rename when practical. These are already live and linked from Canvas, so renaming
+#      them would 404 the student copies (see Council Log ENTRY 013). They stay until a
+#      rename is done together with its Canvas update.
+BAN_ALLOW = [
+    "shooting tab",
+    "shooting menu",
+    "pano-raw-folder-screenshot.png",
+    "step3-shoot-contact.html",
+]
+
+
 def ban_check(html, fname):
-    # Shared guard: no em dashes, no violence words (manufacturer menu names like Canon's
-    # "Shooting" menu are allowlisted). Call from each builder's write loop.
+    """Shared guard: no em dashes, no violence words. Call from each builder's write loop.
+
+    Raises AssertionError naming the offending word and file, so a builder fails loudly
+    instead of quietly writing a banned word onto a student page.
+    """
     assert "—" not in html and "&mdash;" not in html, "em dash in "+fname
     low=html.lower()
-    for allow in ["shooting tab","shooting menu"]:
+    for allow in BAN_ALLOW:
         low=low.replace(allow,"")
     for w in ["shoot","shooting","shot","shots","shoots","screenshot"]:
         assert not re.search(r'\b'+w+r'\b', low), f"banned '{w}' in {fname}"

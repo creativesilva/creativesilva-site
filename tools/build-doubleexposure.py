@@ -5,6 +5,10 @@
 Create) page that runs the whole RAW-to-final-JPG workflow.
 """
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from silva_framework import ban_check  # shared guard: em dashes + banned violence words
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'curriculum', 'mrc')
 IMG = 'https://www.creativesilva.com/assets/mrc/images/'
@@ -156,6 +160,7 @@ def page(filename, title_tag, crumb, links, dl, eyebrow, btitle, tagline, cards)
             banner(eyebrow, btitle, tagline) + body +
             '\n    </div>\n\n  </div>\n  </div>\n  </div>\n' +
             (SCRIPTS % {'dl': dl}) + '\n</body>\n</html>\n')
+    ban_check(html, filename)   # fail loudly rather than ship a banned word
     open(os.path.join(OUT, filename), 'w').write(html)
     print('  %s  divs=%s  em=%d' % (filename, 'OK' if html.count('<div') == html.count('</div>') else 'IMBALANCE',
                                     html.count('—') + html.count('&mdash;')))
@@ -187,7 +192,7 @@ vocab = [
 ]
 
 raw_steps = [
-    tile('RAW 01', 'Shoot in RAW', 'Set your camera to <strong>RAW</strong>. Your Canon saves a <strong>.CR3</strong> file that holds far more detail than a JPG, so you can push the edit further without it falling apart.'),
+    tile('RAW 01', 'Capture in RAW', 'Set your camera to <strong>RAW</strong>. Your Canon saves a <strong>.CR3</strong> file that holds far more detail than a JPG, so you can push the edit further without it falling apart.'),
     tile('RAW 02', 'Open It in Photoshop', 'In Photoshop, go to <strong>File &gt; Open</strong> (or press <strong>Command + O</strong>) and choose your <strong>.CR3</strong> file.'),
     tile('RAW 03', 'Camera Raw Opens', 'Because it is a RAW file, the <strong>Camera Raw</strong> window opens automatically. This is where you set your look before the photo ever reaches Photoshop.'),
     tile('RAW 04', 'Lock In Your Aesthetic', 'Adjust <strong>exposure, contrast, white balance, and color</strong> until the portrait has the mood you want. These are the same sliders as the Camera Raw Filter. Set your aesthetic here.'),
@@ -199,7 +204,7 @@ mask_steps = [
     tile('Cut Out 02', 'Click Select Subject', 'At the top, click <strong>Select Subject</strong>. Photoshop finds the person automatically.'),
     tile('Cut Out 03', 'Refine the Edges', 'Run the <strong>Refine Edge</strong> brush along the hair and edges to clean up the selection.'),
     tile('Cut Out 04', 'Output to Layer Mask', 'Set <strong>Output To: Layer Mask</strong> and click OK. Your subject is cut out and the background is gone.'),
-    tile('Cut Out 05', 'Why a Simple Background', 'This is why you shoot against a <strong>plain, solid background</strong>: the subject separates cleanly and masks in seconds.'),
+    tile('Cut Out 05', 'Why a Simple Background', 'This is why you capture against a <strong>plain, solid background</strong>: the subject separates cleanly and masks in seconds.'),
 ]
 
 blend_steps = [
@@ -247,17 +252,17 @@ page(
     [('double-exposure-overview.html', '&#8592; Overview')],
     'mrc-double-exposure-step01-canvas.html',
     'Double Exposure &nbsp;&bull;&nbsp; Step 1', 'Capture, Edit, and Create',
-    'Shoot it, process it, blend it, export it.',
+    'Capture it, process it, blend it, export it.',
     [
-        card('GET YOUR TWO IMAGES / 01 / 05', 'Shoot One, Source One',
+        card('GET YOUR TWO IMAGES / 01 / 05', 'Capture One, Source One',
              floatimg(IMG + 'doubleexposure-example.png', 'A finished double exposure: a profile portrait blended with a mountain landscape')
              + para('You need <strong>two images</strong>. The first one you must <strong>photograph yourself</strong>.')
-             + para('<strong>Image 1, the portrait:</strong> Photograph a <strong>portrait or headshot</strong> of a person. Shoot them against a <strong>solid, simple background</strong> like a plain wall, so you can cut them out cleanly later.')
+             + para('<strong>Image 1, the portrait:</strong> Photograph a <strong>close-up portrait</strong> of a person. Photograph them against a <strong>solid, simple background</strong> like a plain wall, so you can cut them out cleanly later.')
              + para('<strong>Image 2, the blend image:</strong> This is the picture that fills your subject. You can <strong>photograph it</strong> too, or download one free from <strong>Unsplash</strong>. Good choices: trees, mountains, a city skyline, fog, smoke, or water.')
              + '<div style="clear:both;"></div>'
              + notecard('FREE IMAGES', 'Find One That Is Free', 'Search for a blend image on ' + ilink('https://unsplash.com', 'unsplash.com &rarr;') + ' or the web, like &ldquo;forest&rdquo; or &ldquo;mountains.&rdquo; Heads up: <strong>not every image is free to download</strong>. Some need an <strong>account</strong> or a paid plan, and search results often link to <strong>paid stock sites</strong> like Shutterstock or iStock. <strong>Search for free images</strong>, then browse and pick one that is <strong>entirely free</strong> and also works for your photo. On Unsplash, open the photo and click <strong>Download free</strong>, then bring it into Photoshop.')),
         card('OPEN YOUR RAW FILE / 02 / 05', 'Process the RAW First',
-             para('You are shooting your portrait in <strong>RAW</strong>, a Canon <strong>.CR3</strong> file. Before you blend anything, open it and lock in your look in <strong>Camera Raw</strong>.')
+             para('You are capturing your portrait in <strong>RAW</strong>, a Canon <strong>.CR3</strong> file. Before you blend anything, open it and lock in your look in <strong>Camera Raw</strong>.')
              + scrollrow(raw_steps)
              + notecard('WHY RAW', 'More Room to Edit', 'A RAW file keeps all the data straight off the sensor, so you can fix exposure and color with no quality loss. Set your aesthetic in Camera Raw first, then click Open to keep building in Photoshop.')),
         card('CUT OUT YOUR SUBJECT / 03 / 05', 'Mask With Select and Mask',
