@@ -186,7 +186,7 @@ body{overflow-x:clip;}
 .prod-head .bar,.hiw-sum .bar,.spec-sum .bar{width:22px;height:4px;border-radius:2px;background:var(--g-primary);}
 .prod-grid{grid-template-columns:repeat(4,minmax(0,1fr));}   /* one card size in every category: 4 across; a 2-item list keeps the same card size */
 .prod{border-radius:var(--g-r-lg);background:var(--g-glass);backdrop-filter:var(--g-blur);-webkit-backdrop-filter:var(--g-blur);border:1px solid var(--g-edge-soft);box-shadow:var(--g-shadow-sm), var(--g-spec);padding:12px;}
-.prod:hover{border-color:var(--g-edge);}
+.prod:hover{border-color:var(--g-edge);transform:none;}   /* no lift: Safari mis-drew the photo (looked zoomed) when the glass card moved on hover (2026-12-02) */
 .prod-img{border-radius:var(--g-r-md);background:radial-gradient(circle at 50% 42%, rgba(63,240,224,.14), transparent 66%), rgba(4,10,26,.42);border:1px solid rgba(150,225,245,.10);}
 .prod-tag{border-radius:var(--g-r-pill);background:rgba(4,10,26,.62);color:var(--g-teal-lt);border:1px solid var(--g-edge-soft);padding:3px 8px;}
 .prod-lockbadge{border-radius:var(--g-r-pill);}
