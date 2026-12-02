@@ -51,6 +51,18 @@ This is the umbrella rule over everything else in this file. A technically perfe
 
 ---
 
+## Always Audit For Bloat (LOCKED 2026-12-01)
+
+Chris's words: *"why don't you always audit to think of things like this, streamlining and making things less bloated and repeatable is what I think should always be a major focus and light on tokens too."* He had to notice the 48-builder duplication himself before anyone looked. **Catch that class of problem on your own.**
+
+- When you touch a group of similar files, **count the duplication first and MEASURE it**, then say what it costs him in plain terms ("a Canvas fix means editing 24 files"). Never guess.
+- Prefer **one source of truth plus per-item content** over N copies of the same machinery. This is the "uniform and consistent" design rule applied to code.
+- **Repeatable beats clever.** The goal is to build once and repeat next year with minor tweaks.
+- **Be light on tokens:** no preambles, no re-reading what you already know, no restating his own words back to him, batch independent tool calls, and let a script or a diff do the checking instead of reading files into context.
+- Mention an adjacent streamlining opportunity in **one or two lines**. Do not derail an active task to pitch a refactor, and do not widen scope without asking.
+
+---
+
 ## Three Files You Must Know
 
 1. **`CANVAS_BUILD_FRAMEWORK.md`** at the repo root. This is the single source of truth for building any new Canvas assignment page. Read it end-to-end before your first Canvas build of a session. It covers:
