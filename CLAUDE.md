@@ -21,7 +21,7 @@ Domain is wired via the `CNAME` file (`www.creativesilva.com`). Deploys are pure
 
 ## The User (Chris)
 
-- **Courses (corrected by Chris 2026-12-01).** The letter is the SEMESTER, not a different class: **A = fall, B = spring.** So Photography 1A and Photography 1B are the same course, same cohort, fall then spring.
+- **Courses (corrected by Chris 2026-12-01).** Two coordinates: **the NUMBER is the YEAR of the program** (1 = year one, 2 = year two, the returning cohort) and **the LETTER is the SEMESTER** (A = fall, B = spring). Same course title, same students, next semester. The program is **four semesters over two years** and a student's path is **1A → 1B → 2A → 2B**, so **2B is the end of the whole program** (which is where the online portfolio capstone belongs).
   - **Fall:** Digital Arts 1A, Photography 1A, Photography 2A.
   - **Spring:** Digital Arts 1B, Photography 1B, Photography 2B.
   - **Six class periods** across three courses.
