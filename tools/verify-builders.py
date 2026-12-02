@@ -35,6 +35,11 @@ SKIP = {
     "build-image-catalog.py",
     "build-master-photographer-deck.py",
     "build-module-docs.py",
+    # Not a Canvas module builder: it emits a print PDF into assets/ (which the
+    # sandbox links read-only, so running it here writes into the real repo), and
+    # Chrome stamps each PDF with a build time, so its bytes would never hash the
+    # same twice anyway. Nothing for an output gate to compare.
+    "build-share-assets-sheet.py",
 }
 
 # read-only repo paths the builders expect to find beside them
