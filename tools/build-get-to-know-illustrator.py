@@ -39,14 +39,6 @@ S4="digarts1-get-to-know-illustrator-step04-character-back.html"
 S5="digarts1-get-to-know-illustrator-step05-character-scene.html"
 S6="digarts1-get-to-know-illustrator-step06-comic-cover.html"
 
-# Local ent: accents -> entities AND en-dash -> plain hyphen (never emit &ndash;, per the hard dash ban).
-def ent(s):
-    m={"á":"&aacute;","é":"&eacute;","í":"&iacute;","ó":"&oacute;","ú":"&uacute;",
-       "Á":"&Aacute;","É":"&Eacute;","Í":"&Iacute;","Ó":"&Oacute;","Ú":"&Uacute;",
-       "ñ":"&ntilde;","Ñ":"&Ntilde;","ü":"&uuml;","¿":"&iquest;","¡":"&iexcl;",
-       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"-","•":"&bull;","×":"&times;"}
-    return "".join(m.get(c, c if ord(c)<128 else "&#x{:X};".format(ord(c))) for c in s)
-
 # Image slots start OFF (no placeholder boxes). Flip to True, drop the file in
 # assets/images/da1/get-to-know-illustrator/, and re-run this builder when art is ready.
 HAVE_HEADER=False

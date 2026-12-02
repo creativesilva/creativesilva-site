@@ -22,14 +22,6 @@ AREA="Photography Folder"
 # so it wears the sketch/handwork crown instead.
 HICON_CAMERA_KIT=f"{SITE}/assets/Icons/assignment/camera-kit-white-v1.png"
 
-# Local ent: accents -> entities AND en-dash -> plain hyphen (never emit &ndash;, per the hard dash ban).
-def ent(s):
-    m={"á":"&aacute;","é":"&eacute;","í":"&iacute;","ó":"&oacute;","ú":"&uacute;",
-       "Á":"&Aacute;","É":"&Eacute;","Í":"&Iacute;","Ó":"&Oacute;","Ú":"&Uacute;",
-       "ñ":"&ntilde;","Ñ":"&Ntilde;","ü":"&uuml;","¿":"&iquest;","¡":"&iexcl;",
-       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"-","•":"&bull;","×":"&times;"}
-    return "".join(m.get(c, c if ord(c)<128 else "&#x{:X};".format(ord(c))) for c in s)
-
 # Every image slot starts OFF. Flip to True (and drop the file in assets/images/<course>/important-person/)
 # when the art is ready, then re-run this builder.
 HAVE_HEADER=False    # OFF (Chris 2026-10-21): took down the Silva + Garcia celebration-dinner header image. The "A Note From Mr. Silva" card stays (reworded to no longer reference the photo). assets/images/<course>/important-person/header-v1.jpg
