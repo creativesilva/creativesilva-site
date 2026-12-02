@@ -614,6 +614,15 @@ Every module's **Overview is Step 01**, and work steps are **Step 02, 03, 04...*
 - **Global pager** (silva-nav `buildPager`): reads the banner eyebrow and shows `1, 2, 3, 4`. Self-adapts per module; MRC/legacy (no `Step` in the eyebrow) stay 0-based automatically. Do not renumber the invisible legacy `.silva-nav-inner` dots/breadcrumb (silva-nav strips them).
 - **Catalog row labels** (`curriculum.html` `pageLabel`): numbers by POSITION so the rows read `Step 01 &middot; Overview, Step 02 &middot; <name>...`. Filenames keep the old `overview` / `step01-...` names (renaming them would break pasted Canvas links + the image catalog); the label is derived, not the filename.
 
+### 10.1b Canvas title format (LOCKED 2026-12-02)
+
+When a module is published to Canvas, every title carries the module name, so a missing-assignment report always shows which module a step belongs to.
+- **Assignments:** `Step 0N: Module Name, Task` (example: `Step 03: Mystery Item, Cull & Edit`).
+- **Overview page:** `Step 01: Module Name, Overview`.
+- **Short task words:** say `Contact`, never `Contact Sheet` (example: `Capture & Contact`). Write `Storyboard` and `Mood Board`.
+- One comma between module name and task. Single spaces. No trailing spaces.
+- **Exceptions:** ungraded extra credit (Print Lab, Día de los Muertos) keeps its own name. Pre-November modules that start at Step 01 without an overview keep their numbers; their overview page is `Module Name, Overview` with no step number.
+
 ### 10.2 "Module Documents" accordion + capture lists (LOCKED 2026-11-03)
 
 A module's downloadable documents appear in the catalog in a gold **Module Documents** sub-accordion after the last step (teacher convenience: grab/reprint without opening the page). It is generated:
