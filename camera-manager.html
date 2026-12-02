@@ -676,6 +676,54 @@
   .tseg-btn:hover:not(.on){color:#fff;background:rgba(0,184,184,.12);}
   .poolbar-wrap{display:inline-flex;align-items:center;margin:0;vertical-align:middle;}
   .poolbar-wrap:empty{display:none;}
+
+  /* ===== Recent Activity: semi-hidden history button (between the teacher toggle and the search) +
+     bank-app accordion of closed (returned) checkouts, last 14 days. Fuzzy board-search dropdown. (Chris 2026-12-02) ===== */
+  /* Lift the control strip (and its fuzzy dropdown) above the glass activity panel below it, so the
+     dropdown is never trapped behind the panel's backdrop-filter stacking context. */
+  .status-strip{position:relative;z-index:50;}
+  .act-btn{flex:0 0 auto;width:var(--att-ctrl-h,38px);height:var(--att-ctrl-h,38px);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);color:var(--g-teal-lt);cursor:pointer;transition:border-color .16s,background .16s,color .16s,box-shadow .16s;box-shadow:var(--g-spec);}
+  .act-btn:hover{border-color:rgba(0,184,184,.5);background:rgba(0,184,184,.10);}
+  .act-btn.on{color:#04110f;background:var(--g-teal-lt);border-color:transparent;}
+  .act-btn svg{display:block;}
+  .actpanel{margin:0 0 14px;border-radius:var(--g-r-lg,16px);border:1px solid var(--g-edge);background:var(--g-glass);box-shadow:var(--g-shadow-sm),var(--g-spec);backdrop-filter:var(--g-blur);-webkit-backdrop-filter:var(--g-blur);overflow:hidden;}
+  .actpanel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--g-edge-soft);}
+  .actpanel-ttl{display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap;}
+  .actpanel-code{font-family:var(--font);font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--g-teal-lt);}
+  .actpanel-title{font-family:var(--font-head,var(--font));font-size:1rem;font-weight:700;color:var(--g-text);}
+  .actpanel-win{font-size:.7rem;color:var(--g-muted);letter-spacing:.03em;}
+  .actpanel-x{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1px solid var(--g-edge-soft);background:var(--g-glass-quiet);color:var(--g-muted);font-size:1.15rem;line-height:1;cursor:pointer;}
+  .actpanel-x:hover{color:var(--g-text);border-color:var(--g-teal-lt);}
+  .actseg{display:flex;gap:6px;flex-wrap:wrap;padding:13px 16px 2px;}
+  .actseg-b{font-family:var(--font);font-weight:700;font-size:.74rem;letter-spacing:.03em;color:var(--g-muted);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill,999px);height:34px;display:inline-flex;align-items:center;padding:0 14px;cursor:pointer;transition:border-color .16s,background .16s,color .16s;}
+  .actseg-b:hover{border-color:rgba(0,184,184,.45);}
+  .actseg-b.on{color:#04110f;background:var(--g-teal-lt);border-color:transparent;}
+  .actlist{padding:12px 16px 16px;max-height:52vh;overflow-y:auto;}
+  .actgrp{margin-bottom:15px;} .actgrp:last-child{margin-bottom:0;}
+  .actgrp-h{display:flex;align-items:center;gap:9px;margin:0 0 8px;padding-left:9px;border-left:2px solid var(--g-teal-lt);}
+  .actgrp-lab{font-family:var(--font);font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--g-teal-lt);}
+  .actgrp-n{font-size:.55rem;color:var(--g-muted);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill,999px);padding:1px 7px;}
+  .actrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 12px;border:1px solid var(--g-edge-soft);border-left:3px solid var(--g-gold,#f5b301);border-radius:var(--g-r-sm,8px);background:var(--g-glass-quiet);margin-bottom:6px;}
+  .actrow:last-child{margin-bottom:0;}
+  .act-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;}
+  .act-item{font-family:var(--font);font-weight:700;font-size:.82rem;color:var(--g-text);}
+  .act-item.camnum{color:var(--g-teal-lt);cursor:pointer;}
+  .act-who .stulink{font-size:.9rem;}
+  .act-per{margin-left:2px;font-size:.58rem;font-weight:700;letter-spacing:.06em;color:var(--g-muted);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill,999px);padding:1px 6px;}
+  .act-kit{font-size:.73rem;color:var(--g-muted);}
+  .act-dates{flex:0 0 auto;font-size:.76rem;color:var(--g-muted);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;}
+  .act-arr{color:var(--g-teal-lt);margin:0 3px;}
+  .act-empty{color:var(--g-muted);font-size:.86rem;padding:10px 2px;}
+  @media (max-width:640px){ .actrow{flex-direction:column;align-items:flex-start;gap:5px;} .act-dates{text-align:left;} }
+  /* Fuzzy autocomplete dropdown under the board student search */
+  .cmctrl-search{position:relative;}
+  .stubar-ac{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:var(--g-glass,#0b1414);border:1px solid var(--g-edge);border-radius:var(--g-r-md,12px);box-shadow:var(--g-shadow-sm),var(--g-spec);backdrop-filter:var(--g-blur);-webkit-backdrop-filter:var(--g-blur);max-height:300px;overflow-y:auto;padding:5px;}
+  .stubar-ac[hidden]{display:none;}
+  .stu-acrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:var(--g-r-sm,8px);background:transparent;color:var(--g-text);font-family:var(--font);font-size:.86rem;cursor:pointer;text-align:left;}
+  .stu-acrow:hover,.stu-acrow.on{background:rgba(0,184,184,.12);}
+  .stu-acname{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .stu-acmeta{flex:0 0 auto;font-size:.7rem;color:var(--g-muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .stu-acnone{padding:9px 10px;color:var(--g-muted);font-size:.8rem;}
   /* Panel = module TEAL_BOX; the HEADER BAR spans it with the locked section_header left-to-right
      dark->transparent fade so the panel tint shows through on the right (Chris 2026-10-04). */
   .camhub{background:var(--surface);border:1px solid var(--surface-bd);border-left:6px solid var(--teal);margin-bottom:14px;position:relative;transition:border-color .2s ease;}
@@ -2265,10 +2313,12 @@
   <div class="status-strip">
     <div class="summary cmctrl">
       <div id="poolbar" class="poolbar-wrap" role="group" aria-label="Teacher view"></div>
+      <button type="button" class="act-btn" id="actBtn" aria-label="Recent activity" aria-expanded="false" title="Recent activity &middot; last 14 days"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v5h5"></path><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path><path d="M12 7v5l3 2"></path></svg></button>
       <div class="cmctrl-search tb-search">
         <input type="text" id="stuBarIn" class="stu-barin" placeholder="Search a student by name or ID" autocomplete="off" autocapitalize="off" spellcheck="false" />
         <button type="button" class="stu-bargo" id="stuBarGo" aria-label="Find"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M20 20l-4.4-4.4"></path></svg></button>
         <span class="stu-barmsg" id="stuBarMsg"></span>
+        <div class="stubar-ac" id="stuBarAc" hidden></div>
       </div>
       <a class="cmctrl-store cmctrl-pw" id="pwBtnTop" href="/photo-walk.html" title="Open the Photo Walk Log" aria-label="Photo Walk"><span class="cmstore-tx">Photo Walk</span></a>
       <button type="button" class="cmctrl-store" id="storeBtnTop" title="Open the store (new tab)" aria-label="Store"><span class="cmstore-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.3"></circle><circle cx="18" cy="20" r="1.3"></circle><path d="M2.5 3h2.2l2.1 11.3a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.2L19.5 8H6"></path></svg></span><span class="cmstore-tx">Store</span></button>
@@ -2276,6 +2326,20 @@
     </div>
   </div>
   <!-- The student lookup now lives centered inside the Reservations bar (rendered in the board head). -->
+  <!-- Recent Activity: bank-app list of closed (picked up -> returned) checkouts, last 14 days, grouped. (Chris 2026-12-02) -->
+  <div class="actpanel" id="actPanel" hidden>
+    <div class="actpanel-head">
+      <div class="actpanel-ttl"><span class="actpanel-code">Activity</span><span class="actpanel-title">Recent Activity</span><span class="actpanel-win">Closed checkouts &middot; last 14 days</span></div>
+      <button type="button" class="actpanel-x" id="actClose" aria-label="Close recent activity">&times;</button>
+    </div>
+    <div class="actseg" role="tablist" aria-label="Group activity by">
+      <button type="button" class="actseg-b on" data-actgrp="date" aria-pressed="true">By Date</button>
+      <button type="button" class="actseg-b" data-actgrp="equip" aria-pressed="false">By Equipment</button>
+      <button type="button" class="actseg-b" data-actgrp="student" aria-pressed="false">By Student</button>
+      <button type="button" class="actseg-b" data-actgrp="period" aria-pressed="false">By Period</button>
+    </div>
+    <div class="actlist" id="actList"></div>
+  </div>
   <!-- Back bar: shown only in the hamburger views (Manage Equipment / Returned History / Event History). -->
   <div class="cview-back" id="cviewBack" hidden>
     <button type="button" class="cview-backbtn" id="cviewBackBtn">&#8592;&nbsp;Board</button>
@@ -3800,14 +3864,14 @@
       closeStuSearch(); openStudentProfile(digits); return true;
     }
     if(v){
-      var lc=v.toLowerCase(), hits={};
-      (DATA.checkouts||[]).concat(DATA.equipment||[]).forEach(function(c){ if(!resvInScope(c)) return;   // only THIS teacher's own students; never surface another teacher's roster
-        var nm=(c.student_name||''); if(nm && c.student_id && nm.toLowerCase().indexOf(lc)>-1){ hits[String(c.student_id)]=nm; } });
-      var ids=Object.keys(hits);
-      if(ids.length===1){ closeStuSearch(); openStudentProfile(ids[0]); return true; }
-      if(ids.length>1){ msg('Did you mean: '+ids.map(function(id){ return '<button type="button" class="stulink" data-stu="'+esc(id)+'" data-closesearch="1">'+esc(hits[id])+'</button>'; }).join(' &middot; ')); return false; }
+      var lc=v.toLowerCase();   // search the FULL roster by name (first or last), not just students who already reserved
+      var hits=stuIndex().filter(function(s){ return s.name && s.name.toLowerCase().indexOf(lc)>-1; });
+      if(hits.length===1){ closeStuSearch(); openStudentProfile(hits[0].id); return true; }
+      if(hits.length>1){ msg('Did you mean: '+hits.slice(0,12).map(function(s){ return '<button type="button" class="stulink" data-stu="'+esc(s.id)+'" data-closesearch="1">'+esc(s.name)+'</button>'; }).join(' &middot; ')); return false; }
+      msg('No student matches &#8220;'+esc(v)+'&#8221; on your roster. Check the spelling, or try the student number.');
+      return false;
     }
-    msg('Enter a student number, or a name that is on record.');
+    msg('Type a student name or number.');
     return false;
   }
   function doStuSearch(){ runStuSearch((document.getElementById('stuSearchIn')||{}).value, document.getElementById('stuSearchMsg')); }
@@ -3826,6 +3890,121 @@
     document.addEventListener('click', function(e){ if(e.target.closest('[data-closesearch]')) closeStuSearch(); });
   })();
   (function(){ var x=document.getElementById('stux'); if(x) x.onclick=closeStudentProfile; var m=document.getElementById('stumodal'); if(m) m.addEventListener('click',function(e){ if(e.target===m) closeStudentProfile(); }); })();
+
+  // ===== Recent Activity: a bank-app log of CLOSED checkouts (picked up -> returned) over the last 14 days,
+  // pool-scoped, grouped By Date / By Equipment / By Student / By Period. Reads the live feed; no backend
+  // change. Cameras carry their returned kit add-ons tagged in-line; independently-returned gear is its own
+  // transaction and sorts after the cameras in By Equipment. (Chris 2026-12-02) =====
+  var ACT_OPEN=false, ACT_GROUP='date';
+  var ACT_WDAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function actWindowStart(){ return new Date(Date.now()-14*864e5).toISOString().slice(0,10); }
+  function actFmtDay(iso){ if(!iso) return ''; var d=new Date(iso+'T00:00:00'); if(isNaN(d.getTime())) return fmt(iso); return ACT_WDAY[d.getDay()]+' '+fmt(iso); }
+  function actCamNum(label){ var n=parseInt(String(label||'').replace(/\D/g,''),10); return isNaN(n)?999:n; }
+  function actPerLabel(p){ p=String(p||'').trim(); return p?('P'+('0'+p.replace(/\D/g,'')).slice(-2)):''; }
+  // One closed transaction per returned camera (with its returned kit add-ons folded in) or per
+  // independently-returned gear unit.
+  function actTxns(){
+    var start=actWindowStart();
+    var closed=(DATA.checkouts||[]).filter(function(c){ return statusOf(c)==='returned' && resvInScope(c) && String(c.returned_date||'')>=start; });
+    var txns=[];
+    closed.forEach(function(c){
+      if(c.kind==='equipment' && String(c.group||'').trim()) return;   // bundled gear: shown under its camera
+      var isCam=c.kind!=='equipment';
+      var kit=isCam ? (DATA.checkouts||[]).filter(function(e){ return e.kind==='equipment' && e.group===c.id; }).map(function(e){ return gearLabel(e.item); }) : [];
+      txns.push({ rec:c, isCam:isCam,
+        label:isCam?(c.camera||''):gearLabel(c.item), item:isCam?(c.camera||''):(c.item||''),
+        num:isCam?actCamNum(c.camera):(1000+actCamNum(gearLabel(c.item))),
+        sid:String(c.student_id||''), name:nameOf(c), period:String(c.period||''),
+        out:String(c.out||''), ret:String(c.returned_date||''), kit:kit });
+    });
+    return txns;
+  }
+  function actRowHtml(t, showItem){
+    var item='';
+    if(showItem){ item = t.isCam
+        ? '<span class="act-item camnum" data-camdetail="'+esc(t.label)+'">'+esc(t.label)+'</span>'
+        : '<span class="act-item" data-geardetail="'+esc(t.item)+'" style="cursor:pointer">'+esc(t.label)+'</span>'; }
+    var who='<span class="act-who"><button type="button" class="stulink" data-stu="'+esc(t.sid)+'">'+esc(t.name)+'</button>'+(t.period?'<span class="act-per">'+esc(actPerLabel(t.period))+'</span>':'')+'</span>';
+    var kit=t.kit.length?' <span class="act-kit">+ '+t.kit.map(esc).join(', ')+'</span>':'';
+    var dates='<span class="act-dates">Picked up '+esc(fmt(t.out))+' <span class="act-arr">&rarr;</span> Returned '+esc(fmt(t.ret))+'</span>';
+    return '<div class="actrow"><div class="act-left">'+(item?item+' ':'')+who+kit+'</div>'+dates+'</div>';
+  }
+  function actRender(){
+    var host=document.getElementById('actList'); if(!host) return;
+    var txns=actTxns();
+    if(!txns.length){ host.innerHTML='<div class="act-empty">No closed checkouts in the last 14 days.</div>'; return; }
+    var mode=ACT_GROUP, showItem=(mode!=='equip'), groups=[], byKey={};
+    function grp(key,label,sort,sortName){ if(byKey[key]) return byKey[key]; var g={key:key,label:label,sort:sort,sortName:sortName||'',items:[]}; byKey[key]=g; groups.push(g); return g; }
+    txns.forEach(function(t){
+      if(mode==='date'){ grp(t.ret, actFmtDay(t.ret), -(new Date((t.ret||'1970-01-01')+'T00:00:00').getTime()||0)).items.push(t); }
+      else if(mode==='equip'){ grp(t.label||t.item, t.label||t.item, t.num).items.push(t); }
+      else if(mode==='student'){ var sl=t.name+(t.period?' · '+actPerLabel(t.period):''); grp(t.sid||t.name, sl, 0, t.name).items.push(t); }
+      else { var pk=t.period?actPerLabel(t.period):'~'; grp(pk, t.period?('Period '+('0'+t.period.replace(/\D/g,'')).slice(-2)):'No period', t.period?+t.period.replace(/\D/g,''):999).items.push(t); }
+    });
+    if(mode==='student') groups.sort(function(a,b){ return a.sortName.localeCompare(b.sortName); });
+    else groups.sort(function(a,b){ return a.sort-b.sort; });
+    groups.forEach(function(g){ g.items.sort(function(a,b){ return a.ret>b.ret?-1:(a.ret<b.ret?1:a.num-b.num); }); });
+    host.innerHTML=groups.map(function(g){
+      return '<div class="actgrp"><div class="actgrp-h"><span class="actgrp-lab">'+esc(g.label)+'</span><span class="actgrp-n">'+g.items.length+'</span></div>'+
+             g.items.map(function(t){ return actRowHtml(t, showItem); }).join('')+'</div>';
+    }).join('');
+  }
+  function actSetGroup(g){ ACT_GROUP=g; var p=document.getElementById('actPanel'); if(p) p.querySelectorAll('[data-actgrp]').forEach(function(b){ var on=b.getAttribute('data-actgrp')===g; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); }); actRender(); }
+  function actSetOpen(o){ ACT_OPEN=o; var p=document.getElementById('actPanel'), btn=document.getElementById('actBtn'); if(p){ p.hidden=!o; } if(btn){ btn.classList.toggle('on',o); btn.setAttribute('aria-expanded',o?'true':'false'); } if(o) actRender(); }
+  (function(){
+    var btn=document.getElementById('actBtn'); if(btn) btn.onclick=function(){ actSetOpen(!ACT_OPEN); };
+    var p=document.getElementById('actPanel'); if(!p) return;
+    p.querySelectorAll('[data-actgrp]').forEach(function(b){ b.onclick=function(){ actSetGroup(b.getAttribute('data-actgrp')); }; });
+    var cx=document.getElementById('actClose'); if(cx) cx.onclick=function(){ actSetOpen(false); };
+  })();
+
+  // Fuzzy, as-you-type lookup on the board student search: 3+ letters of a name OR 3+ digits of a student
+  // number surfaces live matches (name + period + id). Scoped to THIS teacher's own roster. (Chris 2026-12-02)
+  // The teacher's FULL class roster (every enrolled student, reserved or not), from the attendance feed.
+  // ATT_ROSTER is Silva's roll-taker roster, so only use it on the Silva console; Garcia/Mankin fall back
+  // to their checkout records. Kick the feed off if it has not loaded yet so the search fills in. (Chris 2026-12-02)
+  function rosterIndex(){
+    if(SELECTED_POOL!=='silva') return [];
+    if(!ATT_LOADED && !ATT_FETCHING){ try{ attFetchFeed(); }catch(e){} }
+    var out=[], seen={}, R=ATT_ROSTER||{};
+    Object.keys(R).forEach(function(p){ (R[p]||[]).forEach(function(s){
+      var id=String(s.sid||''); if(!id || seen[id]) return; seen[id]=1;
+      var nm=((s.first||'')+' '+(s.last||'')).trim();
+      if(nm) out.push({id:id, name:nm, period:String(p)});
+    }); });
+    return out;
+  }
+  // Searchable student index = everyone on the roster + anyone with a reservation (covers cross-rostered
+  // students who booked but are not on this roll). Name search no longer requires a prior checkout.
+  function stuIndex(){
+    var m={};
+    rosterIndex().forEach(function(s){ m[s.id]={id:s.id,name:s.name,period:s.period}; });
+    (DATA.checkouts||[]).forEach(function(c){
+      if(!c.student_id || !c.student_name || !resvInScope(c)) return;
+      var id=String(c.student_id);
+      if(!m[id]) m[id]={id:id,name:String(c.student_name),period:String(c.period||'')};
+      else if(!m[id].period && c.period) m[id].period=String(c.period);
+    });
+    return Object.keys(m).map(function(k){ return m[k]; });
+  }
+  function stuBarLive(){
+    var bin=document.getElementById('stuBarIn'), ac=document.getElementById('stuBarAc'); if(!bin||!ac) return;
+    var v=(bin.value||'').trim(), digits=v.replace(/\D/g,'');
+    if(v.length<3 && digits.length<3){ ac.hidden=true; ac.innerHTML=''; return; }
+    var lc=v.toLowerCase();
+    var hits=stuIndex().filter(function(s){ return (lc && s.name.toLowerCase().indexOf(lc)>-1) || (digits.length>=3 && s.id.indexOf(digits)>-1); })
+      .sort(function(a,b){ return a.name.localeCompare(b.name); }).slice(0,12);
+    if(!hits.length){ ac.innerHTML='<div class="stu-acnone">No match in your roster yet</div>'; ac.hidden=false; return; }
+    ac.innerHTML=hits.map(function(s){ return '<button type="button" class="stu-acrow" data-stu="'+esc(s.id)+'"><span class="stu-acname">'+esc(s.name)+'</span><span class="stu-acmeta">'+(s.period?(esc(actPerLabel(s.period))+' · '):'')+esc(s.id)+'</span></button>'; }).join('');
+    ac.hidden=false;
+  }
+  (function(){
+    var bin=document.getElementById('stuBarIn'), ac=document.getElementById('stuBarAc');
+    if(bin){ bin.addEventListener('input', stuBarLive); bin.addEventListener('focus', stuBarLive);
+      bin.addEventListener('keydown', function(e){ if(e.key==='Escape' && ac){ ac.hidden=true; } }); }
+    if(ac){ ac.addEventListener('click', function(){ ac.hidden=true; if(bin) bin.value=''; }); }
+    document.addEventListener('click', function(e){ if(ac && !ac.hidden && !e.target.closest('.cmctrl-search')){ ac.hidden=true; } });
+  })();
 
   // ===== Class Leads (fall-semester student roles). The DATA comes from the AUTHED feed
   // (DATA.class_leads), NEVER hardcoded here: student names + IDs are FERPA PII and this page is
@@ -4260,6 +4439,23 @@
     recs.push({id:'rc_fut2',kind:'camera',item:'',group:'',camera:'Cam 08',student_id:'1012361',student_name:'Leo Park',period:6,course:'Photo 1',teacher:'Silva',out:iso(2),due:iso(3),status:'reserved',picked_up_date:'',returned:false,returned_date:'',student_cell:'8055550188',note:'',created:tod+'T09:00:00Z'});
     // A returned reservation on an otherwise-available camera, so the Inventory Log can show "last held by" + send-to-overdue in the demo.
     recs.push({id:'rc_ret1',kind:'camera',item:'',group:'',camera:'Cam 05',student_id:'1012351',student_name:'Ivy Chen',period:4,course:'Photo 2',teacher:'Silva',student_cell:'(805) 555-0144',parent_guardian:'Ivy’s parent',parent_cell:'(805) 555-0244',out:y2,due:yst,status:'returned',picked_up_date:y2,returned:true,returned_date:yst,note:'',created:y2+'T15:00:00Z'});
+    // Demo-only: a spread of CLOSED checkouts across the last two weeks so the Recent Activity panel exercises
+    // all four groupings (By Date / Equipment / Student / Period), cameras with kit add-ons + two lone gear rentals.
+    (function(){
+      function rret(sid,name,per,course,cam,gear,oOff,rOff){ var o=iso(oOff), r=iso(rOff), cid=nid();
+        recs.push({id:cid,kind:'camera',item:'',group:'',camera:cam,student_id:sid,student_name:name,period:per,course:course,teacher:'Silva',out:o,due:r,status:'returned',picked_up_date:o,returned:true,returned_date:r,note:'',created:o+'T15:00:00Z'});
+        (gear||[]).forEach(function(g){ recs.push({id:nid(),kind:'equipment',item:g,group:cid,camera:'',student_id:sid,student_name:name,period:per,course:course,teacher:'Silva',out:o,due:r,status:'returned',picked_up_date:o,returned:true,returned_date:r,note:'',created:o+'T15:00:00Z'}); }); }
+      function rgear(sid,name,per,course,item,oOff,rOff){ var o=iso(oOff), r=iso(rOff);
+        recs.push({id:nid(),kind:'equipment',item:item,group:'',camera:'',student_id:sid,student_name:name,period:per,course:course,teacher:'Silva',out:o,due:r,status:'returned',picked_up_date:o,returned:true,returned_date:r,note:'',created:o+'T15:00:00Z'}); }
+      rret('1012362','Randy Negrete',7,'Photo 1','Cam 07',['tripod-02','wide-01'],-9,-7);
+      rret('1012346','Liam Reyes',5,'Photo 1','Cam 11',[],-6,-5);
+      rret('1012348','Mia Torres',1,'Photo 2','Cam 03',['speedlite-01'],-5,-4);
+      rret('1012347','Sofia Mendoza',4,'Photo 2','Cam 09',[],-4,-3);
+      rret('1012349','Ava Nguyen',6,'Photo 2','Cam 18',['reflector-01'],-3,-2);
+      rret('1012345','Diego Jimenez',3,'Photo 1','Cam 14',[],-2,-1);
+      rgear('1012356','Maya Cole',4,'Photo 2','tripod-04',-8,-6);
+      rgear('1012357','Owen Brooks',5,'Photo 2','zoom-02',-11,-10);
+    })();
     // Demo-only held cards across BOTH wallets (slots 2,5,9 in wallet 1; 11,16 in wallet 2), some empty,
     // two past 24h (expired -> red "format"), so the two-wallet 3x3 layout is exercised in ?demo=1.
     var demoCards=(function(){ function h(hr){ return new Date(Date.now()-hr*3600*1000).toISOString(); } return {
@@ -4628,6 +4824,7 @@
     }
     updateSummary();
     updateDigests();
+    if(ACT_OPEN){ try{ actRender(); }catch(e){} }                                           // keep the Recent Activity panel live while it is open
     try{ renderTodayBoard(); }catch(e){ console.warn('today board render error:', e); }   // never let it break the board
     var allRet=DATA.checkouts.filter(function(c){ return statusOf(c)==='returned'; })
       .sort(function(a,b){ return (b.returned_date||b.created||'')>(a.returned_date||a.created||'')?1:-1; });
@@ -6310,7 +6507,7 @@
     if(DEMO){ ATT_ROSTER=attDemoRoster(); ATT_PHOTOS=new Set(); try{ ATT_MARKS=JSON.parse(localStorage.getItem('att_cache_'+attToday())||'{}'); }catch(e){ ATT_MARKS={}; } try{ ATT_LOCKS=JSON.parse(localStorage.getItem('att_lock_'+attToday())||'{}'); }catch(e){ ATT_LOCKS={}; } ATT_LOADED=true; ATT_FETCHING=false; return; }
     camAPI('/api/camera/attendance',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({op:'get',date:attToday()})})
       .then(function(r){ return r.json(); })
-      .then(function(d){ ATT_ROSTER=d.roster||{}; ATT_MARKS=d.marks||{}; ATT_LOCKS=d.locks||{}; ATT_DATES=d.dates||[]; ATT_PHOTOS=new Set(d.photos||[]); try{ localStorage.setItem('att_cache_'+attToday(), JSON.stringify(ATT_MARKS)); }catch(e){} ATT_LOADED=true; ATT_FETCHING=false; _lastBoardSig=null; renderBoard(); })
+      .then(function(d){ ATT_ROSTER=d.roster||{}; ATT_MARKS=d.marks||{}; ATT_LOCKS=d.locks||{}; ATT_DATES=d.dates||[]; ATT_PHOTOS=new Set(d.photos||[]); try{ localStorage.setItem('att_cache_'+attToday(), JSON.stringify(ATT_MARKS)); }catch(e){} ATT_LOADED=true; ATT_FETCHING=false; _lastBoardSig=null; renderBoard(); try{ if(typeof stuBarLive==='function') stuBarLive(); }catch(e){} })
       .catch(function(){ ATT_ROSTER=ATT_ROSTER||{}; try{ ATT_MARKS=JSON.parse(localStorage.getItem('att_cache_'+attToday())||'{}'); }catch(e){} ATT_LOADED=true; ATT_FETCHING=false; _lastBoardSig=null; renderBoard(); });
   }
   function attMinOf(hhmm){ var p=String(hhmm).split(':'); return (+p[0])*60+(+p[1]); }
@@ -6829,7 +7026,9 @@
     box.innerHTML='<span class="att-t-p">'+(roster.length-(t.A+t.T+t.L))+' present</span><span class="att-t-a">'+t.A+' A</span><span class="att-t-t">'+t.T+' T</span><span class="att-t-l">'+t.L+' L</span>';
   }
 
-  function startApp(){ gate.style.display='none'; armNotifAudio(); if(!polling){ polling=true; setInterval(loadBoard,7000); } loadBoard(); pushKey(); maybeDeepLinkCam(); showTeacherGate(); }
+  function startApp(){ gate.style.display='none'; armNotifAudio(); if(!polling){ polling=true; setInterval(loadBoard,7000); } loadBoard(); pushKey(); maybeDeepLinkCam(); showTeacherGate();
+    try{ if(SELECTED_POOL==='silva' && !ATT_LOADED && !ATT_FETCHING) attFetchFeed(); }catch(e){}   // warm the class roster so NAME search works before attendance is opened (Chris 2026-12-02)
+  }
   // EDIT INFO deep-link from the Photo Walk Log: /camera-manager.html?cam=Cam%2001 opens that camera's window.
   var _deepLinked=false, _pendingStu=null;
   function maybeDeepLinkCam(){ if(_deepLinked) return; _deepLinked=true;
