@@ -1034,6 +1034,7 @@
   .mh-invlog{display:inline-flex;align-items:center;gap:9px;font-family:var(--font);font-weight:700;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#5ff0f0;background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-md);padding:11px 16px;cursor:pointer;transition:border-color .18s,background .18s;}
   .mh-invlog:hover{border-color:rgba(0,184,184,.5);background:rgba(0,184,184,.08);}
   .mh-invlog svg{width:17px;height:17px;flex:0 0 auto;}
+  .mh-tbgroup{display:flex;flex-wrap:wrap;gap:10px;}
   /* ===== Update Inventory Log, IN-PLACE reconcile mode (Chris 2026-11-13): the Manage Equipment camera
      tiles turn into HERE/OUT toggles right in the grid. Save checks in / picks up / flags the gaps, and a
      flagged camera's own tile turns red with its last holder + Send to Overdue. No pop-over list. ===== */
@@ -4803,7 +4804,7 @@
     } else if(INVLOG_MODE){
       invLogBtn='<div class="mh-invbar"><span class="mh-invbar-txt">Flip each item to <b>Here</b> or <b>Out</b> to match what is physically on hand, then Save. One marked <b>Here</b> that is still out gets checked in; one marked <b>Out</b> that nobody reserved gets flagged to send to Overdue.</span><span class="mh-invbar-acts"><button type="button" class="mh-invcancel" data-invcancel="1">Cancel</button><button type="button" class="mh-invsave" data-invsave="1">Save inventory</button></span></div>';
     } else {
-      invLogBtn='<div class="mh-toolbar"><button type="button" class="mh-invlog" data-invlog="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Update Inventory Log</button>'+camSortDropdown()+'</div>';
+      invLogBtn='<div class="mh-toolbar"><div class="mh-tbgroup"><button type="button" class="mh-invlog" data-invlog="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Update Inventory Log</button><button type="button" class="mh-invlog" data-missrpt="1" title="Printable list of every missing item, with the matching K&amp;F part and Amazon link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print Missing Report</button></div>'+camSortDropdown()+'</div>';
     }
     var manageHtml='<div class="camhub manage-hub'+(mOpen?' open':'')+'">'+
       '<div class="camhub-head" data-sectoggle="manage">'+
@@ -4889,6 +4890,7 @@
     b.querySelectorAll('[data-cardadd]').forEach(function(el){ el.onclick=function(){ openAdHocCard(+el.getAttribute('data-cardadd')); }; });
     // Update Inventory Log, in-place: enter/leave the reconcile overlay + the per-tile toggles and actions.
     b.querySelectorAll('[data-invlog]').forEach(function(el){ el.onclick=function(){ startInventoryLog(); }; });
+    b.querySelectorAll('[data-missrpt]').forEach(function(el){ el.onclick=function(){ openMissingItemsReport(); }; });
     b.querySelectorAll('[data-invcancel]').forEach(function(el){ el.onclick=function(){ exitInventoryLog(); }; });
     b.querySelectorAll('[data-invsave]').forEach(function(el){ el.onclick=function(){ invLogSave(); }; });
     b.querySelectorAll('[data-invdone]').forEach(function(el){ el.onclick=function(){ exitInventoryLog(); }; });
@@ -6440,25 +6442,48 @@
     gearPoolIds().forEach(function(id){ var u=gearUnit(id); ((assetOf(id).kit)||[]).forEach(function(it){ (byItem[it]=byItem[it]||[]).push({unit:(u&&u.label)||id,student:lastMissingStudent(id,it)}); }); });
     return byItem;
   }
+  // Order info for a missing kit piece (Chris 2026-12-02): lens caps and filters get the lens's filter thread
+  // size and the matching entry-level K&F Concept part on Amazon. Sizes from Canon spec sheets: RF-S 18-45mm 49mm,
+  // RF 50mm f/1.8 43mm, RF-S 55-210mm 55mm, RF-S 14-30mm PZ 58mm, RF-S 10-18mm 49mm, RF 100-400mm 67mm.
+  var KF_UV={43:'https://www.amazon.com/dp/B0C1YZLYFZ',49:'https://www.amazon.com/dp/B0C1YY2MHK',55:'https://www.amazon.com/dp/B0C1Z19S25',58:'https://www.amazon.com/dp/B0C1Z38LGX'};
+  var KF_CAP={43:'https://www.amazon.com/dp/B0C5HS4KNX',49:'https://www.amazon.com/dp/B0CG5Y9VRG',55:'https://www.amazon.com/dp/B0FPLVB16X',58:'https://www.amazon.com/dp/B0C5HSZ918'};
+  var LENS_THREAD=[[/14-30/,58],[/18-45/,49],[/55-210/,55],[/10-18/,49],[/100-400/,67],[/50\s?mm/,43]];
+  function orderInfo(item){
+    var isCap=/lens cap/i.test(item), isFil=/filter/i.test(item); if(!isCap && !isFil) return null;
+    var m=item.match(/\((\d{2})\s?mm\)/), size=m?+m[1]:null;
+    if(!size){ for(var i=0;i<LENS_THREAD.length;i++){ if(LENS_THREAD[i][0].test(item)){ size=LENS_THREAD[i][1]; break; } } }
+    if(!size) return null;
+    var name=isCap ? ('K&F Concept '+size+'mm center pinch lens cap (4-in-1, PC02)') : ('K&F Concept '+size+'mm MCUV filter (K-Series, FV301)');
+    var url=(isCap?KF_CAP:KF_UV)[size] || ('https://www.amazon.com/s?k='+encodeURIComponent('K&F Concept '+size+'mm '+(isCap?'center pinch lens cap':'MCUV filter K-Series')));
+    return {size:size, name:name, url:url};
+  }
   function openMissingItemsReport(){
     var byItem=missingItemsData(), items=Object.keys(byItem).sort();
     var total=items.reduce(function(n,it){ return n+byItem[it].length; },0);
     var who={silva:'Silva',garcia:'Garcia',mankin:'Mankin',all:'All'}[SELECTED_POOL]||'Silva';
-    var rows=items.length ? items.map(function(it){ var u=byItem[it]; return '<tr><td>'+esc(it)+'</td><td class="num">'+u.length+'</td><td>'+u.map(function(x){ return esc(x.unit)+(x.student?(' &middot; <b>'+esc(x.student)+'</b>'):''); }).join('<br>')+'</td></tr>'; }).join('')
-      : '<tr><td colspan="3" class="empty">No missing items. Every kit is complete.</td></tr>';
+    // Shopping list: one line per orderable part, quantities combined across item names that map to the same part.
+    var shop={}; items.forEach(function(it){ var o=orderInfo(it); if(!o) return; var k=o.url; if(!shop[k]) shop[k]={o:o,qty:0}; shop[k].qty+=byItem[it].length; });
+    var shopKeys=Object.keys(shop).sort(function(a,b){ return shop[a].o.name.localeCompare(shop[b].o.name); });
+    var shopRows=shopKeys.map(function(k){ var x=shop[k]; return '<tr><td class="num">'+x.qty+'</td><td>'+esc(x.o.name)+'</td><td class="num">'+x.o.size+'mm</td><td><a href="'+esc(x.o.url)+'" target="_blank" rel="noopener">Open on Amazon</a></td></tr>'; }).join('');
+    var rows=items.length ? items.map(function(it){ var u=byItem[it], o=orderInfo(it);
+        return '<tr><td>'+esc(it)+'</td><td class="num">'+u.length+'</td><td class="num">'+(o?o.size+'mm':'')+'</td><td>'+(o?('<a href="'+esc(o.url)+'" target="_blank" rel="noopener">'+esc(o.name)+'</a>'):'<span class="muted">Order to match kit</span>')+'</td><td>'+u.map(function(x){ return esc(x.unit)+(x.student?(' &middot; <b>'+esc(x.student)+'</b>'):''); }).join('<br>')+'</td></tr>'; }).join('')
+      : '<tr><td colspan="5" class="empty">No missing items. Every kit is complete.</td></tr>';
     var when=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
     var html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Missing Items Report</title><style>'+
-      'body{font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color:#111;margin:40px;}'+
-      'h1{font-size:20px;margin:0 0 3px;} .sub{color:#666;font-size:13px;margin:0 0 20px;}'+
-      'table{border-collapse:collapse;width:100%;font-size:13px;} th,td{border:1px solid #ccc;padding:8px 10px;text-align:left;vertical-align:top;}'+
-      'th{background:#f1f1f1;text-transform:uppercase;font-size:11px;letter-spacing:.05em;} td.num{text-align:center;font-weight:700;width:90px;} .empty{text-align:center;color:#888;padding:28px;}'+
-      '.tot{margin:16px 0 0;font-size:13px;color:#333;} .hint{color:#999;margin-top:22px;font-size:12px;} @media print{body{margin:.5in;} .hint{display:none;}}'+
+      '@page{size:letter;margin:.5in;} body{font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color:#111;margin:36px;}'+
+      '.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:3px solid #007474;padding-bottom:10px;margin-bottom:18px;}'+
+      'h1{font-size:21px;margin:0;color:#007474;} .sub{color:#666;font-size:12.5px;margin-top:3px;} h2{font-size:14px;color:#005757;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.05em;}'+
+      '.pbtn{font:700 13px -apple-system,Helvetica,sans-serif;color:#fff;background:#007474;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;}'+
+      'table{border-collapse:collapse;width:100%;font-size:12.5px;} th,td{border:1px solid #c9d6d6;padding:7px 9px;text-align:left;vertical-align:top;}'+
+      'th{background:#e3f1f1;color:#005757;text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;} td.num{text-align:center;font-weight:700;white-space:nowrap;}'+
+      'a{color:#007474;font-weight:600;} .muted{color:#888;} .empty{text-align:center;color:#888;padding:26px;} .tot{margin:12px 0 0;font-size:12.5px;color:#333;}'+
+      '.note{font-size:11.5px;color:#666;margin-top:6px;} @media print{body{margin:0;} .pbtn{display:none;} a{color:#005757;}}'+
       '</style></head><body>'+
-      '<h1>Missing Items Report &middot; '+esc(who)+'</h1>'+
-      '<div class="sub">Pioneer Valley Photography &middot; '+esc(when)+'</div>'+
-      '<table><thead><tr><th>Item to order</th><th>Qty needed</th><th>Missing from &middot; last held by</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<div class="bar"><div><h1>Missing Items Report &middot; '+esc(who)+'</h1><div class="sub">Pioneer Valley Photography &middot; '+esc(when)+'</div></div><button class="pbtn" onclick="window.print()">Save as PDF / Print</button></div>'+
+      (shopKeys.length?('<h2>Amazon order list</h2><table><thead><tr><th>Qty</th><th>Part to order</th><th>Size</th><th>Link</th></tr></thead><tbody>'+shopRows+'</tbody></table>'+
+        '<div class="note">Sizes match the lens filter thread (the &#216; number on the lens). Caps snap onto the filter or the bare lens.</div>'):'')+
+      '<h2>Every missing item</h2><table><thead><tr><th>Item</th><th>Qty</th><th>Size</th><th>Matching part</th><th>Missing from &middot; last held by</th></tr></thead><tbody>'+rows+'</tbody></table>'+
       (items.length?('<div class="tot">Total pieces to order: <b>'+total+'</b> across '+items.length+' item type'+(items.length>1?'s':'')+'.</div>'):'')+
-      '<div class="hint">Use your browser&#39;s Print (Cmd+P) to save this as a PDF.</div>'+
       '</body></html>';
     var w=window.open('','_blank'); if(!w){ silvaToast('Allow pop-ups to open the report.'); return; }
     w.document.open(); w.document.write(html); w.document.close();
