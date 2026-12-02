@@ -2,10 +2,14 @@
 """Generate the MRC Digital Arts 1A "Photo Scavenger Hunt" overview page
 (English only) on the locked Angular Gradient Framework (orange #c95201).
 One Canvas page: the mission, how it works, camera basics, composition
-basics, safety rules, and a turn-in section with a Download Shot List
+basics, safety rules, and a turn-in section with a Download Photo List
 (PDF) button. The actual hunt list is a printable PDF (built separately).
 """
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from silva_framework import ban_check  # shared guard: em dashes + banned violence words
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'curriculum', 'mrc')
 
@@ -163,25 +167,26 @@ def page(filename, title_tag, crumb, links, dl, eyebrow, btitle, tagline, cards)
             banner(eyebrow, btitle, tagline) + body +
             '\n    </div>\n\n  </div>\n  </div>\n  </div>\n' +
             (SCRIPTS % {'dl': dl}) + '\n</body>\n</html>\n')
+    ban_check(html, filename)   # fail loudly rather than ship a banned word
     open(os.path.join(OUT, filename), 'w').write(html)
     print('  %s  divs=%s  em=%d' % (filename, 'OK' if html.count('<div') == html.count('</div>') else 'IMBALANCE',
                                     html.count('—') + html.count('&mdash;')))
 
-# composition concept tiles (define every shot challenge on the paper list)
+# composition concept tiles (define every photo challenge on the paper list)
 comp = [
     tile('Composition', 'Leading Lines', 'Use a road, fence, or row of crops to pull your eye into the photo.'),
     tile('Composition', 'Rule of Thirds', 'Put your subject off to one side, not dead center. It feels more natural.'),
-    tile('Composition', 'Framing', 'Shoot through a gate, window, or branches to frame your subject.'),
+    tile('Composition', 'Framing', 'Capture through a gate, window, or branches to frame your subject.'),
     tile('Composition', 'Texture', 'Get close to a rough surface so the viewer can almost feel it.'),
     tile('Composition', 'Pattern', 'Find shapes that repeat, like fence posts or stacked pipes.'),
     tile('Composition', 'Fill the Frame', 'Get close so your subject fills the whole photo, with no empty space.'),
-    tile('Composition', 'Low Angle', 'Crouch down low and shoot upward for a bold, powerful angle.'),
+    tile('Composition', 'Low Angle', 'Crouch down low and capture upward for a bold, powerful angle.'),
     tile('Composition', 'Negative Space', 'Leave lots of empty space around a small subject to make it pop.'),
 ]
 
 # what the judges score every set on
 judges = [
-    tile('Judging', 'Accuracy', 'Your photo clearly shows the prompt. A texture shot is really about texture.'),
+    tile('Judging', 'Accuracy', 'Your photo clearly shows the prompt. A texture photo is really about texture.'),
     tile('Judging', 'Composition', 'You used the technique and framed it with care, not just a quick snapshot.'),
     tile('Judging', 'Creativity', 'A fresh or clever take that stands out from everyone else.'),
     tile('Judging', 'Image Quality', 'Sharp focus, good light, and clean. Not blurry and not too dark.'),
@@ -190,8 +195,8 @@ judges = [
 vocab_scav = [
     tile('Vocabulary', 'Composition', 'How you arrange the things in your photo inside the frame.'),
     tile('Vocabulary', 'Leading Lines', 'Lines in a scene, like a road or fence, that pull the eye toward your subject.'),
-    tile('Vocabulary', 'Rule of Thirds', 'Placing your subject off-center for a more natural, balanced shot.'),
-    tile('Vocabulary', 'Framing', 'Shooting through something, like a gate or branches, to frame your subject.'),
+    tile('Vocabulary', 'Rule of Thirds', 'Placing your subject off-center for a more natural, balanced photo.'),
+    tile('Vocabulary', 'Framing', 'Capturing through something, like a gate or branches, to frame your subject.'),
     tile('Vocabulary', 'Fill the Frame', 'Getting close so your subject fills the photo, with no wasted empty space.'),
     tile('Vocabulary', 'Culling', 'Choosing your single best photo and dropping the rest.'),
 ]
@@ -204,32 +209,32 @@ page(
     [('scavenger-hunt-step01-hunt.html', 'Step 1 &#8594;')],
     'mrc-scavenger-hunt-overview-canvas.html',
     'Digital Arts 1A &nbsp;&bull;&nbsp; Module', 'Photo Scavenger Hunt',
-    'Fifteen shots. Best set wins the prize.',
+    'Fifteen photos. Best set wins the prize.',
     [
         card('THE MISSION / 01 / 05', 'Your First Photo Hunt',
-             para('Today you grab a real camera and go hunting, not for animals, but for great shots. The Mark Richardson Center is full of them: livestock and crops, big machines, rusted metal, rough wood, and an American flag.')
-             + para('Here is the twist: this is a <strong>contest</strong>. Everyone shoots the same 15 shots, and the best set wins a prize. You do not need to know every button. You just need to look closely and frame each shot with care. This is how every photographer starts: by learning to <strong>see</strong>.'),
+             para('Today you grab a real camera and go hunting, not for animals, but for great photos. The Mark Richardson Center is full of them: livestock and crops, big machines, rusted metal, rough wood, and an American flag.')
+             + para('Here is the twist: this is a <strong>contest</strong>. Everyone captures the same 15 photos, and the best set wins a prize. You do not need to know every button. You just need to look closely and frame each photo with care. This is how every photographer starts: by learning to <strong>see</strong>.'),
              floatimg(RAW + 'scavenger-mission-float.png', 'Patricia Guererro photographing an orange MRC tractor at golden hour outside the Mark Richardson Center')),
         card('THE PRIZE / 02 / 05', 'Win a $20 Chick-fil-A Gift Card',
              thumb(RAW + 'chick-fil-a-meal.png', 'A Chick-fil-A meal: chicken sandwich, waffle fries, and a drink')
              + para('The student with the best set of 15 photos wins a <strong>$20 Chick-fil-A gift card</strong>. One winner, chosen by Mr. Silva.')
-             + para('Every shot counts, so give each one your best effort. A strong, complete set beats a few lucky photos.')
-             + notecard('THE PRIZE', '$20 Chick-fil-A Gift Card', 'The best full set of 15 photos takes it home. Make every shot count.')),
-        card('HOW IT WORKS / 03 / 05', 'The Same 15 Shots for Everyone',
-             para('You get a paper shot list with <strong>15 shots</strong>. Everyone shoots the same list, so it is a fair contest. Some are <strong>things to find</strong>, like an American flag or a tractor. Some are <strong>shot challenges</strong>, like leading lines or texture.')
-             + para('Take lots of photos as you go. Shoot each item more than once to get it right. Later you will pick your single best photo for each of the 15.')
+             + para('Every photo counts, so give each one your best effort. A strong, complete set beats a few lucky photos.')
+             + notecard('THE PRIZE', '$20 Chick-fil-A Gift Card', 'The best full set of 15 photos takes it home. Make every photo count.')),
+        card('HOW IT WORKS / 03 / 05', 'The Same 15 Photos for Everyone',
+             para('You get a paper photo list with <strong>15 photos</strong>. Everyone captures the same list, so it is a fair contest. Some are <strong>things to find</strong>, like an American flag or a tractor. Some are <strong>photo challenges</strong>, like leading lines or texture.')
+             + para('Take lots of photos as you go. Capture each item more than once to get it right. Later you will pick your single best photo for each of the 15.')
              + notecard('THE GOAL', 'Quality Over Speed', 'It is not a race. One well-framed photo beats five quick snapshots. Slow down and look before you press the shutter.'),
-             floatimg(RAW + 'scavenger-list-float.png', 'Julian reading the printed photo scavenger hunt shot list outside the MRC at golden hour, a Canon camera around his neck')),
+             floatimg(RAW + 'scavenger-list-float.png', 'Julian reading the printed photo scavenger hunt list outside the MRC at golden hour, a Canon camera around his neck')),
         card('WORDS TO KNOW / 04 / 05', 'Photo Vocabulary',
              para('Learn these six terms. You will use them all over the hunt.')
              + scrollrow(vocab_scav)),
         card('RESOURCES / 05 / 05', 'Get the List and Learn',
-             para('Download the shot list before you head out, and brush up on composition. Click to open in a new tab.')
+             para('Download the photo list before you head out, and brush up on composition. Click to open in a new tab.')
              + scrollrow([
-                 tile('Resource', 'The 15-Shot List', 'Everyone hunts the same 15 shots. Download the printable list below, print it, and check off each one as you go.'),
+                 tile('Resource', 'The 15-Photo List', 'Everyone hunts the same 15 photos. Download the printable list below, print it, and check off each one as you go.'),
                  tile('Resource', 'Composition Basics', 'A beginner guide to rule of thirds, leading lines, and framing. ' + ilink('https://tamron-americas.com/blog/photo-composition-beginners-guide/', 'Open &rarr;')),
              ])
-             + '<div style="margin-top:18px;">' + dlbutton(PDF_URL, 'Download the Shot List (PDF)') + '</div>'),
+             + '<div style="margin-top:18px;">' + dlbutton(PDF_URL, 'Download the Photo List (PDF)') + '</div>'),
     ],
 )
 
@@ -239,25 +244,25 @@ page(
     'Step 1',
     [('scavenger-hunt-overview.html', '&#8592; Overview')],
     'mrc-scavenger-hunt-step01-canvas.html',
-    'Photo Scavenger Hunt &nbsp;&bull;&nbsp; Step 1', 'Shoot the Hunt',
-    'Camera ready. Go find your shots.',
+    'Photo Scavenger Hunt &nbsp;&bull;&nbsp; Step 1', 'Capture the Hunt',
+    'Camera ready. Go find your photos.',
     [
         card('YOUR CAMERA, MADE EASY / 01 / 05', 'Let the Camera Do the Work',
              para('Set the dial to <strong>AUTO</strong>. In auto mode the camera handles the focus, the light, and the color for you. Your only job is <strong>what to point it at</strong> and <strong>how to frame it</strong>.')
-             + para('Hold the camera with both hands and tuck your elbows into your body to stay steady. Press the shutter button <strong>halfway</strong> to lock focus, wait for the beep or the green box, then press the rest of the way to take the shot.')
-             + para('Blurry photo? Hold still, press halfway again, and let it focus before you shoot.')),
-        card('COMPOSITION BASICS / 02 / 05', 'How to Frame a Great Shot',
-             para('Composition means how you arrange what is in your photo. These are the shot challenges on your list. Learn them here, then go find them out there.')
+             + para('Hold the camera with both hands and tuck your elbows into your body to stay steady. Press the shutter button <strong>halfway</strong> to lock focus, wait for the beep or the green box, then press the rest of the way to take the photo.')
+             + para('Blurry photo? Hold still, press halfway again, and let it focus before you capture.')),
+        card('COMPOSITION BASICS / 02 / 05', 'How to Frame a Great Photo',
+             para('Composition means how you arrange what is in your photo. These are the photo challenges on your list. Learn them here, then go find them out there.')
              + scrollrow(comp)),
         card('HOW YOU WIN / 03 / 05', 'What the Judges Look For',
-             para('Mr. Silva will score every set on four things. Keep them in mind for every single shot.')
+             para('Mr. Silva will score every set on four things. Keep them in mind for every single photo.')
              + scrollrow(judges)),
-        card('RULES OF THE HUNT / 04 / 05', 'Stay Safe, Shoot Smart',
+        card('RULES OF THE HUNT / 04 / 05', 'Stay Safe, Capture Smart',
              para('You will be outdoors around animals and heavy equipment. Safety comes first, every time.')
              + para('<strong>Keep your distance</strong> from livestock and machinery. Never climb on or reach into equipment, and never enter a pen or a gated area. Watch your footing on uneven ground.')
              + para('Stay with your group and your teacher. Respect the campus and the animals. Photograph the work, but do not touch tools or machines that are not yours.')),
         card('TURN IT IN / 05 / 05', 'Cull Your Best and Submit',
-             para('Back in class, look through everything you shot. For each of the 15 prompts, pick your <strong>single best photo</strong>. Choosing your strongest shot and dropping the rest is called <strong>culling</strong>.')
+             para('Back in class, look through everything you captured. For each of the 15 prompts, pick your <strong>single best photo</strong>. Choosing your strongest photo and dropping the rest is called <strong>culling</strong>.')
              + para('Submit all <strong>15 photos as JPG files</strong> to this assignment in Canvas, one for each prompt. Tip: name each file with its number, like <strong>01 American Flag</strong>, so they stay in order.')),
     ],
 )

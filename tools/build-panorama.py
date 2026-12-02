@@ -12,6 +12,10 @@ Photoshop steps follow the 2026 Photomerge workflow. Reflection uses a
 downloadable Word template (built by build-panorama-reflection.js).
 """
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from silva_framework import ban_check  # shared guard: em dashes + banned violence words
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'curriculum', 'mrc')
 RAW = 'https://www.creativesilva.com/assets/mrc/images/'
@@ -192,12 +196,13 @@ def page(filename, title_tag, crumb, links, dl, eyebrow, btitle, tagline, cards)
             banner(eyebrow, btitle, tagline) + body +
             '\n    </div>\n\n  </div>\n  </div>\n  </div>\n' +
             (SCRIPTS % {'dl': dl}) + '\n</body>\n</html>\n')
+    ban_check(html, filename)   # fail loudly rather than ship a banned word
     open(os.path.join(OUT, filename), 'w').write(html)
     print('  %s  divs=%s  em=%d' % (filename, 'OK' if html.count('<div') == html.count('</div>') else 'IMBALANCE',
                                     html.count('—') + html.count('&mdash;')))
 
 # =========================================================================
-# PAGE 1 — OVERVIEW
+# PAGE 1: OVERVIEW
 # =========================================================================
 def ilink(href, label):
     return ('<a href="%s" target="_blank" rel="noopener" style="color:#eda268;text-decoration:underline;"><strong>%s</strong></a>'
@@ -218,7 +223,7 @@ res_pano = [
 ]
 
 mission = [
-    tile('STEP 01', 'Capture', 'Shoot RAW images for two panoramas with a camera and tripod, then turn in a screenshot of your RAW folder.'),
+    tile('STEP 01', 'Capture', 'Capture RAW images for two panoramas with a camera and tripod, then turn in a screen capture of your RAW folder.'),
     tile('STEP 02', 'Merge & Edit', 'Stitch each set of photos into one wide panorama in Photoshop, then submit two finished JPGs.'),
     tile('STEP 03', 'Reflect', 'Answer four short questions about how your panorama project went.'),
 ]
@@ -232,15 +237,15 @@ page(
     [
         headerimg(RAW + 'pano-header.png', 'A photography student capturing a wide panorama of the futuristic MRC campus at golden hour, with crops and livestock corrals in the foreground'),
         card('WHAT IS A PANORAMA / 01 / 06', 'One Photo, Wide as the World',
-             para('A panorama is a very wide photo made by joining several photos into one. It captures far more than a single shot can: a whole landscape, a long hallway, or a city skyline.')
+             para('A panorama is a very wide photo made by joining several photos into one. It captures far more than a single photo can: a whole landscape, a long hallway, or a city skyline.')
              + para('You take a row of photos that <strong>overlap</strong>, then the computer stitches them edge to edge into one wide image. The result tells a visual story across movement and space.')),
         card('THE TWO PARTS / 02 / 06', 'Capture, Then Merge',
              para('This is a two-part project. In <strong>Part A</strong> (Step 1) you photograph RAW images for two panoramas with a camera and tripod. In <strong>Part B</strong> (Step 2) you stitch and edit them in Photoshop. Then you finish with a short reflection.')
              + para('You will make at least <strong>two panoramas</strong>, each built from <strong>4 to 5 photos</strong>.')
              + notecard('START HERE', 'Download Your Project Folder', 'Download the <strong>Panorama</strong> folder below and move it into your <strong>OneDrive Digital Arts</strong> folder. Inside you will find a <strong>RAW Images</strong> folder for your photos and your <strong>reflection</strong> sheet. Keep all of your project work in this one folder from start to finish.')
              + '<div style="margin-top:18px;">' + dlbutton(ZIP_URL, 'Download the Panorama Project Folder') + '</div>'),
-        card('SHOOTING IN RAW / 03 / 06', 'Why RAW This Time',
-             para('This time you shoot in <strong>RAW</strong>, not JPEG. A RAW file keeps all the data the camera sensor captured, so you can fix exposure and color later with no loss in quality. On our Canon cameras, RAW files end in <strong>.CR3</strong>.')
+        card('CAPTURING IN RAW / 03 / 06', 'Why RAW This Time',
+             para('This time you capture in <strong>RAW</strong>, not JPEG. A RAW file keeps all the data the camera sensor captured, so you can fix exposure and color later with no loss in quality. On our Canon cameras, RAW files end in <strong>.CR3</strong>.')
              + para('RAW files are larger and need editing software to open and merge. That is exactly what Photoshop is for in Part B.')),
         card('WORDS TO KNOW / 04 / 06', 'Panorama Vocabulary',
              para('Learn these six terms. You will use them through the whole project.')
@@ -255,28 +260,28 @@ page(
 )
 
 # =========================================================================
-# PAGE 2 — STEP 01 CAPTURE
+# PAGE 2: STEP 01 CAPTURE
 # =========================================================================
 setup = [
     tile('Setup 01', 'Format the SD Card', 'Erase old photos first so you have room and start clean. Format the card in the camera menu.'),
     tile('Setup 02', 'Set Quality to RAW', 'In the menu, set image quality to <strong>RAW only</strong>, no JPEG. On our Canon cameras this makes .CR3 files.'),
     tile('Setup 03', 'Mount the Tripod', 'Put the camera on a tripod and level it. A steady, level camera is the key to a clean stitch.'),
     tile('Setup 04', 'Switch to AV Mode', 'Use <strong>AV</strong> (aperture priority). Pick your aperture: a low f-stop like <strong>f/4</strong> blurs the background; a high f-stop like <strong>f/11</strong> keeps more in focus.'),
-    tile('Setup 05', 'Set Your Exposure', 'Check the light meter. The photo should not be too dark or too bright. Take a test shot and adjust.'),
+    tile('Setup 05', 'Set Your Exposure', 'Check the light meter. The photo should not be too dark or too bright. Take a test photo and adjust.'),
 ]
-shoot = [
-    tile('Shoot 01', 'Take 4 to 5 Photos', 'Shoot 4 to 5 RAW photos for one panorama, moving across the scene from one side to the other.'),
-    tile('Shoot 02', 'Pan Slow and Level', 'Turn slowly in a level, horizontal motion. Keep the camera flat the whole way across.'),
-    tile('Shoot 03', 'Overlap Each Shot', 'Overlap each photo with the one before it by <strong>about a third</strong> so Photoshop can match them up. More on this rule next.'),
-    tile('Shoot 04', 'Lock Focus (Optional)', 'For a blurry background, turn off autofocus after your first shot so focus stays the same. Turn autofocus back on when you finish, for the next student.'),
-    tile('Shoot 05', 'Check Your Shots', 'Look at your photos on the back screen. If one is blurry or you missed the overlap, shoot the whole set again.'),
+capture_steps = [
+    tile('Capture 01', 'Take 4 to 5 Photos', 'Capture 4 to 5 RAW photos for one panorama, moving across the scene from one side to the other.'),
+    tile('Capture 02', 'Pan Slow and Level', 'Turn slowly in a level, horizontal motion. Keep the camera flat the whole way across.'),
+    tile('Capture 03', 'Overlap Each Photo', 'Overlap each photo with the one before it by <strong>about a third</strong> so Photoshop can match them up. More on this rule next.'),
+    tile('Capture 04', 'Lock Focus (Optional)', 'For a blurry background, turn off autofocus after your first photo so focus stays the same. Turn autofocus back on when you finish, for the next student.'),
+    tile('Capture 05', 'Check Your Photos', 'Look at your photos on the back screen. If one is blurry or you missed the overlap, capture the whole set again.'),
 ]
 handheld = [
-    tile('Tip 01', 'Use a Wide Lens', 'Zoom out wide if you can. A wide view is more forgiving and hides small wobbles between shots.'),
+    tile('Tip 01', 'Use a Wide Lens', 'Zoom out wide if you can. A wide view is more forgiving and hides small wobbles between frames.'),
     tile('Tip 02', 'Brace Your Arms', 'Tuck your elbows tight against your sides and hold the camera with both hands. Your body becomes the tripod.'),
     tile('Tip 03', 'Turn at the Hips', 'Keep your feet planted and rotate your whole upper body from the hips. That makes a smooth, even sweep.'),
     tile('Tip 04', 'Try a Tabletop', 'No steady hands? Rest the camera on a flat surface like a table or a wall, and slide or turn it a little at a time in one direction.'),
-    tile('Tip 05', 'Overlap Even More', 'Without a tripod your aim drifts, so overlap each shot by a third or more. Extra overlap saves a handheld stitch.'),
+    tile('Tip 05', 'Overlap Even More', 'Without a tripod your aim drifts, so overlap each photo by a third or more. Extra overlap saves a handheld stitch.'),
 ]
 page(
     'panorama-step01-capture.html',
@@ -288,18 +293,18 @@ page(
     'Camera, tripod, and RAW files.',
     [
         card('YOUR TWO PANORAMAS / 01 / 07', 'One on Campus, One at Home',
-             para('You will make <strong>two panoramas</strong> for this project. You shoot one here on campus in class, with the camera on a <strong>tripod</strong>. You shoot the other one at home for homework, holding the <strong>Canon R50</strong> in your hands.')
+             para('You will make <strong>two panoramas</strong> for this project. You capture one here on campus in class, with the camera on a <strong>tripod</strong>. You capture the other one at home for homework, holding the <strong>Canon R50</strong> in your hands.')
              + para('Each panorama is <strong>4 to 5 photos</strong> that overlap. Look for wide scenes with interesting textures, structures, or open space.')),
         card('SET UP YOUR CAMERA / 02 / 07', 'Camera and Tripod Setup',
-             para('Get your gear ready before you shoot the campus panorama. Scroll through each setup step.')
+             para('Get your gear ready before you capture the campus panorama. Scroll through each setup step.')
              + '<div style="clear:both;"></div>'
              + vscroll(setup),
              floatimg(RAW + 'pano-capture-float.png', 'Ricardo Gomez setting up a DSLR camera on a tripod at the MRC campus')),
-        card('SHOOT THE PANORAMA / 03 / 07', 'Pan Slow and Overlap',
+        card('CAPTURE THE PANORAMA / 03 / 07', 'Pan Slow and Overlap',
              para('Now capture your photos. Move across the scene in even, overlapping steps.')
              + para('<strong>Focus pro tip:</strong> if the camera will not lock focus, flip the <strong>AF / MF</strong> switch to <strong>MF</strong> (manual focus). That turns on the focus ring on the lens so you can twist it to set focus by hand. Switch it back to <strong>AF</strong> when you finish, for the next student.')
              + '<div style="clear:both;"></div>'
-             + vscroll(shoot),
+             + vscroll(capture_steps),
              floatimg(RAW + 'pano-camera-mf.png', 'Canon camera back with the AF / MF button circled')),
         card('THE KEY RULE / 04 / 07', 'Overlap Is Everything',
              para('This is the most important rule in the whole project: your photos must <strong>overlap</strong>. Overlap means each photo shares part of the same view with the photo next to it.')
@@ -309,16 +314,16 @@ page(
         card('ORGANIZE YOUR FILES / 05 / 07', 'Keep It Organized',
              para('Use the <strong>Panorama</strong> folder you downloaded from the overview. If you have not yet, move it into your <strong>OneDrive Digital Arts</strong> folder.')
              + para('Offload all your <strong>.CR3</strong> RAW files into the <strong>RAW Images</strong> subfolder inside it. Keep every part of this project organized here from start to finish, including your reflection at the end.')),
-        card('TURN IT IN / 06 / 07', 'Screenshot Your RAW Folder',
+        card('TURN IT IN / 06 / 07', 'Screen Capture Your RAW Folder',
              para('Open <strong>Finder</strong> and switch to <strong>Icon view</strong> so you can see the photo thumbnails.')
              + para('Open your <strong>RAW Images</strong> folder. Make sure the window shows the folder name <strong>RAW Images</strong> at the top and your image thumbnails inside. No contact sheet, just the folder.')
-             + para('Press the <strong>F15</strong> key to take the screenshot. On our Macs, F15 saves the screenshot straight to your <strong>Desktop</strong> as a PNG.')
+             + para('Press the <strong>F15</strong> key to take the screen capture. On our Macs, F15 saves the screen capture straight to your <strong>Desktop</strong> as a PNG.')
              + para('Find it on the Desktop and rename it:')
              + fname('FirstName LastInitial - Panorama (PNG)')
-             + imgfull(RAW + 'pano-raw-folder-screenshot.png', 'Example screenshot of a RAW Images folder in Finder Icon view', 'Your screenshot should look like this')
-             + para('Upload the PNG screenshot of your <strong>campus</strong> photos to Step 1 in Canvas to finish Part A.')),
-        card('TAKE IT HOME / 07 / 07', 'Shoot One Without a Tripod',
-             para('For homework, take the <strong>Canon R50</strong> home and shoot your <strong>second panorama</strong> off campus, with no tripod. You will edit it next to your campus one in Step 2.')
+             + imgfull(RAW + 'pano-raw-folder-screenshot.png', 'Example screen capture of a RAW Images folder in Finder Icon view', 'Your screen capture should look like this')
+             + para('Upload the PNG screen capture of your <strong>campus</strong> photos to Step 1 in Canvas to finish Part A.')),
+        card('TAKE IT HOME / 07 / 07', 'Capture One Without a Tripod',
+             para('For homework, take the <strong>Canon R50</strong> home and capture your <strong>second panorama</strong> off campus, with no tripod. You will edit it next to your campus one in Step 2.')
              + para('No tripod is harder, but these tricks keep your photos steady and even. Same rules apply: pan slowly, keep the camera level, and overlap a lot.')
              + scrollrow(handheld)
              + notecard('REMEMBER', 'Same Direction, Even Steps', 'Move in one direction only, in small even steps. Do not skip ahead or jump back, and keep your overlap high.')),
@@ -326,7 +331,7 @@ page(
 )
 
 # =========================================================================
-# PAGE 3 — STEP 02 MERGE
+# PAGE 3: STEP 02 MERGE
 # =========================================================================
 merge = [
     tile('Merge 01', 'Keep Layout on Auto', 'In the Photomerge window, leave <strong>Layout</strong> set to <strong>Auto</strong>. It works best for most panoramas.'),
@@ -365,13 +370,13 @@ page(
 )
 
 # =========================================================================
-# PAGE 4 — STEP 03 REFLECTION
+# PAGE 4: STEP 03 REFLECTION
 # =========================================================================
 questions = [
     tile('Question 01', 'What Worked', 'What worked well in your panoramas? What are you proud of?'),
-    tile('Question 02', 'What Did Not', 'What did not work, or what was tricky during shooting or merging?'),
+    tile('Question 02', 'What Did Not', 'What did not work, or what was tricky during capturing or merging?'),
     tile('Question 03', 'Do Differently', 'What would you do differently next time to make a better panorama?'),
-    tile('Question 04', 'Favorite and Dream', 'What did you like most about this project? And if you could shoot a panorama of anywhere in the world, where would it be and why?'),
+    tile('Question 04', 'Favorite and Dream', 'What did you like most about this project? And if you could capture a panorama of anywhere in the world, where would it be and why?'),
 ]
 page(
     'panorama-step03-reflection.html',
