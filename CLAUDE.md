@@ -64,6 +64,7 @@ When in doubt, ship clean, balanced, and minimal. Bloated copy and visual clutte
 - **Never call a thing he built a "test case," "pilot," or "candidate"** without first saying it is fine. He reads it as something being wrong with it. This happened with Master Photographer and genuinely alarmed him.
 - **A prerequisite goes FIRST, a copy-paste block LAST**, and any command he should send goes in a fenced code block.
 - **His typos are speed, not spelling.** Never correct or flag them.
+- **WRITE FOR THE EAR TOO (Chris, LOCKED 2026-12-01). He plays replies back as audio**, so anything that mis-reads aloud fails G.U.R. even when it looks fine. The known offender: **write course semesters as `1-A`, `1-B`, `2-A`, `2-B` with a hyphen**, because a bare `2B` is read aloud as **"2 billion."** Prefer the full name (`Photography 2-B`) over a bare code. Generally: avoid bare letter-number mashups, and spell out anything a screen reader would mangle.
 
 **The drift to watch for:** the more I find out, the more I write, and the structure gets heavier (tables, sections, options). That is backwards. A big finding should land in a sharper point, not a longer report.
 
