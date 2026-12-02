@@ -416,6 +416,7 @@
   .til-kitn{flex:0 0 auto;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-family:var(--font);font-weight:700;font-size:.56rem;letter-spacing:0;color:#04110f;background:#00b8b8;padding:0 4px;align-self:center;line-height:1;}
   .til-kitgear{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:baseline;font-size:.74rem;color:#9fd2d2;line-height:1.25;}
   .til-kitgear i{color:var(--faint);font-style:normal;}
+  .til-kitgear-blank{visibility:hidden;}
   .til-kitgear .dup{color:var(--red);}
   /* multi-select mode: a Select toggle in the header, checkboxes on lines, a bulk action bar */
   .tb-selbtn{margin-left:auto;background:rgba(0,184,184,.14);border:1px solid var(--line-soft);color:#cdeff0;font-family:var(--font);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.6rem;padding:4px 10px;cursor:pointer;}
@@ -3207,8 +3208,10 @@
     var dISO=inLike?(c.due||c.out||''):(c.out||''), dLbl=inLike?'Due':'Out';
     var date=showDate&&dISO?tilDate(dLbl, dISO, key):'';
     var dot='<span class="til-dot '+itemState(it)+'"></span>';
-    var mid='<span class="til-big">'+esc(itemBig(it)).toUpperCase()+'</span>'+
-      '<span class="til-who">'+esc(nameOf(c))+(c.period?' <span class="til-per">P'+esc(c.period)+'</span>':'')+'</span>';
+    // Same two-line frame as a kit tile (blank second line) so every tile in the queue is one uniform height (Chris 2026-12-02).
+    var mid='<span class="til-kitmain"><span class="til-kittop"><span class="til-big">'+esc(itemBig(it)).toUpperCase()+'</span>'+
+      '<span class="til-who">'+esc(nameOf(c))+(c.period?' <span class="til-per">P'+esc(c.period)+'</span>':'')+'</span></span>'+
+      '<span class="til-kitgear til-kitgear-blank" aria-hidden="true">&nbsp;</span></span>';
     if(TBSEL[key]){ var on=!!TBSELSET[key][it.id];                 // select mode: tap toggles the checkbox, not the card
       return '<div class="til til-'+itemState(it)+' til-selmode'+(on?' on':'')+'" data-selid="'+esc(it.id)+'" data-selcol="'+key+'"><span class="til-chk"></span>'+mid+date+'</div>'; }
     var ci=(mode==='in'||mode==='overdue')?'<button type="button" class="til-ci" data-quickret="'+esc(it.id)+'" title="Check this item in">Check in</button>'
@@ -3222,7 +3225,8 @@
     var date=showDate&&dISO?tilDate(dLbl, dISO, key):'';
     var dot='<span class="til-dot '+itemState(cam)+'"></span>';
     var kitn=gear.length?'<span class="til-kitn">+'+gear.length+'</span>':'';
-    var gearRow=gear.length?'<span class="til-kitgear">'+gear.map(function(g){ return '<span>'+esc(gearLabel(g.item))+'</span>'; }).join('<i>&middot;</i>')+'</span>':'';
+    var gearRow=gear.length?'<span class="til-kitgear">'+gear.map(function(g){ return '<span>'+esc(gearLabel(g.item))+'</span>'; }).join('<i>&middot;</i>')+'</span>'
+      :'<span class="til-kitgear til-kitgear-blank" aria-hidden="true">&nbsp;</span>';   // reserve the gear line so a kit with no add-ons is the same height (Chris 2026-12-02)
     // The status dot lives on the kit's top line so it stays beside the camera number on a multi-line kit; single-line kits still center cleanly.
     var main='<span class="til-kitmain"><span class="til-kittop"><span class="til-big">'+esc((cam.camera||'Camera').toUpperCase())+'</span>'+kitn+
       '<span class="til-who">'+esc(nameOf(c))+(c.period?' <span class="til-per">P'+esc(c.period)+'</span>':'')+'</span></span>'+gearRow+'</span>';
