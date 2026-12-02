@@ -33,14 +33,6 @@ COURSES=[
    "zip":f"{SITE}/assets/templates/mystery-item/Mystery-Item-Project-Folder.zip"},
 ]
 
-# Local ent: accents to entities AND en-dash to a plain hyphen (never emit &ndash;, per the dash ban).
-def ent(s):
-    m={"á":"&aacute;","é":"&eacute;","í":"&iacute;","ó":"&oacute;","ú":"&uacute;",
-       "Á":"&Aacute;","É":"&Eacute;","Í":"&Iacute;","Ó":"&Oacute;","Ú":"&Uacute;",
-       "ñ":"&ntilde;","Ñ":"&Ntilde;","ü":"&uuml;","¿":"&iquest;","¡":"&iexcl;",
-       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"-","•":"&bull;","×":"&times;"}
-    return "".join(m.get(c, c if ord(c)<128 else "&#x{:X};".format(ord(c))) for c in s)
-
 MYSTERY_STANDARDS=[
   {"code":"MA:Cr1.1","en_tier":"Media Arts","es_tier":"Artes Medi&aacute;ticas",
    "en_title":"Generate &amp; Conceptualize","es_title":"Genera y Conceptualiza",

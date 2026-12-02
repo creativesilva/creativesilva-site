@@ -55,13 +55,6 @@ S2=f"{PFX}-make-your-mark-step02-reflection.html"      # Step 05 (Reflection)
 HAVE_SKETCH_FLOAT=False  # Step 02 sketch float (none supplied yet), assets/images/digarts1/make-your-mark/sketch-float-v1.jpg
 SKETCH_FLOAT=f"{IMGDIR}/sketch-float-v1.jpg"
 
-def ent(s):
-    m={"á":"&aacute;","é":"&eacute;","í":"&iacute;","ó":"&oacute;","ú":"&uacute;",
-       "Á":"&Aacute;","É":"&Eacute;","Í":"&Iacute;","Ó":"&Oacute;","Ú":"&Uacute;",
-       "ñ":"&ntilde;","Ñ":"&Ntilde;","ü":"&uuml;","¿":"&iquest;","¡":"&iexcl;",
-       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"-","•":"&bull;","×":"&times;"}
-    return "".join(m.get(c, c if ord(c)<128 else "&#x{:X};".format(ord(c))) for c in s)
-
 MYM_STANDARDS=[
   {"code":"SA.11.1","en_tier":"Studio Arts","es_tier":"Artes de Estudio",
    "en_title":"Elements &amp; Principles","es_title":"Elementos y Principios",

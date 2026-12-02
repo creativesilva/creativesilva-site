@@ -34,13 +34,6 @@ S1="photo2-aperture-portrait-step01-capture-contact.html"
 S2="photo2-aperture-portrait-step02-edit-submit.html"
 S3="photo2-aperture-portrait-step03-reflection.html"
 
-def ent(s):
-    m={"á":"&aacute;","é":"&eacute;","í":"&iacute;","ó":"&oacute;","ú":"&uacute;",
-       "Á":"&Aacute;","É":"&Eacute;","Í":"&Iacute;","Ó":"&Oacute;","Ú":"&Uacute;",
-       "ñ":"&ntilde;","Ñ":"&Ntilde;","ü":"&uuml;","¿":"&iquest;","¡":"&iexcl;",
-       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"-","•":"&bull;","×":"&times;"}
-    return "".join(m.get(c, c if ord(c)<128 else "&#x{:X};".format(ord(c))) for c in s)
-
 def float_ph(label):
     return '<!--FLOAT-->'+placeholder(label, minh=300)+'<!--/FLOAT-->'
 def hero_ph(label):

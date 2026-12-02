@@ -28,7 +28,10 @@ def ent(s):
     m={"á":"&aacute;","é":"&eacute;","í":"&iacute;","ó":"&oacute;","ú":"&uacute;",
        "Á":"&Aacute;","É":"&Eacute;","Í":"&Iacute;","Ó":"&Oacute;","Ú":"&Uacute;",
        "ñ":"&ntilde;","Ñ":"&Ntilde;","ü":"&uuml;","¿":"&iquest;","¡":"&iexcl;",
-       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"&ndash;","•":"&bull;","×":"&times;"}
+       # en dash maps to a PLAIN HYPHEN, never &ndash;: the dash ban covers the en dash too.
+       # 17 builders used to carry a local ent() override purely to correct this; the fix
+       # belongs here so the other 25 that use this one cannot emit &ndash; onto a page.
+       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"-","•":"&bull;","×":"&times;"}
     return "".join(m.get(c, c if ord(c)<128 else "&#x{:X};".format(ord(c))) for c in s)
 
 def banner(label,title,subtitle,es_href,es_label,hicon=""):

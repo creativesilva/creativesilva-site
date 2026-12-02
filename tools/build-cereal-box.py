@@ -46,13 +46,6 @@ S05=f"{PFX}-cereal-box-step05-digital-design.html"
 S06=f"{PFX}-cereal-box-step06-build-your-box.html"
 S07=f"{PFX}-cereal-box-step07-launch-reflect.html"
 
-def ent(s):
-    m={"á":"&aacute;","é":"&eacute;","í":"&iacute;","ó":"&oacute;","ú":"&uacute;",
-       "Á":"&Aacute;","É":"&Eacute;","Í":"&Iacute;","Ó":"&Oacute;","Ú":"&Uacute;",
-       "ñ":"&ntilde;","Ñ":"&Ntilde;","ü":"&uuml;","¿":"&iquest;","¡":"&iexcl;",
-       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"-","•":"&bull;","×":"&times;"}
-    return "".join(m.get(c, c if ord(c)<128 else "&#x{:X};".format(ord(c))) for c in s)
-
 # ---- Four cereal category lanes: (EN name, ES name, EN desc, ES desc) ----
 CATEGORIES=[
   ("Sugary / Kids","Azucarado / Ni&ntilde;os","bright colors, a fun mascot, sweet flavors.","colores brillantes, una mascota divertida, sabores dulces."),

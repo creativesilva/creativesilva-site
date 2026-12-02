@@ -35,14 +35,6 @@ COURSES=[
    "cover_es":f"{SITE}/assets/images/shared/aperture-part1-cover-photo2-es-v3.jpg"},
 ]
 
-# Local ent: accents to entities AND en-dash to a plain hyphen (never emit &ndash;, per the hard dash ban).
-def ent(s):
-    m={"á":"&aacute;","é":"&eacute;","í":"&iacute;","ó":"&oacute;","ú":"&uacute;",
-       "Á":"&Aacute;","É":"&Eacute;","Í":"&Iacute;","Ó":"&Oacute;","Ú":"&Uacute;",
-       "ñ":"&ntilde;","Ñ":"&Ntilde;","ü":"&uuml;","¿":"&iquest;","¡":"&iexcl;",
-       "“":"&ldquo;","”":"&rdquo;","‘":"&lsquo;","’":"&rsquo;","–":"-","•":"&bull;","×":"&times;"}
-    return "".join(m.get(c, c if ord(c)<128 else "&#x{:X};".format(ord(c))) for c in s)
-
 def hero_ph(label): return placeholder(label, minh=300)
 
 EXPO_STANDARDS=[
