@@ -719,6 +719,11 @@
   .cmctrl-search{position:relative;}
   .stubar-ac{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:var(--g-glass,#0b1414);border:1px solid var(--g-edge);border-radius:var(--g-r-md,12px);box-shadow:var(--g-shadow-sm),var(--g-spec);backdrop-filter:var(--g-blur);-webkit-backdrop-filter:var(--g-blur);max-height:300px;overflow-y:auto;padding:5px;}
   .stubar-ac[hidden]{display:none;}
+  /* Frosted search dropdown (Chris 2026-12-02): portaled to <body> on open (Blur does not nest, framework 2.x),
+     fixed under the search field. A tinted base under the glass keeps names readable; the heavy blur softens the board behind. */
+  .stubar-ac.is-portaled{position:fixed;z-index:140;right:auto;
+    background:var(--g-glass),linear-gradient(180deg,rgba(10,24,42,.62),rgba(14,18,48,.70));
+    backdrop-filter:var(--g-blur-heavy);-webkit-backdrop-filter:var(--g-blur-heavy);}
   .stu-acrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:var(--g-r-sm,8px);background:transparent;color:var(--g-text);font-family:var(--font);font-size:.86rem;cursor:pointer;text-align:left;}
   .stu-acrow:hover,.stu-acrow.on{background:rgba(0,184,184,.12);}
   .stu-acname{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -3994,16 +3999,25 @@
     var lc=v.toLowerCase();
     var hits=stuIndex().filter(function(s){ return (lc && s.name.toLowerCase().indexOf(lc)>-1) || (digits.length>=3 && s.id.indexOf(digits)>-1); })
       .sort(function(a,b){ return a.name.localeCompare(b.name); }).slice(0,12);
-    if(!hits.length){ ac.innerHTML='<div class="stu-acnone">No match in your roster yet</div>'; ac.hidden=false; return; }
+    if(!hits.length){ ac.innerHTML='<div class="stu-acnone">No match in your roster yet</div>'; ac.hidden=false; stuBarPlace(); return; }
     ac.innerHTML=hits.map(function(s){ return '<button type="button" class="stu-acrow" data-stu="'+esc(s.id)+'"><span class="stu-acname">'+esc(s.name)+'</span><span class="stu-acmeta">'+(s.period?(esc(actPerLabel(s.period))+' · '):'')+esc(s.id)+'</span></button>'; }).join('');
-    ac.hidden=false;
+    ac.hidden=false; stuBarPlace();
   }
+  // Lift the dropdown out of the blurred toolbar so its own frost works, and pin it under the field.
+  function stuBarPlace(){
+    var ac=document.getElementById('stuBarAc'), box=document.getElementById('stuBarIn'), m=document.getElementById('stuBarMsg');
+    if(!ac||!box||ac.hidden) return;
+    if(ac.parentNode!==document.body){ document.body.appendChild(ac); ac.classList.add('is-portaled'); }
+    var r=box.getBoundingClientRect(); ac.style.left=r.left+'px'; ac.style.top=(r.bottom+6)+'px'; ac.style.width=r.width+'px';
+    if(m) m.innerHTML='';
+  }
+  window.addEventListener('resize', stuBarPlace); window.addEventListener('scroll', stuBarPlace, true);
   (function(){
     var bin=document.getElementById('stuBarIn'), ac=document.getElementById('stuBarAc');
     if(bin){ bin.addEventListener('input', stuBarLive); bin.addEventListener('focus', stuBarLive);
       bin.addEventListener('keydown', function(e){ if(e.key==='Escape' && ac){ ac.hidden=true; } }); }
     if(ac){ ac.addEventListener('click', function(){ ac.hidden=true; if(bin) bin.value=''; }); }
-    document.addEventListener('click', function(e){ if(ac && !ac.hidden && !e.target.closest('.cmctrl-search')){ ac.hidden=true; } });
+    document.addEventListener('click', function(e){ if(ac && !ac.hidden && !e.target.closest('.cmctrl-search') && !e.target.closest('#stuBarAc')){ ac.hidden=true; } });
   })();
 
   // ===== Class Leads (fall-semester student roles). The DATA comes from the AUTHED feed
