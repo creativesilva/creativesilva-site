@@ -691,6 +691,87 @@
       background: transparent;
     }
 
+    /* ── Taught-it verdict chip on a module row (MODULE_FEEDBACK) ──
+       What actually happened when you taught it, so promoting next year reads evidence. */
+    .module-fb {
+      font-family: var(--font-head);
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border: 1px solid;
+      flex-shrink: 0;
+    }
+    .module-fb.fb-keep   { color: #5fcc8a; border-color: rgba(95, 204, 138, 0.35); background: rgba(95, 204, 138, 0.07); }
+    .module-fb.fb-revise { color: #f5b301; border-color: rgba(245, 179, 1, 0.35);  background: rgba(245, 179, 1, 0.08); }
+    .module-fb.fb-retire { color: #ff8f6b; border-color: rgba(255, 143, 107, 0.35); background: rgba(255, 143, 107, 0.08); }
+
+    /* ── School-year bar: which year's ARRANGEMENT the catalog is showing ──
+       The school year is metadata, never a copy of the pages. See SCHOOL_YEARS below. */
+    .year-bar { margin: 0 0 14px; }
+    .year-bar-inner {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 10px 18px;
+      background: linear-gradient(180deg, rgba(0, 116, 116, 0.10) 0%, rgba(0, 116, 116, 0.03) 100%);
+      border: 1px solid rgba(0, 184, 184, 0.22);
+      padding: 14px 18px;
+    }
+    .year-bar-label {
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      white-space: nowrap;
+    }
+    .year-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .year-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 38px;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.74);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .year-pill:hover { border-color: rgba(0, 184, 184, 0.5); color: #eafeff; }
+    .year-pill.on { color: #eafeff; border-color: rgba(0, 184, 184, 0.6); background: rgba(0, 116, 116, 0.22); }
+    .year-pill.yr-draft.on { border-color: rgba(245, 179, 1, 0.55); background: rgba(245, 179, 1, 0.12); }
+    .year-pill-tag {
+      font-family: var(--font-head);
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border: 1px solid;
+    }
+    .year-pill.yr-live  .year-pill-tag { color: #5fcc8a; border-color: rgba(95, 204, 138, 0.4); }
+    .year-pill.yr-draft .year-pill-tag { color: #f5b301; border-color: rgba(245, 179, 1, 0.45); }
+    .year-bar-note {
+      grid-column: 2;
+      margin: 0;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.62);
+    }
+    body.draft-year .year-bar-inner {
+      border-color: rgba(245, 179, 1, 0.4);
+      background: linear-gradient(180deg, rgba(245, 179, 1, 0.09) 0%, rgba(245, 179, 1, 0.02) 100%);
+    }
+    @media (max-width: 700px) {
+      .year-bar-inner { grid-template-columns: 1fr; }
+      .year-bar-note { grid-column: 1; }
+    }
+
     .module-page-count {
       font-size: 0.72rem;
       color: var(--text-faint);
@@ -1348,6 +1429,9 @@
         Staging Mode Active: Draft &amp; Staged Modules Visible
       </div>
 
+      <!-- Which school year's arrangement to show. Built by buildYearBar() from SCHOOL_YEARS. -->
+      <nav class="year-bar" id="year-bar" aria-label="School year"></nav>
+
       <div class="course-grid" id="course-grid">
         <!-- Course cards appended by JS below -->
       </div>
@@ -1704,6 +1788,71 @@
       { course: "photo2b", name: "Course Home", pages: 1, status: "published", url: "curriculum/photo2/photo2b-home.html" }
     ];
 
+    // ── School Years: the ARRANGEMENT layer (LOCKED 2026-12-02) ───────────────
+    // A module file is the ONE source of truth for that module. The school year is
+    // METADATA, never a copy. Building next year rearranges WHICH modules a year uses
+    // and in WHAT ORDER. It never duplicates a page, so two years can never drift apart.
+    //
+    // On a MODULES entry:
+    //   since: "2027-28"   first school year that uses it   (absent = it always has)
+    //   until: "2026-27"   LAST school year that uses it    (absent = still in use)
+    //
+    // So carrying a module forward is the DEFAULT and needs no edit: next year starts as an
+    // exact mirror of this year. Retiring one after this year is `until: "2026-27"`. A brand
+    // new module for next year is `since: "2027-28"`, which keeps it out of the live year
+    // while you build it.
+    //
+    // ARCHIVING NEVER DELETES A PAGE. Canvas holds its own pasted copies and old student
+    // links point at these URLs, so a retired module stays on the site and keeps working.
+    // It only leaves the active catalog. Never delete a module file to "archive" it.
+    const SCHOOL_YEARS = [
+      { id: "2026-27", label: "2026 / 2027", status: "live",
+        note: "What is in Canvas right now. You are teaching this, so leave the order alone until the year ends." },
+      { id: "2027-28", label: "2027 / 2028", status: "draft",
+        note: "Next year&#x2019;s build. It starts as an exact mirror of this year: reorder it, add new modules, retire what did not work. Nothing here is in Canvas yet." }
+    ];
+    const LIVE_YEAR = "2026-27";
+    const YEAR_IDS = SCHOOL_YEARS.map(y => y.id);
+    const CURRENT_YEAR = (function () {
+      const q = new URLSearchParams(window.location.search).get("year");
+      return YEAR_IDS.indexOf(q) >= 0 ? q : LIVE_YEAR;
+    })();
+    const CURRENT_YEAR_DEF = SCHOOL_YEARS.find(y => y.id === CURRENT_YEAR) || SCHOOL_YEARS[0];
+    // Year ids sort correctly as plain strings ("2026-27" < "2027-28"), so compare directly.
+    function moduleInYear(m, yearId) {
+      if (m.since && yearId < m.since) return false;
+      if (m.until && yearId > m.until) return false;
+      return true;
+    }
+
+    // ── YEAR_PLAN: this year's running order ──────────────────────────────────
+    // Reordering a year is a DATA change, never a page change. List a course's overview URLs
+    // in the order you want them taught that year. Anything left out keeps its MODULES
+    // position and sorts after the listed ones, so a partial list is fine. Leave a year or a
+    // course out entirely to use the MODULES order as it stands.
+    const YEAR_PLAN = {
+      // "2027-28": {
+      //   photo1a: [
+      //     "curriculum/shared/photo1-self-portrait-overview.html",
+      //     "curriculum/shared/photo1-composition-concepts-overview.html"
+      //   ]
+      // }
+    };
+    function planIndex(courseId, yearId, url) {
+      const list = (YEAR_PLAN[yearId] || {})[courseId];
+      if (!list) return -1;
+      return list.indexOf((url || "").replace(/^\//, ""));
+    }
+
+    // ── MODULE_FEEDBACK: what actually happened when you taught it ────────────
+    // Keyed by the module's overview URL. This is the evidence you promote on, so it rides on
+    // the module row instead of living in your head.
+    //   verdict: "keep" | "revise" | "retire"
+    const MODULE_FEEDBACK = {
+      // "curriculum/shared/photo1-tiny-things-overview.html": { verdict: "revise", note: "Ran short. Needs a second capture day." }
+    };
+    function feedbackFor(url) { return MODULE_FEEDBACK[(url || "").replace(/^\//, "")] || null; }
+
     // ── Course Definitions ────────────────────────────────────────────────────
     const COURSES = [
       {
@@ -1793,13 +1942,19 @@
 
     // ── Render ────────────────────────────────────────────────────────────────
     function visibleModules(courseId) {
-      return MODULES.filter(m => {
+      const list = MODULES.filter(m => {
         if (m.course !== courseId) return false;
         if (m.inactive) return false;
+        if (!moduleInYear(m, CURRENT_YEAR)) return false;
         if (m.status === "published") return true;
         if (m.status === "staged" && STAGING) return true;
         return false;
       });
+      // Then put them in this year's running order. Unlisted ones keep their MODULES position.
+      return list
+        .map((m, i) => ({ m: m, k: (p => p < 0 ? 10000 + i : p)(planIndex(courseId, CURRENT_YEAR, m.url)) }))
+        .sort((a, b) => a.k - b.k)
+        .map(x => x.m);
     }
 
     function statusLabel(s) {
@@ -2590,13 +2745,20 @@
         <div class="module-acc-body">${docs.map(moduleDocRow).join("")}</div>
       </details>`;
     }
+    // The taught-it verdict from MODULE_FEEDBACK, so a module carries its own evidence.
+    function feedbackChip(m) {
+      const f = feedbackFor(m.url);
+      if (!f || !f.verdict) return "";
+      const t = f.note ? ` title="${String(f.note).replace(/"/g, "&quot;")}"` : "";
+      return `<span class="module-fb fb-${f.verdict}"${t}>${f.verdict}</span>`;
+    }
     function moduleAcc(m) {
       const pages = pagesFor(m.url);
       const legacy = /\/mrc\//i.test(m.url);
       const rows = pages.map((u, i) => pageRow(pageLabel(u, i, legacy), u)).join("");
       const tag = `<span class="module-status ${m.status}">${statusLabel(m.status)}</span>`;
       return `<details class="module-acc">
-        <summary class="module-acc-head"><span class="module-row-name">${m.name}</span><span class="module-page-count">${m.pages}p</span>${tag}<span class="macc-chev"></span></summary>
+        <summary class="module-acc-head"><span class="module-row-name">${m.name}</span><span class="module-page-count">${m.pages}p</span>${feedbackChip(m)}${tag}<span class="macc-chev"></span></summary>
         <div class="module-acc-body">${rows}${moduleDocsAcc(m)}</div>
       </details>`;
     }
@@ -2680,7 +2842,10 @@
         url: "/share/cereal-box/" },
       { name: "Master Photographer (Fall Final Project)", course: "Photography 1",
         desc: "Study one master photographer from a roster of 20 across four styles (landscape, portrait, still life, on location), then capture, edit, and present three photos in that style. 5 steps, 16:9 slide template, bilingual EN and ES.",
-        url: "/share/master-photographer/" }
+        url: "/share/master-photographer/" },
+      { name: "Share Your Assets (Student Handout)", course: "Digital Arts",
+        desc: "One page, two sided print handout: how two students share a logo, a color, and a font style with each other using Creative Cloud Libraries in Adobe Illustrator. English front, Spanish back, built to print and laminate. This copy is credited to Ms. Mankin, Digital Arts 1 &amp; 2. The page carries a PDF preview, embed code, and download and print buttons.",
+        url: "/share/share-your-assets/" }
     ];
     function copyShareLink(url, btn) {
       var full = location.origin + url;
@@ -2710,6 +2875,32 @@
         + '<p style="margin:2px 0 14px;color:rgba(255,255,255,0.68);font-size:13.5px;line-height:1.5;">Independent public links to send to other teachers. Each page is self-contained with its own Copy URL, Copy HTML, and Download All, and never links back to this catalog.</p>'
         + '<div>' + rows + '</div></div></details>';
     }
+
+    // ── School-year switcher ──────────────────────────────────────────────────
+    // Switching years is a page load with ?year=, which keeps every render script, the quick
+    // menu, and the search index in agreement with whatever year is on screen. The PIN gate
+    // uses sessionStorage, so a reload does not ask again.
+    (function buildYearBar() {
+      const bar = document.getElementById("year-bar");
+      if (!bar) return;
+      const pills = SCHOOL_YEARS.map(function (y) {
+        const p = new URLSearchParams(window.location.search);
+        if (y.id === LIVE_YEAR) { p.delete("year"); } else { p.set("year", y.id); }
+        const q = p.toString();
+        const on = y.id === CURRENT_YEAR;
+        return '<a class="year-pill' + (on ? " on" : "") + " yr-" + y.status + '"'
+          + ' href="' + (q ? "?" + q : "curriculum.html") + '"'
+          + (on ? ' aria-current="page"' : "") + '>'
+          + '<span class="year-pill-label">' + y.label + '</span>'
+          + '<span class="year-pill-tag">' + (y.status === "live" ? "Live" : "Draft") + '</span></a>';
+      }).join("");
+      bar.innerHTML = '<div class="year-bar-inner">'
+        + '<span class="year-bar-label">School Year</span>'
+        + '<div class="year-pills">' + pills + '</div>'
+        + '<p class="year-bar-note">' + CURRENT_YEAR_DEF.note + '</p>'
+        + '</div>';
+      if (CURRENT_YEAR !== LIVE_YEAR) document.body.classList.add("draft-year");
+    })();
 
     (function renderCourses() {
       const grid = document.getElementById("course-grid");
@@ -2809,8 +3000,9 @@
       catMenu.appendChild(catAll);
       ['da1a', 'photo1a', 'photo2a'].forEach(function (cid) {
         var course = COURSES.find(function (c) { return c.id === cid; });
-        var mods = MODULES.filter(function (m) {
-          return m.course === cid && /^(Module|Project)\s*\d/i.test(m.name) && m.status === 'published';
+        // Same school year the cards are showing, so the quick menu never disagrees with them.
+        var mods = visibleModules(cid).filter(function (m) {
+          return /^(Module|Project)\s*\d/i.test(m.name) && m.status === 'published';
         });
         if (!course || !mods.length) return;
         var hd = document.createElement('div');
