@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Share Your Assets | Creative Cloud Libraries | Student Handout</title>
+<meta name="description" content="A one page, two sided student handout: how two students share a logo, a color, and a font style with each other using Creative Cloud Libraries in Adobe Illustrator. English on the front, Spanish on the back. Built to print and laminate." />
+<link rel="icon" type="image/svg+xml" href="https://www.creativesilva.com/logos/CS_Logo_Only.svg" />
+<style>
+    :root{--t:#00b8b8;--tl:#80e0e0;--gold:#f5b301;}
+    *{box-sizing:border-box;}
+    body{margin:0;background:#080808;color:#eafeff;font-family:Arial,Helvetica,sans-serif;
+      background-image:linear-gradient(180deg,rgba(0,116,116,0.16) 0%,rgba(0,0,0,0) 60%);}
+    .wrap{max-width:1180px;margin:0 auto;padding:0 20px 60px;}
+    /* Teacher tools bar: same component as the other /share/ pages. */
+    .silva-share-bar{border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.45);}
+    .silva-share-inner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 20px;
+      max-width:1180px;margin:0 auto;}
+    .silva-share-inner .stt-label{font-size:11px;font-weight:700;letter-spacing:0.12em;
+      text-transform:uppercase;color:var(--tl);margin-right:4px;}
+    .share-btn{font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;
+      color:#eafeff;background:rgba(0,184,184,0.14);border:1px solid rgba(0,184,184,0.55);
+      padding:8px 14px;cursor:pointer;border-radius:0;line-height:1.1;transition:background .15s;}
+    .share-btn:hover{background:rgba(0,184,184,0.28);}
+    .share-btn.ok{background:var(--t);color:#04201f;border-color:var(--t);}
+    /* Banner */
+    .bn{background-color:#04191a;background-image:linear-gradient(90deg,rgba(3,18,20,0.95) 0%,
+      rgba(0,66,68,0.5) 50%,rgba(3,18,20,0.95) 100%);border-top:2px solid var(--t);
+      border-bottom:2px solid var(--t);border-left:7px solid var(--t);padding:26px 24px;
+      margin:22px 0 24px;text-align:center;}
+    .eb{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.24em;text-transform:uppercase;
+      color:var(--tl);}
+    .bn h1{margin:0;font-size:30px;line-height:1.15;color:#fff;}
+    .rule{height:3px;width:64px;background:var(--t);margin:12px auto 12px;}
+    .bn p{margin:0 auto;max-width:720px;font-size:14.5px;line-height:1.6;
+      color:rgba(255,255,255,0.74);}
+    /* Cards */
+    .card{background:linear-gradient(180deg,rgba(0,116,116,0.10) 0%,rgba(0,116,116,0.03) 100%);
+      border:1px solid rgba(0,184,184,0.22);border-left:6px solid var(--t);padding:24px;
+      margin-bottom:20px;}
+    .card.gold{background:linear-gradient(180deg,rgba(245,179,1,0.10) 0%,rgba(245,179,1,0.03) 100%);
+      border-color:rgba(245,179,1,0.30);border-left-color:var(--gold);}
+    .ch{margin:0 0 4px;font-size:17px;color:var(--tl);letter-spacing:0.01em;}
+    .card.gold .ch{color:#ffd166;}
+    .chr{height:2px;width:54px;background:var(--t);margin:10px 0 16px;}
+    .card.gold .chr{background:var(--gold);}
+    .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:rgba(255,255,255,0.72);}
+    /* Preview: both sides side by side on wide, stacked on narrow. Equal columns
+       so the two page images stay the same size and line up. */
+    .pv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+    .pv-page{display:block;text-decoration:none;}
+    .pv-page img{display:block;width:100%;height:auto;border:1px solid rgba(0,184,184,0.35);
+      background:#fff;}
+    .pv-side{display:block;margin-top:9px;text-align:center;font-size:11px;font-weight:700;
+      letter-spacing:0.18em;text-transform:uppercase;color:var(--tl);}
+    @media (max-width:760px){.pv{grid-template-columns:minmax(0,1fr);}}
+    /* Action row: equal columns, never a wrapping flex, so buttons stay in line. */
+    .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px;}
+    @media (max-width:620px){.acts{grid-template-columns:minmax(0,1fr);}}
+    .act{display:flex;align-items:center;justify-content:center;height:48px;padding:0 16px;
+      text-decoration:none;font-size:14px;font-weight:700;letter-spacing:0.03em;cursor:pointer;
+      background:rgba(255,255,255,0.92);color:#003838;border:0;border-top:3px solid var(--t);
+      font-family:Arial,sans-serif;text-align:center;}
+    .act.alt{border-top-color:var(--gold);}
+    .act:hover{background:#fff;}
+    code.block{display:block;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,0.5);
+      border:1px solid rgba(245,179,1,0.28);padding:14px 16px;font-family:ui-monospace,Menlo,
+      monospace;font-size:12.5px;line-height:1.6;color:#ffe9b0;}
+    .foot{border-top:1px solid rgba(255,255,255,0.10);margin-top:34px;padding-top:16px;
+      font-size:12.5px;color:rgba(255,255,255,0.5);text-align:center;}
+    /* PRINT: the page images ARE the handout, so printing this page prints the
+       sheet itself. No PDF viewer needed, which is what makes it work on an iPad. */
+    @media print{
+      @page{size:letter portrait;margin:0;}
+      body{background:#fff;}
+      .silva-share-bar,.bn,.card.gold,.foot,.acts,.pv-side,.noprint{display:none !important;}
+      .wrap{max-width:none;padding:0;margin:0;}
+      .card{background:none;border:0;padding:0;margin:0;}
+      .pv{display:block;}
+      .pv-page{display:block;page-break-after:always;}
+      .pv-page:last-child{page-break-after:auto;}
+      .pv-page img{width:100%;height:auto;border:0;}
+    }
+    </style>
+</head>
+<body>
+
+<div class="silva-share-bar"><div class="silva-share-inner">
+  <span class="stt-label">Teacher tools</span>
+  <button type="button" class="share-btn" data-act="url">Copy URL</button>
+  <button type="button" class="share-btn" data-act="html">Copy HTML</button>
+  <button type="button" class="share-btn" data-act="embed">Copy Embed Code</button>
+  <a class="share-btn" href="https://www.creativesilva.com/assets/course-documents/Share-Your-Assets-Illustrator-Mankin.pdf" download>Download PDF</a>
+  <button type="button" class="share-btn" data-act="print">Print</button>
+</div></div>
+
+<div class="wrap">
+
+  <div class="bn">
+    <p class="eb">Student Handout &middot; Print &amp; Laminate</p>
+    <h1>Share Your Assets</h1>
+    <div class="rule"></div>
+    <p>A one page, two sided student handout: how two students share a logo, a color, and a font style with each other using Creative Cloud Libraries in Adobe Illustrator. English on the front, Spanish on the back. Built to print and laminate.</p>
+  </div>
+
+  <section class="card">
+    <h2 class="ch">Preview</h2>
+    <div class="chr"></div>
+    <p class="note">Print it two sided and flip on the long edge. English lands on the front,
+      Spanish on the back. Tap either side to open the full PDF.</p>
+    <div class="pv"><a class="pv-page" href="https://www.creativesilva.com/assets/course-documents/Share-Your-Assets-Illustrator-Mankin.pdf" target="_blank" rel="noopener"><img src="https://www.creativesilva.com/assets/images/share/share-your-assets/share-your-assets-1.jpg" alt="Share Your Assets page 1" /><span class="pv-side">English Side</span></a><a class="pv-page" href="https://www.creativesilva.com/assets/course-documents/Share-Your-Assets-Illustrator-Mankin.pdf" target="_blank" rel="noopener"><img src="https://www.creativesilva.com/assets/images/share/share-your-assets/share-your-assets-2.jpg" alt="Share Your Assets page 2" /><span class="pv-side">Spanish Side</span></a></div>
+    <div class="acts">
+      <a class="act" href="https://www.creativesilva.com/assets/course-documents/Share-Your-Assets-Illustrator-Mankin.pdf" download>Download PDF</a>
+      <button type="button" class="act" data-act="print">Print Both Sides</button>
+      <a class="act alt" href="https://www.creativesilva.com/assets/course-documents/Share-Your-Assets-Illustrator-Mankin.pdf" target="_blank" rel="noopener">Open PDF</a>
+    </div>
+  </section>
+
+  <section class="card gold">
+    <h2 class="ch">Embed It In Canvas</h2>
+    <div class="chr"></div>
+    <p class="note">Paste this into a Canvas page with the HTML editor and the handout appears
+      right inside your page.</p>
+    <!-- Entity-escaped on purpose: unescaped, the browser builds a REAL iframe here
+         instead of showing the code, and the Copy button then copies nothing. -->
+    <code class="block" id="embed">&lt;iframe src="https://www.creativesilva.com/assets/course-documents/Share-Your-Assets-Illustrator-Mankin.pdf" width="100%" height="1100" style="border:1px solid #cfcfcf;" title="Share Your Assets"&gt;&lt;/iframe&gt;</code>
+    <div class="acts">
+      <button type="button" class="act alt" data-act="embed">Copy Embed Code</button>
+      <button type="button" class="act" data-act="url">Copy Page Link</button>
+      <button type="button" class="act" data-act="html">Copy Page HTML</button>
+    </div>
+  </section>
+
+  <p class="foot">Pioneer Valley High School &middot; Digital Arts &amp; Photography</p>
+</div>
+
+<script>(function(){var PDF="https://www.creativesilva.com/assets/course-documents/Share-Your-Assets-Illustrator-Mankin.pdf";function flash(b,m){var o=b.getAttribute('data-o')||b.textContent;b.setAttribute('data-o',o);b.textContent=m;b.classList.add('ok');setTimeout(function(){b.textContent=b.getAttribute('data-o');b.classList.remove('ok');},2200);}function copy(t,b){navigator.clipboard.writeText(t).then(function(){flash(b,'Copied!');}).catch(function(){window.prompt('Copy this:',t);});}document.querySelectorAll('[data-act]').forEach(function(b){b.addEventListener('click',function(e){var a=b.getAttribute('data-act');if(a==='url'){e.preventDefault();copy(location.href,b);}else if(a==='html'){e.preventDefault();copy(document.documentElement.outerHTML,b);}else if(a==='embed'){e.preventDefault();copy(document.getElementById('embed').textContent,b);}else if(a==='print'){e.preventDefault();window.print();}});});})();</script>
+</body>
+</html>
