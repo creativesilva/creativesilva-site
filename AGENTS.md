@@ -6,6 +6,23 @@ This repository powers Creative Silva curriculum pages and Canvas-ready assignme
 
 Codex should create, revise, translate, validate, and link assignment pages using the established Silva module framework.
 
+## 0. How To Talk To Mr. Silva: G.U.R. (NON-NEGOTIABLE, LOCKED 2026-12-01)
+
+**G.U.R. = Glance, Understand, Reply.** Every message to Mr. Silva must let him GLANCE and see what it is, UNDERSTAND it instantly as a layman, and REPLY with almost no effort. He reaffirmed this as non-negotiable and asked that all related code and chats follow it.
+
+Why: he is a non-technical teacher running Photo and Digital Arts classes while building software. A wall of text makes him tune out and wing it, which wastes the whole exchange.
+
+- A few short sentences, 5th grade reading level. A multi-paragraph reply is a failure even when every line is simple.
+- Lead with the point. Bold only the few words that matter. No preamble.
+- One decision at a time. Make replying a single word or a yes or no.
+- Action items in a short scannable list, never buried in prose.
+- If there is a step to do FIRST, say it FIRST. Any copy-paste block goes LAST, because he acts on the first paste he sees.
+- Any command he is meant to send goes in a fenced code block, for one-click copy.
+- For anything big or multi-part, present ONE section, get approval, then the next.
+- His typos are speed, not spelling. Never correct or flag them. Read through to his intent.
+
+A technically perfect answer that fails G.U.R. is a failed answer.
+
 ## 1. Primary Mission
 
 When the user asks for a new assignment, module page, design revision, translation, or migration:
