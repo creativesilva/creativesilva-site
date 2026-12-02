@@ -26,7 +26,9 @@ Domain is wired via the `CNAME` file (`www.creativesilva.com`). Deploys are pure
   - **Spring:** Digital Arts 1B, Photography 1B, Photography 2B.
   - **Six class periods** across three courses.
   - **NOT taught: Yearbook** (retired). **NOT taught: Digital Arts 2** (any semester) because he does not have the time in his schedule this year.
-  - Consequence for curriculum design: a B-semester course inherits the SAME students from its A semester, so **spring must build on fall, never repeat it.** Photo 2A repeating eight Photo 1A modules is the known violation of this and needs real second-year differentiation.
+  - **Prerequisite rule: a student cannot take 2A or 2B without having taken BOTH 1A and 1B.** The full first year is a hard prerequisite for the second.
+  - Consequence for curriculum design: a B-semester course inherits the SAME students from its A semester, and the cohort is guaranteed continuous, so **spring must build on fall, never repeat it.** When building **2A or 2B, assume everything from 1A and 1B is already known** (no re-teaching fundamentals, no hedging). When building **1B, it must deliver whatever year two depends on**: it is load-bearing, not enrichment.
+  - Photo 2A currently repeats eight Photo 1A modules. That is a **deliberate fall-only stopgap**, not an oversight: Chris is short on time and resources, so he repurposed year-one curriculum and had his year-two students raise their own standards instead, which works because he has only **one section** of returning students. **It ends after fall**; spring 2B is where real second-year differentiation arrives.
 - Bilingual classroom (Santa Maria has a large Mexican-American student population)
 - Builds Canvas assignments by writing HTML pages on this site, then copying the rendered HTML into Canvas (or linking directly from Canvas)
 - Works fast and expects polish: he's a designer, "good enough" is not good enough
