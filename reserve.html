@@ -422,6 +422,7 @@
     'Nutrition':'Nutrición','Lunch':'Almuerzo','After 6th period':'Después del período 6','Before 1st period':'Antes del período 1','Between 1st & 2nd':'Entre período 1 y 2',
     // --- product cards / detail ---
     'Add to bag':'Agregar a la bolsa','In bag &middot; remove':'En la bolsa &middot; quitar','Locked &middot; ask teacher':'Bloqueado &middot; pídelo',
+    '3-lens kit':'Kit de 3 lentes',
     'None free for your dates':'Ninguno libre para tus fechas','available':'disponibles','View details':'Ver detalles',
     'Digital Arts only':'Solo Arte Digital','Photo 2 only':'Solo Foto 2','Ask teacher':'Pregúntale',
     'Pick your camera number':'Elige tu número de cámara','Pick a unit number':'Elige un número de unidad',
@@ -908,7 +909,7 @@
   // ----- inventory (static catalog; availability-by-date wired next increment) -----
   var CATS={
     cameras:{label:'Camera Kits', items:[
-      {name:'Canon EOS R50', img:'/assets/images/equipment/camera-r50-v2.png', tag:'Photo 1 / Photo 2', added:'2024-08-01'},
+      {name:'Canon EOS R50', img:'/assets/images/equipment/camera-r50-v2.png', tag:'Photo 1 / Photo 2', sub:'3-lens kit', added:'2024-08-01'},
       {name:'Canon EOS RP', img:'/assets/images/equipment/camera-rp-v1.png', p2:true, tag:'Photo 2', added:'2024-08-01'},
       {name:'Canon EOS R8', img:'/assets/images/equipment/camera-r8-v1.png', p2:true, tag:'Photo 2', added:'2025-01-15'},
       {name:'Canon EOS R50 V', img:'/assets/images/equipment/camera-r50v-v2.png', tag:'Digital Arts', added:'2025-09-15'}
@@ -1115,7 +1116,10 @@
     var more = SPECS[it.name] ? '<button type="button" class="prod-details" data-detail="'+det+'">'+t('View details')+'</button>' : '';
     return '<div class="prod'+(showLocked?' locked':'')+'">'+
       '<div class="prod-img" data-detail="'+det+'"><img src="'+it.img+'" alt="" loading="lazy" />'+(it.tag&&!showLocked?'<span class="prod-tag">'+esc(t(it.tag))+'</span>':'')+(showLocked?'<span class="prod-lockbadge">'+esc(t(lockReason(it)))+'</span>':'')+'</div>'+
-      '<div class="prod-name" data-detail="'+det+'">'+esc(it.name).replace(/(\S*\d-\d\S*)/g,'<span class="nw">$1</span>')+'</div>'+ stock + more + btn + '</div>';   // "10-18mm" never splits across lines
+      '<div class="prod-titlewrap">'+
+        '<div class="prod-name" data-detail="'+det+'">'+esc(it.name).replace(/(\S*\d-\d\S*)/g,'<span class="nw">$1</span>')+'</div>'+
+        (it.sub?'<div class="prod-sub" data-detail="'+det+'">'+esc(t(it.sub))+'</div>':'')+
+      '</div>'+ stock + more + btn + '</div>';   // "10-18mm" never splits across lines; a short kit subtitle sits right under the name
   }
   function wireCards(g){
     g.querySelectorAll('[data-add]').forEach(function(b){ b.onclick=function(){ addToBag(decodeURIComponent(b.getAttribute('data-add'))); }; });

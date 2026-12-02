@@ -194,6 +194,12 @@ body{overflow-x:clip;}
 .detail-img .prod-tag{top:16px;left:18px;}   /* clear of the sheet's rounded corner */
 .prod-name[data-detail]:hover{color:var(--g-teal-lt);}
 .prod-name .nw{white-space:nowrap;}   /* "10-18mm" stays on one line */
+/* Optional one-line kit subtitle right under the product name (e.g. the R50 "3-lens kit"). The wrap keeps the
+   name + subtitle together at the top while the stock/button still pin to the bottom of the card. */
+.prod-titlewrap{margin-bottom:auto;}
+.prod-titlewrap .prod-name{margin-bottom:0;}
+.prod-sub{margin-top:1px;font-family:var(--font-head);font-weight:600;font-size:.8rem;letter-spacing:.02em;text-transform:uppercase;line-height:1.1;color:var(--g-faint);}
+.prod-sub[data-detail]{cursor:pointer;}
 .prod-details{color:var(--g-teal-lt);}
 .feat-ribbon{border-radius:0 var(--g-r-lg) 0 var(--g-r-md);background:var(--g-primary);color:#04110f;}
 
