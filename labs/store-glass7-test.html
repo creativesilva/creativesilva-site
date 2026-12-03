@@ -1934,7 +1934,7 @@
   // on-time + full-kit info; a kit that is out right now counts its pickup (10). Nothing leaves the browser.
   var RW_LEVELS=[{k:'rookie',n:'Rookie',min:0},{k:'shutterbug',n:'Shutterbug',min:100},{k:'storyteller',n:'Storyteller',min:250},{k:'imagemaker',n:'Image Maker',min:450},{k:'timestopper',n:'Time Stopper',min:700},{k:'lightwriter',n:'Light Writer',min:1000}];   // Time Stopper added, Light Writer moved to 1000 (Chris 2026-12-02)
   var RW_GOOD=25, RW_PICKUP=10, RW_IMG='/assets/images/store/medals/medal-', RW=null;
-  function rwImg(k){ return RW_IMG+k+(k==='lightwriter'?'-v2':'-v1')+'.webp'; }   // Light Writer v2 = LW written in light (from the LightWriterz mark)
+  function rwImg(k){ return RW_IMG+k+((k==='lightwriter'||k==='timestopper')?'-v2':'-v1')+'.webp'; }   // Light Writer v2 = LW written in light; Time Stopper v2 = mint aperture stopwatch (Chris 2026-12-03, matches the set)
   function rwEligible(){ return userPools().some(function(p){ return p==='silva'||p==='garcia'; }); }   // Mankin / Digital Arts shelved for now (Chris 2026-12-02)
   function rwCompute(res){
     var bad=/cancel|denied|declin|reject/i;
