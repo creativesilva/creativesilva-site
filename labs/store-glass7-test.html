@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script>window.RW_WELCOME=true;</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#050816" />
@@ -1884,8 +1883,9 @@
     if(scD.length===10 || pg || pcD.length===10){
       api('/api/camera/student_update',{student_id:L.id, student_cell:USER.sc, parent_guardian:pg, parent_cell:USER.pc}).catch(function(){});
     }
-    if(window.RW_WELCOME && rwEligible()){ close('signinOv'); rwWelcome(function(){ walkAfterAuth(null, 'You are signed in. Now pick your dates.'); }); }   // status screen first, then the walk
-    else { walkAfterAuth('signinOv', 'You are signed in. Now pick your dates.'); setTimeout(rwCheck, 1200); }   // close the sheet + walk them to the next step
+    // Rewards rosters land on their profile first (medal, level, points), then close it and go rent (Chris 2026-12-02).
+    if(rwEligible()){ close('signinOv'); openAccount(); }
+    else { walkAfterAuth('signinOv', 'You are signed in. Now pick your dates.'); }   // close the sheet + walk them to the next step
   }
   document.getElementById('signinGo').addEventListener('click', doSignin);
   document.getElementById('sid').addEventListener('keydown', function(e){ if(e.key==='Enter') doSignin(); });
@@ -1961,6 +1961,7 @@
     if(!rwEligible()) return '';
     if(MYRESV===null) return '<div class="acct-sec rw-sec"><div class="acct-sec-t">'+t('Rewards')+'</div><div class="acct-resv-load">'+t('Loading your rewards…')+'</div></div>';
     var R=RW=rwCompute(MYRESV), L=RW_LEVELS[R.lvl], nx=RW_LEVELS[R.lvl+1];
+    try{ localStorage.setItem('pv_lvl_'+USER.id, String(R.lvl)); }catch(e){}   // seen on the profile, so no extra pop-up later
     var pct= nx ? Math.max(4, Math.round((R.pts-L.min)/(nx.min-L.min)*100)) : 100;
     var shelf=RW_LEVELS.map(function(x,i){ var got=i<=R.lvl;
       return '<button type="button" class="rw-shelf-m'+(got?'':' locked')+(i===R.lvl?' cur':'')+'" data-medal="'+i+'" aria-label="'+esc(x.n)+'"><img src="'+rwImg(x.k)+'" alt="" loading="lazy"><span class="rw-shelf-n">'+esc(x.n)+'</span>'+(got?'':'<span class="rw-shelf-p">'+x.min+' '+t('points')+'</span>')+'</button>'; }).join('');
