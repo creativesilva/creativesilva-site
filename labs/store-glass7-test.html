@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=39" />
+<link rel="stylesheet" href="/css/store-glass.css?v=40" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -216,12 +216,12 @@
         <img class="gate-logo" src="/assets/PV_Square_Logo.png" alt="Pioneer Valley" />
       </div>
       <div id="siStep1">
-        <div class="lang-seg gate-seg" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en">English</button><button type="button" data-lang="es">Español</button></div>
         <h2 id="signinTitle" data-i18n="Equipment Rental">Equipment Rental</h2>
         <p data-i18n="Sign in with your student number.">Sign in with your student number.</p>
         <div class="field"><label for="sid" data-i18n="Student number">Student number</label><input type="text" id="sid" inputmode="numeric" autocomplete="off" placeholder="e.g. 123456" data-i18n-ph="k_sid_ph" /></div>
         <div class="sheet-msg" id="signinMsg"></div>
         <button type="button" class="btn block" id="signinGo" data-i18n="Sign in">Sign in</button>
+        <div class="lang-seg gate-seg gate-seg-low" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en">English</button><button type="button" data-lang="es">Español</button></div>
       </div>
       <div id="siStep2" style="display:none">
         <p id="siWho"></p>
@@ -542,7 +542,7 @@
     '%s points to %s':'%s puntos para %s','Top level reached':'Llegaste al nivel más alto',
     'Two-night passes earned: %s. Ask Mr. Silva to use one.':'Pases de dos noches ganados: %s. Pídele al Sr. Silva para usar uno.',
     // --- VIP Pass (Chris 2026-12-03) ---
-    'My Rewards':'Mis Premios','VIP Passes':'Pases VIP','VIP Pass':'Pase VIP','%s points':'%s puntos',
+    'My Rewards':'Mis Premios','My Medals & Passes':'Mis Medallas y Pases','VIP Passes':'Pases VIP','VIP Pass':'Pase VIP','%s points':'%s puntos',
     'You have %s of %s VIP Passes':'Tienes %s de %s Pases VIP','You have 1 of %s VIP Passes':'Tienes 1 de %s Pases VIP',
     'No VIP Passes yet':'Aún no tienes Pases VIP','Tap the card to flip it.':'Toca la tarjeta para voltearla.',
     'Earn %s more points for your next VIP Pass':'Gana %s puntos más para tu siguiente Pase VIP',
@@ -2037,7 +2037,7 @@
     return '<button type="button" class="vip-card'+(n?'':' locked')+'" id="vipCard" aria-label="'+esc(t('Tap the card to flip it.'))+'"><span class="vip-inner">'+edges+
       '<span class="vip-face vip-front">'+front+'</span><span class="vip-face vip-back">'+back+
         '<span class="vip-name">'+esc(nm.trim().toUpperCase())+'</span>'+(ex?'<span class="vip-valid"><small>VALID THRU</small> '+ex+'</span>':'')+'</span></span>'+
-      (n?'':'<span class="vip-lock" aria-hidden="true"></span>')+'</button>';
+      (n?'':'<span class="pv-lock vip-lock" aria-hidden="true"></span>')+'</button>';
   }
   function renderRewards(){
     var b=document.getElementById('rewardsBody'); if(!b||!USER) return;
@@ -2045,7 +2045,7 @@
     var pct= nx ? Math.max(4, Math.round((R.pts-L.min)/(nx.min-L.min)*100)) : 100;
     var per=+sr.per_pass||250, toNext=+sr.to_next||(per-(R.pts%per)), vpct=Math.max(4, Math.round((per-toNext)/per*100)), exp=vipExpiry(R);
     var shelf=RW_LEVELS.map(function(x,i){ var got=i<=R.lvl;
-      return '<button type="button" class="rw-shelf-m'+(got?'':' locked')+(i===R.lvl?' cur':'')+'" data-medal="'+i+'" aria-label="'+esc(x.n)+'"><img src="'+rwImg(x.k)+'" alt="" loading="lazy"><span class="rw-shelf-n">'+esc(x.n)+'</span>'+(got?'':'<span class="rw-shelf-p">'+x.min+' '+t('points')+'</span>')+'</button>'; }).join('');
+      return '<button type="button" class="rw-shelf-m'+(got?'':' locked')+(i===R.lvl?' cur':'')+'" data-medal="'+i+'" aria-label="'+esc(x.n)+'"><span class="rw-shelf-img"><img src="'+rwImg(x.k)+'" alt="" loading="lazy">'+(got?'':'<span class="pv-lock" aria-hidden="true"></span>')+'</span><span class="rw-shelf-n">'+esc(x.n)+'</span>'+(got?'':'<span class="rw-shelf-p">'+x.min+' '+t('points')+'</span>')+'</button>'; }).join('');
     var levels=RW_LEVELS.map(function(x,i){ return '<tr'+(i===R.lvl?' class="cur"':'')+'><td><span class="rw-lv"><img src="'+rwImg(x.k)+'" alt="">'+esc(x.n)+(i===R.lvl?'<span class="rw-you">'+t('You')+'</span>':'')+'</span></td><td>'+x.min+'</td></tr>'; }).join('');
     b.innerHTML='<h2 id="rewardsTitle">'+t('My Rewards')+'</h2>'+
       '<div class="rw-pbar"><span class="rw-pbar-n">'+R.pts+'</span><span class="rw-pbar-l">'+t('points')+'</span></div>'+
@@ -2055,13 +2055,15 @@
         '<div class="rw-bar"><span style="width:'+pct+'%"></span></div>'+
         '<div class="rw-next">'+(nx?esc(tf('%s points to %s', nx.min-R.pts, nx.n)):t('Top level reached'))+'</div></div></div>'+
       '<div class="rw-msg">'+esc(rwMessage(R))+'</div>'+
+      '<details class="spec-acc rw-acc rw-mp"><summary class="spec-sum"><span class="bar"></span><span>'+t('My Medals & Passes')+'</span><span class="rw-count">'+(n?esc(t('VIP'))+' &times;'+n+' &middot; ':'')+esc(tf('%s of %s', R.lvl+1, RW_LEVELS.length))+'</span><span class="hiw-chev" aria-hidden="true"></span></summary>'+
       '<div class="acct-sec-t vip-h">'+t('VIP Passes')+'</div>'+
       '<div class="vip-wrap">'+vipCardHtml(n)+
         '<div class="vip-count">'+(n?esc(tf('You have %s of %s VIP Passes', n, max)):t('No VIP Passes yet'))+'</div>'+
         '<div class="vip-hint">'+t('Tap the card to flip it.')+'</div></div>'+
       (n>=max ? '<div class="vip-next full">'+t('Your VIP wallet is full. Use a pass to keep earning more.')+'</div>'
-              : '<div class="vip-next"><div class="vip-next-tx"><span class="vip-lk" aria-hidden="true"></span>'+esc(tf('Earn %s more points for your next VIP Pass', toNext))+'</div><div class="rw-bar"><span style="width:'+vpct+'%"></span></div></div>')+
+              : '<div class="vip-next"><div class="vip-next-tx"><span class="pv-lock" aria-hidden="true"></span>'+esc(tf('Earn %s more points for your next VIP Pass', toNext))+'</div><div class="rw-bar"><span style="width:'+vpct+'%"></span></div></div>')+
       (n&&exp?'<div class="vip-exp">'+esc(tf('Unused passes expire %s.', exp))+'</div>':'')+
+        '<div class="acct-sec-t vip-h">'+t('Your medals')+'</div><div class="rw-acc-hint">'+t('Tap a medal to spin it.')+'</div><div class="rw-shelf">'+shelf+'</div></details>'+
       '<div class="rw-tabs" role="tablist"><button type="button" class="on" data-rwtab="earn">'+t('How to Earn')+'</button><button type="button" data-rwtab="levels">'+t('Levels')+'</button></div>'+
       '<div class="rw-tab" data-rwpane="earn"><div class="rw-earn">'+
         '<div class="rw-er"><span>'+t('Return on time')+'</span><b>'+t('+25 points')+'</b></div>'+
@@ -2069,8 +2071,7 @@
         '<div class="rw-er"><span>'+t('Every 250 points')+'</span><b class="gold">'+t('1 VIP Pass')+'</b></div></div>'+
         '<ul class="rw-rules"><li>'+t('Use a VIP Pass to keep a camera kit one extra school day. Tap Use VIP Pass in your bag.')+'</li><li>'+t('Hold up to 3 passes. Unused passes expire at the end of the semester.')+'</li><li>'+t('One pass per rental. Camera kits only.')+'</li><li>'+t('Only 2 VIP rentals can be out at a time.')+'</li></ul></div>'+
       '<div class="rw-tab" data-rwpane="levels" hidden><table class="rw-levels"><thead><tr><th>'+t('Level')+'</th><th>'+t('Points')+'</th></tr></thead><tbody>'+levels+'</tbody></table></div>'+
-      '<details class="spec-acc rw-acc"><summary class="spec-sum"><span class="bar"></span><span>'+t('Your medals')+'</span><span class="rw-count">'+esc(tf('%s of %s', R.lvl+1, RW_LEVELS.length))+'</span><span class="hiw-chev" aria-hidden="true"></span></summary>'+
-        '<div class="rw-acc-hint">'+t('Tap a medal to spin it.')+'</div><div class="rw-shelf">'+shelf+'</div></details>';
+      '';
     rwWire(b);
     var vc=document.getElementById('vipCard'); if(vc) vc.onclick=function(){ vc.classList.toggle('flipped'); };
     b.querySelectorAll('[data-rwtab]').forEach(function(x){ x.onclick=function(){ var k=x.getAttribute('data-rwtab');
