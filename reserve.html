@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=29" />
+<link rel="stylesheet" href="/css/store-glass.css?v=30" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=2" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -533,7 +533,7 @@
     'Rewards':'Recompensas','Loading your rewards…':'Cargando tus recompensas…','points':'puntos','rentals':'rentas','rental':'renta',
     '%s points to %s':'%s puntos para %s','Top level reached':'Llegaste al nivel más alto',
     'Two-night passes earned: %s. Ask Mr. Silva to use one.':'Pases de dos noches ganados: %s. Pídele al Sr. Silva para usar uno.',
-    'Welcome back':'Bienvenido de nuevo',"Let's go":'¡Vamos!','Hi, %s!':'¡Hola, %s!',
+    'Pick equipment #':'Elige el # de equipo','Welcome back':'Bienvenido de nuevo',"Let's go":'¡Vamos!','Hi, %s!':'¡Hola, %s!',
     'Your medals':'Tus medallas','%s of %s':'%s de %s','Tap a medal to spin it.':'Toca una medalla para girarla.',
     'Earned %s':'Ganada el %s','Your first medal':'Tu primera medalla','Locked':'Bloqueada','Reach %s points':'Llega a %s puntos',
     'Drag to spin':'Arrastra para girar','New level!':'¡Nuevo nivel!','You are a %s!':'¡Eres %s!','Close':'Cerrar',
@@ -1159,14 +1159,14 @@
     var rows = sp ? sp.specs.map(function(r){ return '<div class="spec-row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'; }).join('') : '';
     var all=allUnitsFor(it), free=freeUnitsFor(it)||[], freeSet={}; free.forEach(function(u){ freeSet[u]=1; });
     detailUnit = (PICK[name] && freeSet[PICK[name]]) ? PICK[name] : (free[0]||null);
-    var selLab = camsFor(name) ? t('Pick your camera number') : t('Pick a unit number');
+    var selLab = t('Pick equipment #');   // one universal label for every item (Chris 2026-12-02)
     // iOS UIPickerView pattern: a vertical drum wheel of only the FREE numbers (no greyed clutter), selected one centered.
     var items = free.map(function(u){ return '<div class="uw-item'+(u===detailUnit?' on':'')+'" data-u="'+esc(u)+'">'+esc(unitNum(it,u))+'</div>'; }).join('');
     var wheel = free.length ? ('<div class="uw"><div class="uw-scroll" data-uw><div class="uw-pad"></div>'+items+'<div class="uw-pad"></div></div><div class="uw-sel" aria-hidden="true"></div></div>') : '';
     var selector = all.length ? ('<div class="unit-pick"><div class="unit-pick-lab">'+selLab+(free.length?'':t(' &middot; none free for your dates'))+'</div>'+wheel+'</div>') : '';
     // Specs live in a collapsed accordion (tap to expand) so the card stays compact and the picker + Add button show without scrolling.
     var specAcc = (sp && rows) ? '<details class="spec-acc"><summary class="spec-sum"><span class="bar"></span><span>'+t('Specs')+'</span><span class="hiw-chev" aria-hidden="true"></span></summary><div class="spec-list">'+rows+'</div></details>' : '';
-    return { html: img+'<h2 class="detail-title">'+esc(name)+(it&&it.sub?' '+esc(t(it.sub)):'')+'</h2>'+(sp?'<p class="detail-blurb">'+t(sp.blurb)+'</p>':'')+specAcc+selector, free: free.length };
+    return { html: img+'<h2 class="detail-title">'+(esc(name)+(it&&it.sub?' '+esc(t(it.sub)):'')).replace(/(\S*\d-\S*)/g,'<span class="nw">$1</span>')+'</h2>'+(sp?'<p class="detail-blurb">'+t(sp.blurb)+'</p>':'')+specAcc+selector, free: free.length };
   }
   function wireUnitWheel(scope){
     var sc=scope.querySelector('[data-uw]'); if(!sc) return;

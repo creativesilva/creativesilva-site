@@ -535,7 +535,7 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 /* ---------- Detail pop-up on phones (Chris 2026-12-02): the number wheel and Add button were pushed
    below the screen. The Add button now stays pinned at the bottom of the card, and on short screens
    the photo and wheel shrink so everything fits. ---------- */
-.sheet.detail .sheet-bd > .btn.block{position:sticky;bottom:0;z-index:2;margin-top:10px;box-shadow:0 -12px 22px 10px rgba(8,16,36,.55), 0 6px 18px rgba(0,0,0,.35);}
+.sheet.detail .sheet-bd > .btn.block{margin-top:10px;}
 /* wheel + button row: label across the top, slim 2-digit wheel on the left, Add button fills the rest */
 .pick-row{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-areas:"lab lab" "wheel btn";column-gap:16px;row-gap:6px;align-items:center;margin-top:4px;}
 .pick-row .unit-pick-lab{grid-area:lab;margin-bottom:0;}
@@ -549,7 +549,6 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
   .sheet.detail .uw{height:132px;}
   .sheet.detail .uw-pad{height:44px;}
 }
-@media (max-height:760px){ .sheet.detail .pick-row{position:sticky;bottom:0;z-index:2;padding-top:6px;background:linear-gradient(rgba(8,16,36,0),rgba(8,16,36,.55) 30%);} }
 /* Sign-in status screen (welcome) */
 .md-new.wc-back{color:var(--g-teal-lt);}
 .wc-medal .md-stage{width:min(56vw,220px);margin:4px auto 6px;}
@@ -559,3 +558,22 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 .wc-next{margin-bottom:4px;}
 #medalBody .rw-msg,#medalBody .rw-pass{text-align:center;}
 .wc-go{margin-top:14px;}
+
+/* Detail pop-up on phones, v2 (Chris 2026-12-02): nothing sticky, nothing overlapping. The card is
+   compacted so photo, title, blurb, specs, wheel and Add button all fit on one iPhone screen. */
+.sheet.detail .sheet-bd{overscroll-behavior:contain;}
+@media (max-width:720px){
+  .sov:has(.sheet.detail){padding:10px;}
+  .sheet.detail{max-height:calc(100dvh - 20px);}
+  .sheet.detail .sheet-bd{padding:16px 16px 18px;}
+  .sheet.detail .detail-img{margin:-16px -16px 10px;padding:10px 14px 8px;}
+  .sheet.detail .detail-img img{max-height:min(170px,22vh);}
+  .sheet.detail .detail-title{font-size:1.35rem;line-height:1.08;margin:0 0 6px;}
+  .sheet.detail .detail-blurb{font-size:.9rem;line-height:1.4;margin:0 0 8px;}
+  .sheet.detail .spec-acc{margin:0 0 6px;}
+  .sheet.detail .spec-sum{padding:9px 0;}
+  .sheet.detail .pick-row{margin-top:2px;row-gap:4px;}
+  .sheet.detail .uw{height:120px;}
+  .sheet.detail .uw-pad{height:38px;}
+}
+.detail-title .nw{white-space:nowrap;}
