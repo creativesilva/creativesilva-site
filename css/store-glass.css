@@ -738,3 +738,14 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 .rw-mp .vip-h:first-of-type{margin-top:10px;}
 /* sign-in: language picker sits under the Sign in button */
 .gate-seg-low{display:grid;width:max-content;margin:16px auto 0;}
+/* Finals / winter break notice (Chris 2026-12-03): floats above everything, informational only */
+.closure-bn{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));z-index:430;width:min(92vw,560px);margin-left:calc(min(92vw,560px) / -2);
+  display:grid;grid-template-columns:auto minmax(0,1fr) 32px;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:var(--g-r-md);
+  background:linear-gradient(100deg,rgba(40,28,4,.98),rgba(18,14,6,.97));border:1px solid rgba(245,197,66,.55);box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 22px rgba(245,197,66,.22);
+  color:#fff;transform:translateY(-140%);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;touch-action:pan-y;user-select:none;}
+.closure-bn.in{transform:none;opacity:1;}
+.closure-bn-k{font-family:var(--font-head);font-weight:700;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:999px;color:#1a1200;background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#b8860b);}
+.closure-bn-t{font-size:.88rem;line-height:1.35;font-weight:600;}
+.closure-bn-x{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:1.1rem;cursor:pointer;}
+/* VIP card padlock: clear the old round-lock styles so the shackle is an open arch, not a filled block */
+.vip-card .pv-lock.vip-lock::before{left:.19em;top:-.52em;width:.62em;height:.62em;background:transparent;border:.14em solid rgba(255,255,255,.92);border-bottom:0;border-radius:.4em .4em 0 0;box-sizing:border-box;}

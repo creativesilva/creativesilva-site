@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=40" />
+<link rel="stylesheet" href="/css/store-glass.css?v=41" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -542,6 +542,9 @@
     '%s points to %s':'%s puntos para %s','Top level reached':'Llegaste al nivel más alto',
     'Two-night passes earned: %s. Ask Mr. Silva to use one.':'Pases de dos noches ganados: %s. Pídele al Sr. Silva para usar uno.',
     // --- VIP Pass (Chris 2026-12-03) ---
+    'Heads up':'Aviso',
+    'Last day to rent equipment this semester: Tue, Dec 15. The store reopens Thu, Jan 14.':'Último día para rentar equipo este semestre: martes 15 de dic. La tienda abre de nuevo el jueves 14 de enero.',
+    'The rental store is closed for finals and winter break. It reopens Thu, Jan 14.':'La tienda de rentas está cerrada por los exámenes finales y las vacaciones de invierno. Abre de nuevo el jueves 14 de enero.',
     'My Rewards':'Mis Premios','My Medals & Passes':'Mis Medallas y Pases','VIP Passes':'Pases VIP','VIP Pass':'Pase VIP','%s points':'%s puntos',
     'You have %s of %s VIP Passes':'Tienes %s de %s Pases VIP','You have 1 of %s VIP Passes':'Tienes 1 de %s Pases VIP',
     'No VIP Passes yet':'Aún no tienes Pases VIP','Tap the card to flip it.':'Toca la tarjeta para voltearla.',
@@ -1004,7 +1007,10 @@
 
   // ----- live stock levels (free / total of real units for the chosen checkout span) -----
   var CAL=null;
-  function loadCal(){ fetch(API+'/api/camera/calendar').then(function(r){return r.json();}).then(function(j){ CAL=j; rerender(); }).catch(function(){}); }
+  function loadCal(){ fetch(API+'/api/camera/calendar').then(function(r){return r.json();}).then(function(j){ CAL=j; skipClosedCheckout(); rerender(); }).catch(function(){}); }
+  // Store-closed days (finals + winter break, Chris 2026-12-03) arrive as blackouts: if the default checkout day lands on one, move to the next open school day.
+  function skipClosedCheckout(){ if(pickup || !isBlackoutIso(isoOf(checkout))) return; var d=new Date(checkout);
+    for(var i=0;i<60;i++){ d.setDate(d.getDate()+1); if(isSchoolDay(d) && !isBlackoutIso(isoOf(d))) break; } checkout=d; renderDates(); }
   function camsFor(name){ var r={'Canon EOS R50':[1,15],'Canon EOS R8':[16,16],'Canon EOS RP':[17,18],'Canon EOS R50 V':[19,21]}[name]; if(!r) return null; var a=[]; for(var i=r[0];i<=r[1];i++) a.push('Cam '+(i<10?'0':'')+i); return a; }
   var EQTYPE={'Ultra-Wide 10-18mm':'wide','Ultra-Zoom 100-400mm':'zoom','Speedlite EL-5':'speedlite','K&F Concept Tripod':'tripod','Neewer Reflector':'reflector','Godox AD200 Pro II Kit':'godox','SmallRig RGB LED Panel':'smallrig','Bluetooth Remote':'bluetooth','iPad Stylus':'apple_pencil'};
   // A reservation [out,due] blocks a new request [co,ret] only on a HALF-OPEN overlap (out<ret && due>co),
@@ -1918,6 +1924,7 @@
       api('/api/camera/student_update',{student_id:L.id, student_cell:USER.sc, parent_guardian:pg, parent_cell:USER.pc}).catch(function(){});
     }
     // Rewards rosters land on their profile first (medal, level, points), then close it and go rent (Chris 2026-12-02).
+    setTimeout(closureBanner, 600);
     if(rwEligible()){ close('signinOv'); openAccount(); }
     else { walkAfterAuth('signinOv', 'You are signed in. Now pick your dates.'); }   // close the sheet + walk them to the next step
   }
@@ -2036,7 +2043,7 @@
     var edges=''; for(var k=0;k<9;k++){ edges+='<span class="vip-edge" style="transform:translateZ('+((k/8-0.5)*6).toFixed(2)+'px)"></span>'; }   // gold card thickness, seen as it turns
     return '<button type="button" class="vip-card'+(n?'':' locked')+'" id="vipCard" aria-label="'+esc(t('Tap the card to flip it.'))+'"><span class="vip-inner">'+edges+
       '<span class="vip-face vip-front">'+front+'</span><span class="vip-face vip-back">'+back+
-        '<span class="vip-name">'+esc(nm.trim().toUpperCase())+'</span>'+(ex?'<span class="vip-valid"><small>VALID THRU</small> '+ex+'</span>':'')+'</span></span>'+
+        '<span class="vip-name">'+esc(nm.trim().toUpperCase())+'</span>'+(ex?'<span class="vip-valid"><small>EXPIRES</small> '+ex+'</span>':'')+'</span></span>'+
       (n?'':'<span class="pv-lock vip-lock" aria-hidden="true"></span>')+'</button>';
   }
   function renderRewards(){
@@ -2347,6 +2354,24 @@
     if(window.RW_WELCOME && _wd!==USER.id) setTimeout(function(){ var n=0; (function w(){ if(document.querySelector('.sov.open')){ if(++n<60) setTimeout(w,1000); return; } rwWelcome(null); })(); }, 1200);
     else setTimeout(rwCheck, 1500); }   // returning signed-in student: status screen once per visit (or the new-level check)
   loadCal();
+  // Finals / winter break notice (Chris 2026-12-03): a banner on sign-in that changes nothing, swipes or taps away, and leaves by itself after 20 s.
+  function closureBanner(){
+    var today=isoOf(new Date()); if(today<'2026-12-01' || today>'2027-01-13') return;
+    try{ if(sessionStorage.getItem('pv_closure_seen')) return; sessionStorage.setItem('pv_closure_seen','1'); }catch(e){}
+    var msg = today<='2026-12-15' ? t('Last day to rent equipment this semester: Tue, Dec 15. The store reopens Thu, Jan 14.')
+                                  : t('The rental store is closed for finals and winter break. It reopens Thu, Jan 14.');
+    var el=document.createElement('div'); el.className='closure-bn'; el.setAttribute('role','status');
+    el.innerHTML='<span class="closure-bn-k">'+t('Heads up')+'</span><span class="closure-bn-t">'+esc(msg)+'</span><button type="button" class="closure-bn-x" aria-label="Close">&times;</button>';
+    document.body.appendChild(el); requestAnimationFrame(function(){ el.classList.add('in'); });
+    var gone=false; function bye(dir){ if(gone) return; gone=true; el.style.transition='transform .35s ease, opacity .35s ease'; el.style.transform='translateX('+(dir||0)*120+'%)'; el.style.opacity='0'; setTimeout(function(){ el.remove(); },400); }
+    el.querySelector('.closure-bn-x').onclick=function(){ bye(0); };
+    var x0=null; el.addEventListener('pointerdown',function(e){ x0=e.clientX; el.style.transition='none'; });
+    el.addEventListener('pointermove',function(e){ if(x0===null) return; el.style.transform='translateX('+(e.clientX-x0)+'px)'; });
+    el.addEventListener('pointerup',function(e){ if(x0===null) return; var dx=e.clientX-x0; x0=null; if(Math.abs(dx)>60) bye(dx>0?1:-1); else { el.style.transition='transform .2s'; el.style.transform=''; } });
+    setTimeout(function(){ bye(1); }, 20000);
+  }
+  window.__closureBanner=closureBanner;
+  if(USER) setTimeout(closureBanner, 900);
   // Signing in is REQUIRED (Chris 2026-11-05): the gate opens right away and stays until a student signs in.
   if(!USER) openSignin();
 })();
