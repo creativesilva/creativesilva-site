@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=30" />
+<link rel="stylesheet" href="/css/store-glass.css?v=31" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=3" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -47,11 +47,10 @@
         </nav>
       </div>
       <a class="store-logo" href="/reserve.html" aria-label="Pioneer Valley"><img src="/assets/PV_Square_Logo.png" alt="Pioneer Valley" /></a>
-      <!-- Gradient galaxy title: inline-centered between the logo and the icons on desktop; its own tight row on phones (Chris 2026-11-05). -->
+      <!-- Title: PVHS / RENTALS stacked, left-justified beside the logo (Chris 2026-12-02). -->
       <div class="store-title"><span class="pt-g" data-i18n="PVHS Rentals">PVHS Rentals</span></div>
-      <!-- Right side, in order: language globe, profile, cart (Chris 2026-11-05). -->
+      <!-- Right side: profile, cart. The language globe moved to sign-in + the profile (Chris 2026-12-02). -->
       <div class="nav-right">
-        <button type="button" class="lang-globe" id="langGlobe" aria-label="Language / Idioma" title="Language / Idioma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="3" y1="12" x2="21" y2="12"></line><path d="M12 3c2.7 2.5 4.2 5.7 4.2 9s-1.5 6.5-4.2 9c-2.7-2.5-4.2-5.7-4.2-9S9.3 5.5 12 3z"></path></svg></button>
         <button type="button" class="acct-btn" id="acctBtn" aria-label="My Account"><span class="hb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20.5c1.2-3.9 4.1-5.8 7.5-5.8s6.3 1.9 7.5 5.8"></path></svg></span><span class="hb-tx" id="acctTx">My Account</span></button>
         <button type="button" class="cart-btn" id="cartBtn"><span class="hb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.3"></circle><circle cx="18" cy="20" r="1.3"></circle><path d="M2.5 3h2.2l2.1 11.3a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.2L19.5 8H6"></path></svg></span><span class="hb-tx" data-i18n="Cart">Cart</span> <span class="cart-n empty" id="cartN">0</span></button>
       </div>
@@ -214,9 +213,9 @@
     <div class="sheet-bd">
       <div class="gate-top">
         <img class="gate-logo" src="/assets/PV_Square_Logo.png" alt="Pioneer Valley" />
-        <button type="button" class="lang-globe gate-lang" aria-label="Language / Idioma" title="Language / Idioma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="3" y1="12" x2="21" y2="12"></line><path d="M12 3c2.7 2.5 4.2 5.7 4.2 9s-1.5 6.5-4.2 9c-2.7-2.5-4.2-5.7-4.2-9S9.3 5.5 12 3z"></path></svg></button>
       </div>
       <div id="siStep1">
+        <div class="lang-seg gate-seg" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en">English</button><button type="button" data-lang="es">Español</button></div>
         <h2 id="signinTitle" data-i18n="Equipment Rental">Equipment Rental</h2>
         <p data-i18n="Sign in with your student number.">Sign in with your student number.</p>
         <div class="field"><label for="sid" data-i18n="Student number">Student number</label><input type="text" id="sid" inputmode="numeric" autocomplete="off" placeholder="e.g. 123456" data-i18n-ph="k_sid_ph" /></div>
@@ -379,8 +378,8 @@
   // Date arrays (DOW/MON) are mutated in place on a language change so all ~30 date call sites follow with
   // no edits. t(en) returns the Spanish for an English key (or the English itself if untranslated = safe).
   var LANG='en';
-  try{ var _lg=sessionStorage.getItem('pv_lang'); if(_lg==='es'||_lg==='en') LANG=_lg; }catch(e){}
-  function saveLang(){ try{ sessionStorage.setItem('pv_lang',LANG); }catch(e){} }
+  try{ var _lg=localStorage.getItem('pv_lang')||sessionStorage.getItem('pv_lang'); if(_lg==='es'||_lg==='en') LANG=_lg; }catch(e){}   // remembered on this device (Chris 2026-12-02)
+  function saveLang(){ try{ localStorage.setItem('pv_lang',LANG); sessionStorage.setItem('pv_lang',LANG); }catch(e){} }
   var DOW_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DOW_ES=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
   var MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], MON_ES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   function applyDateLang(){ var d=(LANG==='es')?DOW_ES:DOW_EN, m=(LANG==='es')?MON_ES:MON_EN;
@@ -533,7 +532,7 @@
     'Rewards':'Recompensas','Loading your rewards…':'Cargando tus recompensas…','points':'puntos','rentals':'rentas','rental':'renta',
     '%s points to %s':'%s puntos para %s','Top level reached':'Llegaste al nivel más alto',
     'Two-night passes earned: %s. Ask Mr. Silva to use one.':'Pases de dos noches ganados: %s. Pídele al Sr. Silva para usar uno.',
-    'Pick equipment #':'Elige el # de equipo','Welcome back':'Bienvenido de nuevo',"Let's go":'¡Vamos!','Hi, %s!':'¡Hola, %s!',
+    'Language':'Idioma','Pick equipment #':'Elige el # de equipo','Welcome back':'Bienvenido de nuevo',"Let's go":'¡Vamos!','Hi, %s!':'¡Hola, %s!',
     'Your medals':'Tus medallas','%s of %s':'%s de %s','Tap a medal to spin it.':'Toca una medalla para girarla.',
     'Earned %s':'Ganada el %s','Your first medal':'Tu primera medalla','Locked':'Bloqueada','Reach %s points':'Llega a %s puntos',
     'Drag to spin':'Arrastra para girar','New level!':'¡Nuevo nivel!','You are a %s!':'¡Eres %s!','Close':'Cerrar',
@@ -560,7 +559,7 @@
     });
     document.documentElement.lang=LANG;
   }
-  function updateLangToggle(){ document.querySelectorAll('.lang-toggle [data-lang]').forEach(function(b){ b.classList.toggle('lang-on', b.getAttribute('data-lang')===LANG); }); }   // header toggle + the sign-in card's toggle
+  function updateLangToggle(){ document.querySelectorAll('.lang-seg [data-lang]').forEach(function(b){ var on=b.getAttribute('data-lang')===LANG; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false'); }); document.querySelectorAll('.lang-toggle [data-lang]').forEach(function(b){ b.classList.toggle('lang-on', b.getAttribute('data-lang')===LANG); }); }   // header toggle + the sign-in card's toggle
   // Toggle language: flip LANG, re-skin static text + dates, re-render every JS-built view + any open sheet.
   function applyLang(){
     applyDateLang(); applyI18nStatic(); updateLangToggle();
@@ -2106,6 +2105,7 @@
           acctRow(t('Parent or guardian cell'), USER.pc)+
         '</div>'+
         resvSectionHtml()+
+        '<div class="acct-lang"><span class="acct-k">'+t('Language')+'</span><div class="lang-seg" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en"'+(LANG==='en'?' class="on"':'')+'>English</button><button type="button" data-lang="es"'+(LANG==='es'?' class="on"':'')+'>Español</button></div></div>'+
         '<div class="sheet-actions"><button type="button" class="btn ghost" id="acctEditBtn">'+t('Edit my info')+'</button><button type="button" class="btn" id="acctLogout">'+t('Log out')+'</button></div>';
       document.getElementById('acctEditBtn').onclick=function(){ acctEdit=true; renderAccount(); };
       rwWire(b);
@@ -2227,7 +2227,9 @@
   // ===== init =====
   // Language: wire the EN/ES toggle, then skin the page (static text + dates) for the stored choice.
   document.querySelectorAll('.lang-toggle [data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); }); });
-  document.querySelectorAll('.lang-globe').forEach(function(g){ g.addEventListener('click', function(){ setLang(LANG==='en'?'es':'en'); }); });   // every round globe (header + sign-in card) flips the language
+  document.querySelectorAll('.lang-globe').forEach(function(g){ g.addEventListener('click', function(){ setLang(LANG==='en'?'es':'en'); }); });
+  document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('.lang-seg [data-lang]'); if(b) setLang(b.getAttribute('data-lang')); });   // English / Español pickers (sign-in + profile)
+  updateLangToggle();   // every round globe (header + sign-in card) flips the language
   if(LANG==='es') applyDateLang();
   applyI18nStatic(); updateLangToggle();
   applyHolidayNotice();

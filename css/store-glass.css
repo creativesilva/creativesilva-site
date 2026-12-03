@@ -577,3 +577,23 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
   .sheet.detail .uw-pad{height:38px;}
 }
 .detail-title .nw{white-space:nowrap;}
+
+/* ---------- Header + language (Chris 2026-12-02) ----------
+   PVHS / RENTALS stacked and left-justified beside the logo on every screen; the language globe left the
+   header (students pick English or Español at sign-in, it is remembered, and they can switch in the profile). */
+.store-title,.store-nav .store-title{flex:0 1 auto;order:0;text-align:left;padding:0;overflow:visible;line-height:1;}
+.pt-g{display:inline-block;white-space:normal;width:min-content;line-height:1.02;letter-spacing:.14em;font-size:clamp(.82rem,1.3vw,1rem);}
+.store-nav .nav-right{margin-left:auto;}
+@media (max-width:720px){
+  .store-nav .wrap{flex-wrap:nowrap;padding-top:8px;padding-bottom:8px;}
+  .store-title,.store-nav .store-title{flex:0 1 auto;order:0;}
+  .pt-g{font-size:.86rem;letter-spacing:.12em;}
+}
+/* English / Español segmented picker */
+.lang-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:rgba(4,10,26,.45);border:1px solid var(--g-edge-soft);}
+.lang-seg button{height:36px;border:0;border-radius:999px;background:transparent;color:var(--g-muted);font-family:var(--font-head);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.78rem;cursor:pointer;}
+.lang-seg button.on{background:linear-gradient(135deg,#3ff0e0,#00b8b8);color:#04201f;box-shadow:0 4px 14px rgba(0,184,184,.35);}
+.gate-seg{max-width:260px;margin:0 auto 14px;}
+.acct-lang{display:grid;grid-template-columns:auto minmax(0,220px);justify-content:space-between;align-items:center;gap:12px;margin:12px 0 4px;padding:10px 12px;border-radius:var(--g-r-md);border:1px solid var(--g-edge-soft);background:rgba(4,10,26,.30);}
+/* course tag + lock tag centered over the product photo (Chris 2026-12-02) */
+.prod-img .prod-tag,.prod-img .prod-lockbadge{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;}
