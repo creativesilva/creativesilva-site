@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=34" />
-<link rel="stylesheet" href="/css/store-glass-7.css?v=3" />
+<link rel="stylesheet" href="/css/store-glass.css?v=35" />
+<link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
 </head>
@@ -1134,14 +1134,14 @@
               ? '<button type="button" class="btn sm block" disabled>'+t('None free for your dates')+'</button>'
               : '<button type="button" class="btn sm block prod-add" data-add="'+enc+'">'+t('Add to bag')+'</button>'));
     // Availability colour (Chris's framework): GREEN = all free, YELLOW = some reserved, RED = none free.
-    var stock = st ? '<div class="prod-stock'+(st.free<=0?' out':(st.free<st.total?' low':''))+'">'+st.free+' / '+st.total+' '+t('available')+'</div>' : '';
+    var stock = st ? '<div class="prod-stock'+(st.free<=0?' out':(st.free<st.total?' low':''))+'">'+st.free+' / '+st.total+' '+t('available')+'</div>' : '<div class="prod-stock prod-stock-empty" aria-hidden="true">&nbsp;</div>';   // empty slot keeps every card the same height
     var det=enc;
     var more = SPECS[it.name] ? '<button type="button" class="prod-details" data-detail="'+det+'">'+t('View details')+'</button>' : '';
     return '<div class="prod'+(showLocked?' locked':'')+'">'+
       '<div class="prod-img" data-detail="'+det+'"><img src="'+it.img+'" alt="" loading="lazy" />'+(it.tag&&!showLocked?'<span class="prod-tag">'+esc(t(it.tag))+'</span>':'')+(showLocked?'<span class="prod-lockbadge">'+esc(t(lockReason(it)))+'</span>':'')+'</div>'+
       '<div class="prod-titlewrap">'+
         // Kit subtitle is part of the title: same font, size and color, on its own second line (Chris 2026-12-02)
-        '<div class="prod-name" data-detail="'+det+'">'+esc(it.name).replace(/(\S*\d-\d\S*)/g,'<span class="nw">$1</span>')+(it.sub?'<span class="nw kit">'+esc(t(it.sub))+'</span>':'')+'</div>'+
+        '<div class="prod-name" data-detail="'+det+'">'+esc(it.name).replace(/(\S*\d-\d\S*)/g,'<span class="nw">$1</span>')+(it.sub?' <span class="nw kit">'+esc(t(it.sub))+'</span>':'')+'</div>'+
       '</div>'+ stock + more + btn + '</div>';   // "10-18mm" never splits across lines; a short kit subtitle sits right under the name
   }
   function wireCards(g){

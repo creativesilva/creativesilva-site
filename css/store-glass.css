@@ -602,3 +602,16 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 .store-nav .wrap{position:relative;}
 .store-title,.store-nav .store-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:1;}
 .store-title .pt-g{pointer-events:auto;}
+
+/* ---------- Universal product card size (Chris 2026-12-03, LOCKED) ----------
+   Every product card is the same height in every category and on every screen:
+   - the title always reserves exactly 2 lines (short names leave the second line empty),
+   - the availability line always reserves its slot (locked cards have no count, the space stays),
+   so photo, title, count, View details, and the button sit at the same spot on every card.
+   A kit name runs on ONE line with the model when the card is wide enough ("CANON EOS R50 3-LENS KIT"),
+   and stacks under it on narrow phone cards. */
+.prod{container-type:inline-size;}
+.prod-name{line-height:1.08;min-height:calc(2 * 1.08em);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.prod-stock-empty{visibility:hidden;}
+.prod-name .kit{display:inline;margin:0;}
+@container (max-width:220px){ .prod-name .kit{display:block;margin-top:4px;} .prod-name{min-height:calc(2 * 1.08em + 4px);} }

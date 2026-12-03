@@ -69,3 +69,36 @@ body:has(.sov.open) > :is(header,.store-notice,.store-hero,.holdbar,main,footer)
 .sheet{background:linear-gradient(to top,rgba(255,255,255,.15) 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,0) 50%), var(--sheet-glass), linear-gradient(rgba(8,16,36,.30),rgba(8,16,36,.30));}
 /* product cards: a gentle lift too (still no extra blur layers) */
 .prod{box-shadow:var(--g-shadow-sm), var(--g7-bevel), inset 0 -30px 32px -24px rgba(255,255,255,.14);}
+
+/* ---------- Tile 7 v3: EVERY surface + a glow you can see (Chris 2026-12-03: "I don't see the glow that the tiles emit") ----------
+   v2 put the ring on 4 surfaces but the product cards never got the light spill under them.
+   v3: one ring token, one glow token, applied to every glass piece a student touches. */
+:root{
+  --g7-ring:linear-gradient(145deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.30) 26%,rgba(255,255,255,.07) 52%,rgba(255,255,255,.18) 76%,rgba(255,255,255,.62) 100%);
+  --g7-lift:inset 0 -40px 40px -24px rgba(255,255,255,.24);
+  --g7-glow:0 22px 44px -16px rgba(150,228,255,.36);      /* the light each tile throws below itself */
+  --g7-glow-sm:0 10px 22px -10px rgba(150,228,255,.40);   /* same glow, sized for small buttons */
+}
+/* the big tiles: ring + lift + glow */
+.prod{box-shadow:var(--g-shadow-sm), var(--g7-bevel), var(--g7-lift), var(--g7-glow);}
+.catn,.store-hero .catn{box-shadow:var(--g-shadow-sm), var(--g7-bevel), var(--g7-lift), var(--g7-glow);}
+.catn.active,.store-hero .catn.active{box-shadow:inset 0 0 0 1px var(--g-teal-lt), 0 0 22px rgba(63,240,224,.40), var(--g7-bevel), var(--g7-lift), var(--g7-glow);}
+.hero-top .datebar{box-shadow:var(--g-shadow-sm), var(--g7-bevel), var(--g7-lift), var(--g7-glow);}
+.sheet{box-shadow:var(--g-shadow-lg), var(--g7-bevel), var(--g7-lift), var(--g7-glow);}
+@media (max-width:720px){
+  .hero-top .catnav .catn{box-shadow:var(--g7-bevel), var(--g7-lift), var(--g7-glow-sm);}
+  .hero-top .catnav .catn.active{box-shadow:inset 0 0 0 1px var(--g-teal-lt), 0 0 20px rgba(63,240,224,.40), var(--g7-bevel), var(--g7-lift), var(--g7-glow-sm);}
+}
+/* small glass pieces that were missing it: header buttons, menu, toast, language picker */
+.nav-burger,.lang-seg{position:relative;}
+.prod::after,.catn::after,.hero-top .datebar::after,.sheet::after,
+.nav-burger::after,.acct-btn::after,.cart-btn::after,.navmenu::after,.toast::after,.lang-seg::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:2.5px;pointer-events:none;z-index:3;background:var(--g7-ring);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);}
+.nav-burger::after,.acct-btn::after,.cart-btn::after,.lang-seg::after{padding:1.5px;}   /* thinner ring on small buttons */
+.nav-burger,.acct-btn,.cart-btn{box-shadow:var(--g7-bevel), inset 0 -14px 16px -12px rgba(255,255,255,.20), var(--g7-glow-sm);}
+.navmenu,.toast{box-shadow:var(--g-shadow-lg), var(--g7-bevel), var(--g7-lift), var(--g7-glow);}
+/* the date cards inside the date tile: lift only (the parent tile carries the ring, so no ring-inside-a-ring) */
+.datecard{box-shadow:var(--g7-bevel), inset 0 -22px 22px -18px rgba(255,255,255,.16);}
+/* header bar: a lit bottom edge so it reads as the same glass */
+.store-nav{box-shadow:inset 0 -1px 0 rgba(255,255,255,.16), 0 12px 28px -18px rgba(150,228,255,.30);}
