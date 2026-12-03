@@ -60,11 +60,13 @@
   .shade{position:fixed;z-index:198;pointer-events:none;
     background:radial-gradient(50% 50% at 50% 55%,rgba(20,0,30,.42) 0%,rgba(20,0,30,.18) 55%,rgba(20,0,30,0) 100%);}
   .pool{position:fixed;z-index:199;pointer-events:none;
-    -webkit-backdrop-filter:blur(30px) brightness(2.3) saturate(2.1);backdrop-filter:blur(30px) brightness(2.3) saturate(2.1);
-    -webkit-mask:radial-gradient(50% 50% at 50% 30%,#000 0%,rgba(0,0,0,.6) 45%,transparent 100%);mask:radial-gradient(50% 50% at 50% 30%,#000 0%,rgba(0,0,0,.6) 45%,transparent 100%);}
+    -webkit-backdrop-filter:blur(40px) brightness(1.45) saturate(1.45);backdrop-filter:blur(40px) brightness(1.45) saturate(1.45);
+    -webkit-mask:radial-gradient(44% 42% at 50% 40%,#000 0%,rgba(0,0,0,.72) 22%,rgba(0,0,0,.42) 46%,rgba(0,0,0,.18) 68%,rgba(0,0,0,.05) 86%,transparent 100%);
+            mask:radial-gradient(44% 42% at 50% 40%,#000 0%,rgba(0,0,0,.72) 22%,rgba(0,0,0,.42) 46%,rgba(0,0,0,.18) 68%,rgba(0,0,0,.05) 86%,transparent 100%);}
   .amp{position:fixed;z-index:256;border-radius:40px;pointer-events:none;
-    -webkit-backdrop-filter:brightness(1.9) saturate(1.5);backdrop-filter:brightness(1.9) saturate(1.5);
-    -webkit-mask:linear-gradient(to bottom,transparent 30%,rgba(0,0,0,.55) 62%,#000 100%);mask:linear-gradient(to bottom,transparent 30%,rgba(0,0,0,.55) 62%,#000 100%);}
+    -webkit-backdrop-filter:brightness(1.3) saturate(1.25);backdrop-filter:brightness(1.3) saturate(1.25);
+    -webkit-mask:linear-gradient(to bottom,transparent 38%,rgba(0,0,0,.12) 55%,rgba(0,0,0,.38) 72%,rgba(0,0,0,.72) 88%,#000 100%);
+            mask:linear-gradient(to bottom,transparent 38%,rgba(0,0,0,.12) 55%,rgba(0,0,0,.38) 72%,rgba(0,0,0,.72) 88%,#000 100%);}
   /* Drag handles: one invisible layer on top of each tile */
   .handle{position:fixed;z-index:300;border-radius:40px;cursor:grab;touch-action:none;}
   .handle.dragging{cursor:grabbing;}
@@ -120,7 +122,7 @@
     function place(t, x, y){
       t.x = x; t.y = y;
       t.els.forEach(function(e){ if (e.classList.contains('shade')) { e.style.left=(x-30)+'px'; e.style.top=(y-26)+'px'; e.style.width=(S+60)+'px'; e.style.height=Math.round(S*0.75)+'px'; }
-        else if (e.classList.contains('pool')) { e.style.left=(x-50)+'px'; e.style.top=(y+Math.round(S*0.5))+'px'; e.style.width=(S+100)+'px'; e.style.height=Math.round(S*1.0)+'px'; }
+        else if (e.classList.contains('pool')) { e.style.left=(x-90)+'px'; e.style.top=(y+Math.round(S*0.45))+'px'; e.style.width=(S+180)+'px'; e.style.height=Math.round(S*1.3)+'px'; }
         else if (e.classList.contains('glow-halo')) { var m=40; e.style.left=(x-m)+'px'; e.style.top=(y-10)+'px'; e.style.width=(S+2*m)+'px'; e.style.height=(S+80)+'px'; } else box(e, x, y); }); box(t.handle, x, y);
       var cw = S + GAP - 8; t.cap.style.width = cw+'px'; t.cap.style.left = Math.round(x + S/2 - cw/2)+'px'; t.cap.style.top = (y + S + 44)+'px';
       if (t.glass) t.glass.moveTo(x, y);
