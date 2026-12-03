@@ -18,7 +18,7 @@
   .label{position:fixed;left:0;right:0;text-align:center;color:#fff;font-weight:700;z-index:400;text-shadow:0 1px 6px rgba(0,0,0,.35);}
   .label.top{top:24px;font-size:20px;}
   .label.bot{bottom:20px;font-size:13px;font-weight:500;opacity:.9;}
-  .cap{position:fixed;color:#fff;font-size:13px;font-weight:700;z-index:400;width:190px;box-sizing:border-box;text-align:center;line-height:1.3;background:rgba(40,8,60,.55);padding:6px 8px;border-radius:10px;
+  .cap{position:fixed;color:#fff;font-size:13px;font-weight:700;z-index:400;width:214px;box-sizing:border-box;text-align:center;line-height:1.3;background:rgba(40,8,60,.55);padding:6px 8px;border-radius:10px;
     text-shadow:0 1px 6px rgba(0,0,0,.35);}
   .cap span{display:block;font-weight:500;opacity:.85;font-size:12px;}
 
@@ -46,35 +46,46 @@
     box-shadow:inset 0 0 14px rgba(255,255,255,.10);}
   .bevel-line::after{content:"";position:absolute;inset:3px;border-radius:37px;
     border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 6px rgba(0,0,0,.08);}
+
+  /* 6. Glow from the surroundings: the halo blooms whatever colors sit behind the tile,
+     and the core brightens the tile's own colors (no fixed color). */
+  .glow-halo{position:fixed;z-index:199;pointer-events:none;border-radius:80px;
+    -webkit-backdrop-filter:blur(34px) brightness(2.1) saturate(2.2);backdrop-filter:blur(34px) brightness(2.1) saturate(2.2);
+    -webkit-mask:radial-gradient(52% 42% at 50% 80%,#000 0%,rgba(0,0,0,.65) 45%,transparent 100%);mask:radial-gradient(52% 42% at 50% 80%,#000 0%,rgba(0,0,0,.65) 45%,transparent 100%);}
+  .glow-core{position:fixed;z-index:255;border-radius:40px;pointer-events:none;mix-blend-mode:overlay;
+    background:radial-gradient(120% 70% at 50% 108%,rgba(255,255,255,1) 0%,rgba(255,255,255,.7) 35%,rgba(255,255,255,.2) 62%,rgba(255,255,255,0) 80%);}
+  .glow-core::after{content:"";position:absolute;inset:0;border-radius:inherit;mix-blend-mode:screen;
+    background:radial-gradient(110% 58% at 50% 106%,rgba(255,255,255,.5) 0%,rgba(255,255,255,.15) 45%,rgba(255,255,255,0) 72%);}
+  /* Drag handles: one invisible layer on top of each tile */
+  .handle{position:fixed;z-index:300;border-radius:40px;cursor:grab;touch-action:none;}
+  .handle.dragging{cursor:grabbing;}
 </style>
 </head>
 <body>
   <div id="scene"><div class="word">GLASS</div></div>
-  <div class="label top">Liquid Glass Test</div>
-
-  <div class="css-glass" id="t1"></div>
-  <div class="slab" id="t3"></div>
-  <div class="bevel" id="b3"></div><div class="bevel-line" id="l3"></div>
-  <div class="bevel" id="b4"></div><div class="bevel-line" id="l4"></div>
-  <div class="bevel" id="b5"></div><div class="bevel-line" id="l5"></div>
-
-  <div class="cap" id="c1">1. Frosted<span>what we use now</span></div>
-  <div class="cap" id="c2">2. Liquid<span>bends the edges</span></div>
-  <div class="cap" id="c3">3. Thin edge<span>frost + thin bevel rim</span></div>
-  <div class="cap" id="c4">4. All combined<span>heavy frost + bend + bevel</span></div>
-  <div class="cap" id="c5">5. All combined, clearer<span>light frost + strong bend + bevel</span></div>
+  <div class="label top">Liquid Glass Test &middot; drag any tile</div>
+  <div id="layers"></div>
   <div class="label bot" id="status">Loading...</div>
 
   <script src="/js/vendor/liquid-glass-0.1.0.min.js"></script>
   <script>
   (function(){
-    var S = 170, GAP = 44, status = document.getElementById('status'), lg2 = null, lg4 = null, lg5 = null;
-    var N = 5;
-    function spots(){
+    var S = 170, GAP = 44, status = document.getElementById('status'), scene = document.getElementById('scene');
+    var layersEl = document.getElementById('layers');
+    // Each tile: which layers it uses and its liquid settings (null = no bend)
+    var TILES = [
+      {name:'1. Frosted', sub:'what we use now', css:'css-glass'},
+      {name:'2. Liquid', sub:'bends the edges', lg:{scale:46, depth:40, chroma:0.1, blur:0, glow:0.18, edge:0.7, tint:0.06}},
+      {name:'3. Thin edge', sub:'frost + thin bevel rim', css:'slab', bevel:true},
+      {name:'4. All combined', sub:'heavy frost + bend + bevel', bevel:true, lg:{scale:40, depth:34, curvature:2.6, chroma:0.06, blur:12, glow:0.12, edge:0.3, tint:0.10}},
+      {name:'5. All combined, clearer', sub:'light frost + strong bend + bevel', bevel:true, lg:{scale:62, depth:42, curvature:2.4, chroma:0.08, blur:5, glow:0.14, edge:0.3, tint:0.08}},
+      {name:'6. Glowing glass', sub:'bottom glows with the colors behind it', bevel:true, glow:true, lg:{scale:56, depth:40, curvature:2.4, chroma:0.06, blur:8, edge:0.35, tint:0.10, glow:0.35}}
+    ];
+    var N = TILES.length;
+    function home(){
       var W = window.innerWidth, H = window.innerHeight, out = [];
       var cols = Math.max(1, Math.min(N, Math.floor((W - 40 + GAP) / (S + GAP))));
-      var rows = Math.ceil(N / cols), rowH = S + GAP + 40;
-      var y0 = (H - (rows*rowH - GAP - 40 + 40)) / 2;
+      var rows = Math.ceil(N / cols), rowH = S + GAP + 40, y0 = (H - rows*rowH + GAP) / 2;
       for (var i=0;i<N;i++){
         var r = Math.floor(i/cols), inRow = Math.min(cols, N - r*cols), c = i - r*cols;
         var x0 = (W - (inRow*S + (inRow-1)*GAP)) / 2;
@@ -82,34 +93,61 @@
       }
       return out;
     }
-    function put(id, p){ var e=document.getElementById(id); e.style.left=p.x+'px'; e.style.top=p.y+'px'; e.style.width=S+'px'; e.style.height=S+'px'; }
-    function cap(id, p){ var e=document.getElementById(id); e.style.left=(p.x + S/2 - 95)+'px'; e.style.top=(p.y + S + 14)+'px'; }
-    function layout(){
-      var s = spots();
-      put('t1', s[0]); put('t3', s[2]);
-      put('b3', s[2]); put('l3', s[2]); put('b4', s[3]); put('l4', s[3]); put('b5', s[4]); put('l5', s[4]);
-      cap('c1', s[0]); cap('c2', s[1]); cap('c3', s[2]); cap('c4', s[3]); cap('c5', s[4]);
-      return s;
+    function mk(cls){ var d=document.createElement('div'); d.className=cls; layersEl.appendChild(d); return d; }
+    function box(e, x, y){ e.style.left=x+'px'; e.style.top=y+'px'; e.style.width=S+'px'; e.style.height=S+'px'; }
+    var ok = 0, fails = [];
+    TILES.forEach(function(t, i){
+      t.els = [];
+      if (t.glow) t.els.push(mk('glow-halo'));
+      if (t.css) t.els.push(mk(t.css));
+      if (t.glow) t.els.push(mk('glow-core'));
+      if (t.bevel) { t.els.push(mk('bevel')); t.els.push(mk('bevel-line')); }
+      t.cap = mk('cap'); t.cap.innerHTML = t.name + '<span>' + t.sub + '</span>';
+      t.handle = mk('handle');
+    });
+    function place(t, x, y){
+      t.x = x; t.y = y;
+      t.els.forEach(function(e){ if (e.classList.contains('glow-halo')) { var m=40; e.style.left=(x-m)+'px'; e.style.top=(y-10)+'px'; e.style.width=(S+2*m)+'px'; e.style.height=(S+80)+'px'; } else box(e, x, y); }); box(t.handle, x, y);
+      t.cap.style.left = (x + S/2 - 107)+'px'; t.cap.style.top = (y + S + (t.glow ? 58 : 14))+'px';
+      if (t.glass) t.glass.moveTo(x, y);
     }
-    var s = layout(), scene = document.getElementById('scene');
-    try {
-      lg2 = new window.LiquidGlass({ background:scene, width:S, height:S, radius:40, x:s[1].x, y:s[1].y,
-        zIndex:200, draggable:false, scale:46, depth:40, chroma:0.1, blur:0, glow:0.18, edge:0.7, tint:0.06 });
-      lg4 = new window.LiquidGlass({ background:scene, width:S, height:S, radius:40, x:s[3].x, y:s[3].y,
-        zIndex:200, draggable:false, scale:40, depth:34, curvature:2.6, chroma:0.06, blur:12, glow:0.12, edge:0.3, tint:0.10 });
-      lg5 = new window.LiquidGlass({ background:scene, width:S, height:S, radius:40, x:s[4].x, y:s[4].y,
-        zIndex:200, draggable:false, scale:62, depth:42, curvature:2.4, chroma:0.08, blur:5, glow:0.14, edge:0.3, tint:0.08 });
-      status.textContent = 'All 5 loaded. Browser: ' + (/Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent) ? 'Safari' : 'Chrome or other');
-      document.documentElement.setAttribute('data-lg','ok');
-    } catch (e) {
-      status.textContent = 'Liquid glass failed to load: ' + e.message;
-      document.documentElement.setAttribute('data-lg','fail');
-    }
-    var t; window.addEventListener('resize', function(){ clearTimeout(t); t=setTimeout(function(){
-      var n = layout();
-      if (lg2) { lg2.moveTo(n[1].x, n[1].y); lg2.refresh(); }
-      if (lg4) { lg4.moveTo(n[3].x, n[3].y); lg4.refresh(); }
-      if (lg5) { lg5.moveTo(n[4].x, n[4].y); lg5.refresh(); }
+    var h = home();
+    TILES.forEach(function(t, i){
+      if (t.lg) {
+        try {
+          var o = {background:scene, width:S, height:S, radius:40, x:h[i].x, y:h[i].y, zIndex:200, draggable:false};
+          for (var k in t.lg) o[k] = t.lg[k];
+          t.glass = new window.LiquidGlass(o); ok++;
+        } catch (e) { fails.push(t.name + ': ' + e.message); }
+      }
+      place(t, h[i].x, h[i].y);
+    });
+    status.textContent = fails.length ? ('Some failed: ' + fails.join('; ')) :
+      ('All ' + N + ' loaded. Drag any tile. Browser: ' + (/Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent) ? 'Safari' : 'Chrome or other'));
+    document.documentElement.setAttribute('data-lg', fails.length ? 'fail' : 'ok');
+
+    // Drag: move every layer of the tile together; bring it to the front while dragging
+    var top = 0;
+    TILES.forEach(function(t){
+      var sx, sy, ox, oy, raf = 0, nx, ny;
+      t.handle.addEventListener('pointerdown', function(ev){
+        ev.preventDefault(); t.handle.setPointerCapture(ev.pointerId); t.handle.classList.add('dragging');
+        sx = ev.clientX; sy = ev.clientY; ox = t.x; oy = t.y;
+        top += 10; var z = 500 + top;
+        t.els.forEach(function(e, j){ e.style.zIndex = e.classList.contains('glow-halo') ? z : z + 3 + j; });
+        t.handle.style.zIndex = z + 9; t.cap.style.zIndex = z + 9;
+        if (t.glass) { t.glass.lensEl.style.zIndex = z + 1; t.glass.glassEl.style.zIndex = z + 2; }
+      });
+      t.handle.addEventListener('pointermove', function(ev){
+        if (!t.handle.hasPointerCapture(ev.pointerId)) return;
+        nx = ox + ev.clientX - sx; ny = oy + ev.clientY - sy;
+        if (!raf) raf = requestAnimationFrame(function(){ raf = 0; place(t, nx, ny); });
+      });
+      function end(ev){ if (t.handle.hasPointerCapture(ev.pointerId)) t.handle.releasePointerCapture(ev.pointerId); t.handle.classList.remove('dragging'); }
+      t.handle.addEventListener('pointerup', end); t.handle.addEventListener('pointercancel', end);
+    });
+    var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt=setTimeout(function(){
+      var n = home(); TILES.forEach(function(t, i){ place(t, n[i].x, n[i].y); if (t.glass) t.glass.refresh(); });
     }, 120); });
   })();
   </script>
