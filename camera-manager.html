@@ -3845,7 +3845,7 @@
       var _rb=(window.__vipBoard||[]).filter(function(x){ return String(x.student_id)===String(sid); })[0]||{points:0,vip:0,on_time:0,late:0};
       var _LV=[['rookie','Rookie',0],['shutterbug','Shutterbug',100],['storyteller','Storyteller',250],['imagemaker','Image Maker',450],['timestopper','Time Stopper',700],['lightwriter','Light Writer',1000]], _li=0;
       for(var _i=0;_i<_LV.length;_i++){ if(_rb.points>=_LV[_i][2]) _li=_i; }
-      var _lk=_LV[_li][0], _img='/assets/images/store/medals/medal-'+_lk+((_lk==='lightwriter'||_lk==='timestopper')?'-v2':'-v1')+'.webp';
+      var _lk=_LV[_li][0], _img='/assets/images/store/medals/medal-'+_lk+'-'+({lightwriter:'v3',timestopper:'v2'}[_lk]||'v1')+'.webp';
       h+='<div class="stu-sec"><div class="stu-sec-h">Rewards</div><div class="stu-rw"><img src="'+_img+'" alt="">'+
          '<div><div class="stu-rw-l">'+_LV[_li][1]+'</div><div class="stu-rw-p">'+_rb.points+' points &middot; '+_rb.on_time+' on time &middot; '+_rb.late+' late</div></div>'+
          (_rb.vip?'<span class="vip-chip" style="font-size:.7rem;padding:4px 10px">VIP &times;'+_rb.vip+'</span>':'<span class="muted" style="font-size:.72rem">No VIP Pass</span>')+'</div></div>';
