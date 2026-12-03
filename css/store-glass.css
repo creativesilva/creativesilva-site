@@ -390,6 +390,10 @@ body{overflow-x:clip;}
 
 /* ---------- product tiles: center the content (mobile + desktop), per Chris 2026-11-06 ---------- */
 .prod{align-items:center;text-align:center;}
+/* Safari fix (Chris 2026-12-02): with align-items:center the photo box had no set width, so Safari
+   shrank it to its content and the photos collapsed to tiny icons. Lock it to the full card width. */
+.prod-img{width:100%;align-self:stretch;flex:0 0 auto;}
+.prod-img img{width:88%;height:88%;max-width:88%;max-height:88%;object-fit:contain;}
 .prod-name{text-align:center;}
 .prod-details{align-self:center;}
 
