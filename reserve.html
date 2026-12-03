@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=21" />
+<link rel="stylesheet" href="/css/store-glass.css?v=22" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
 </head>
@@ -1117,8 +1117,8 @@
     return '<div class="prod'+(showLocked?' locked':'')+'">'+
       '<div class="prod-img" data-detail="'+det+'"><img src="'+it.img+'" alt="" loading="lazy" />'+(it.tag&&!showLocked?'<span class="prod-tag">'+esc(t(it.tag))+'</span>':'')+(showLocked?'<span class="prod-lockbadge">'+esc(t(lockReason(it)))+'</span>':'')+'</div>'+
       '<div class="prod-titlewrap">'+
-        '<div class="prod-name" data-detail="'+det+'">'+esc(it.name).replace(/(\S*\d-\d\S*)/g,'<span class="nw">$1</span>')+'</div>'+
-        (it.sub?'<div class="prod-sub" data-detail="'+det+'">'+esc(t(it.sub))+'</div>':'')+
+        // Kit subtitle is part of the title: same font, size and color, on its own second line (Chris 2026-12-02)
+        '<div class="prod-name" data-detail="'+det+'">'+esc(it.name).replace(/(\S*\d-\d\S*)/g,'<span class="nw">$1</span>')+(it.sub?'<br><span class="nw">'+esc(t(it.sub))+'</span>':'')+'</div>'+
       '</div>'+ stock + more + btn + '</div>';   // "10-18mm" never splits across lines; a short kit subtitle sits right under the name
   }
   function wireCards(g){
@@ -1143,7 +1143,7 @@
     var selector = all.length ? ('<div class="unit-pick"><div class="unit-pick-lab">'+selLab+(free.length?'':t(' &middot; none free for your dates'))+'</div>'+wheel+'</div>') : '';
     // Specs live in a collapsed accordion (tap to expand) so the card stays compact and the picker + Add button show without scrolling.
     var specAcc = (sp && rows) ? '<details class="spec-acc"><summary class="spec-sum"><span class="bar"></span><span>'+t('Specs')+'</span><span class="hiw-chev" aria-hidden="true"></span></summary><div class="spec-list">'+rows+'</div></details>' : '';
-    return { html: img+'<h2 class="detail-title">'+esc(name)+'</h2>'+(sp?'<p class="detail-blurb">'+t(sp.blurb)+'</p>':'')+specAcc+selector, free: free.length };
+    return { html: img+'<h2 class="detail-title">'+esc(name)+(it&&it.sub?' '+esc(t(it.sub)):'')+'</h2>'+(sp?'<p class="detail-blurb">'+t(sp.blurb)+'</p>':'')+specAcc+selector, free: free.length };
   }
   function wireUnitWheel(scope){
     var sc=scope.querySelector('[data-uw]'); if(!sc) return;
@@ -1151,10 +1151,12 @@
       sc.querySelectorAll('.uw-item').forEach(function(it){ var ir=it.getBoundingClientRect(), d=Math.abs((ir.top+ir.height/2)-cy); if(d<bd){ bd=d; best=it; } }); return best; }
     function mark(){ var b=centered(); sc.querySelectorAll('.uw-item').forEach(function(it){ it.classList.toggle('on', it===b); }); if(b) detailUnit=b.getAttribute('data-u'); return b; }
     var realign=false;
-    sc.querySelectorAll('.uw-item').forEach(function(it){ it.onclick=function(){ realign=true; it.scrollIntoView({block:'center',behavior:'smooth'}); clearTimeout(sc._t); sc._t=setTimeout(function(){ realign=false; mark(); },260); }; });
+    // Scroll ONLY the wheel. scrollIntoView also scrolled the sheet and the page, which made the pop-up jump in Safari (fixed 2026-12-02).
+    function centerTo(el, smooth){ var top=el.offsetTop-(sc.clientHeight-el.offsetHeight)/2; if(sc.scrollTo) sc.scrollTo({top:top, behavior:smooth?'smooth':'auto'}); else sc.scrollTop=top; }
+    sc.querySelectorAll('.uw-item').forEach(function(it){ it.onclick=function(){ realign=true; centerTo(it, true); clearTimeout(sc._t); sc._t=setTimeout(function(){ realign=false; mark(); },260); }; });
     sc.onscroll=function(){ if(realign) return; clearTimeout(sc._t); sc._t=setTimeout(mark,80); };
     var want=sc.querySelector('.uw-item[data-u="'+String(detailUnit||'').replace(/["\\]/g,'')+'"]')||sc.querySelector('.uw-item');
-    setTimeout(function(){ if(want) want.scrollIntoView({block:'center'}); setTimeout(mark,60); },20);
+    setTimeout(function(){ if(want) centerTo(want, false); setTimeout(mark,60); },20);
   }
   // fromBag: opened from the Equipment Bag to change a unit -> Save updates the unit and returns to the bag.
   // fromCalDay: opened from the calendar day panel (day already chosen) -> Add skips the day-picker step.

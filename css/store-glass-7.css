@@ -41,3 +41,15 @@
   .hero-top .catnav .catn{box-shadow:var(--g7-bevel), var(--g7-lift);}
   .hero-top .catnav .catn.active{box-shadow:inset 0 0 0 1px var(--g-teal-lt), 0 0 20px rgba(63,240,224,.38), var(--g7-bevel), var(--g7-lift);}
 }
+
+/* ---------- Pop-ups (Chris 2026-12-02): see the store through them ----------
+   The overlay no longer frosts the page heavily. The page itself gets a light blur (about 15% of
+   the old 14px), and the pop-up card does the frosting, so it picks up the colors behind it
+   instead of sitting there as an opaque navy box. (Blur does not nest, so the overlay must not
+   blur too, or the card would have nothing to frost.) */
+.sov{background:rgba(4,8,20,.26);backdrop-filter:none;-webkit-backdrop-filter:none;}
+body:has(.sov.open) > :is(header,.store-notice,.store-hero,.holdbar,main,footer){filter:blur(2.5px);}
+.sheet{background:var(--sheet-glass), linear-gradient(rgba(8,16,36,.30),rgba(8,16,36,.30));
+  backdrop-filter:blur(22px) saturate(165%) brightness(1.06);-webkit-backdrop-filter:blur(22px) saturate(165%) brightness(1.06);
+  border-color:var(--g7-edge);box-shadow:var(--g-shadow-lg), var(--g7-bevel), var(--g7-lift), var(--g7-under);}
+.detail-img{background:radial-gradient(circle at 50% 46%, rgba(255,255,255,.10), transparent 64%), rgba(4,10,26,.16);}
