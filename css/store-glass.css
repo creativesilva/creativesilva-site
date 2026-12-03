@@ -598,3 +598,7 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 /* course tag + lock tag centered over the product photo (Chris 2026-12-02) */
 .prod-img .prod-tag,.prod-img .prod-lockbadge{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;}
 .pt-g{text-align:center;}   /* PVHS / RENTALS: the two stacked words centered on each other (Chris 2026-12-02) */
+/* PVHS / RENTALS sits in the exact center of the header bar, not beside the logo (Chris 2026-12-02) */
+.store-nav .wrap{position:relative;}
+.store-title,.store-nav .store-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:1;}
+.store-title .pt-g{pointer-events:auto;}
