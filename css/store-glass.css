@@ -625,3 +625,99 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 .dv-dayrow{position:relative;align-self:stretch;}
 .dv-dayrow .dv-days{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);line-height:1;}
 @media (min-width:721px){ .dv-dayrow .dv-days{transform:translateY(calc(-50% - 1px));} }   /* optical nudge, measured: lines the number's ink up with the dates */
+
+/* ---------- My Rewards + VIP Pass (Chris 2026-12-03) ----------
+   Profile shows one adidas-style points banner; tapping it opens the My Rewards sheet
+   (points band, level, VIP card that flips, next-pass progress, How to Earn / Levels tabs, medals). */
+.rw-banner{display:grid;grid-template-columns:48px minmax(0,1fr) auto 18px;align-items:center;gap:12px;width:100%;margin:12px 0 4px;
+  padding:10px 14px;border-radius:var(--g-r-md);border:1px solid rgba(63,240,224,.35);cursor:pointer;text-align:left;color:#fff;font:inherit;
+  background:linear-gradient(100deg,rgba(0,116,116,.55),rgba(0,87,87,.35) 60%,rgba(123,92,255,.25));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 24px -14px rgba(63,240,224,.45);}
+.rw-banner:hover{border-color:var(--g-teal-lt);}
+.rw-banner-m{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));}
+.rw-banner-tx{display:flex;flex-direction:column;min-width:0;}
+.rw-banner-p{font-family:var(--font-head);font-weight:700;font-size:1.35rem;letter-spacing:.04em;line-height:1.05;white-space:nowrap;}
+.rw-banner-l{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rw-banner-vip{font-family:var(--font-head);font-weight:700;font-size:.78rem;letter-spacing:.1em;padding:5px 9px;border-radius:999px;color:#1a1200;
+  background:linear-gradient(135deg,#fff1b8,#f5c542 40%,#b8860b);box-shadow:0 0 12px rgba(245,197,66,.45);}
+.rw-banner-go{font-size:1.2rem;color:rgba(255,255,255,.8);}
+
+.rw-sheet{max-width:560px;}
+#rewardsBody h2{margin-bottom:10px;}
+.rw-pbar{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;padding:12px 16px;border-radius:var(--g-r-md);
+  background:linear-gradient(100deg,rgba(0,116,116,.6),rgba(0,87,87,.4));border:1px solid rgba(63,240,224,.3);}
+.rw-pbar-n{font-family:var(--font-head);font-weight:700;font-size:2rem;line-height:1;letter-spacing:.03em;}
+.rw-pbar-l{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.78);}
+.vip-h{margin-top:18px;}
+.vip-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px;}
+
+/* the card: credit-card ratio, tap to flip */
+.vip-card{position:relative;width:min(100%,360px);aspect-ratio:1000/616;container-type:inline-size;border:0;padding:0;background:none;cursor:pointer;perspective:1200px;-webkit-tap-highlight-color:transparent;}
+.vip-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1);}
+.vip-card.flipped .vip-inner{transform:rotateY(180deg);}
+.vip-face{position:absolute;inset:0;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;transform:translateZ(3.4px);}
+.vip-back{transform:rotateY(180deg) translateZ(3.4px);}
+/* gold thickness: stacked rounded slices between the faces, only seen mid-turn */
+.vip-edge{position:absolute;inset:1.6% 1.4%;border-radius:5.4%/8.8%;background:linear-gradient(90deg,#8a6510,#f5c542 30%,#fff1b8 50%,#f5c542 70%,#8a6510);}
+/* engraved gold text on the back: the student's name in the black band, expiry under it */
+.vip-name,.vip-valid{position:absolute;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#fff3c4,#f5c542 50%,#a8770c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.8));}
+.vip-name{left:8%;right:8%;top:17%;height:13%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:5.2cqw;letter-spacing:.16em;padding-left:.16em;}
+.vip-valid{left:8%;right:8%;top:35%;text-align:center;font-size:3cqw;letter-spacing:.14em;}
+.vip-valid small{font-size:.72em;letter-spacing:.18em;opacity:.85;}
+.vip-face img{width:100%;height:100%;object-fit:fill;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(245,197,66,.22));}
+.vip-card.locked{cursor:default;}
+.vip-card.locked .vip-face,.vip-card.locked .vip-edge{filter:grayscale(.85) brightness(.55);}
+.vip-lock{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(4,10,26,.7);border:1px solid rgba(255,255,255,.3);}
+.vip-lock::before{content:"";position:absolute;left:15px;top:20px;width:16px;height:13px;border-radius:3px;background:#fff;}
+.vip-lock::after{content:"";position:absolute;left:18px;top:11px;width:10px;height:12px;border:2px solid #fff;border-bottom:0;border-radius:7px 7px 0 0;}
+/* CSS stand-in card (until V.E.R.A.'s art lands): black enamel, gold edge, chip, gold type */
+.vipc-css{position:absolute;inset:0;border-radius:16px;overflow:hidden;
+  background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.14),transparent 50%),repeating-linear-gradient(115deg,rgba(245,197,66,.035) 0 2px,transparent 2px 14px),linear-gradient(160deg,#1b1b1f,#050506 70%);
+  border:2.5px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2.5px #c9a227,inset 0 1px 0 rgba(255,255,255,.25),0 16px 28px -10px rgba(0,0,0,.7),0 0 24px rgba(245,197,66,.25);}
+.vipc-chip{position:absolute;left:9%;top:36%;width:15%;aspect-ratio:1.3;border-radius:5px;background:linear-gradient(135deg,#fff3c4,#d4a62a 45%,#8a6510);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);}
+.vipc-t,.vipc-b{position:absolute;font-family:var(--font-head);font-weight:700;letter-spacing:.12em;
+  background:linear-gradient(180deg,#fff6cf,#f5c542 45%,#a8770c);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.vipc-t{right:8%;top:30%;font-size:clamp(1.6rem,7.4vw,2.35rem);}
+.vipc-s{position:absolute;right:8%;top:58%;font-size:.62rem;letter-spacing:.24em;color:#d9b54a;font-weight:700;}
+.vipc-stripe{position:absolute;left:0;right:0;top:14%;height:20%;background:linear-gradient(180deg,#000,#16161a);}
+.vipc-b{left:0;right:0;bottom:12%;text-align:center;font-size:.85rem;letter-spacing:.3em;}
+.vip-count{font-family:var(--font-head);font-weight:700;font-size:1.05rem;letter-spacing:.06em;color:#ffd166;text-transform:uppercase;}
+.vip-hint{font-size:.74rem;color:rgba(255,255,255,.6);}
+.vip-next{margin-top:12px;padding:12px 14px;border-radius:var(--g-r-md);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);}
+.vip-next-tx{display:flex;align-items:center;gap:9px;font-size:.86rem;font-weight:600;}
+.vip-next .rw-bar span{background:linear-gradient(90deg,#b8860b,#f5c542 60%,#fff1b8);box-shadow:0 0 10px rgba(245,197,66,.5);}
+.vip-next.full{color:#ffd166;font-weight:600;font-size:.86rem;background:rgba(245,179,1,.10);border-color:rgba(245,179,1,.35);}
+.vip-lk{position:relative;flex:0 0 14px;width:14px;height:12px;margin-top:5px;border-radius:2px;background:rgba(255,255,255,.75);}
+.vip-lk::before{content:"";position:absolute;left:3px;top:-7px;width:8px;height:8px;border:2px solid rgba(255,255,255,.75);border-bottom:0;border-radius:6px 6px 0 0;box-sizing:border-box;}
+.vip-exp{margin-top:8px;font-size:.76rem;color:rgba(255,255,255,.62);text-align:center;}
+/* adidas-style tabs */
+.rw-tabs{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-bottom:1px solid rgba(255,255,255,.14);}
+.rw-tabs button{background:none;border:0;padding:12px 4px;color:rgba(255,255,255,.62);font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;}
+.rw-tabs button.on{color:#fff;border-bottom-color:var(--g-teal-lt);}
+.rw-tab{padding-top:12px;}
+.rw-earn{display:flex;flex-direction:column;gap:8px;}
+.rw-er{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:11px 14px;border-radius:var(--g-r-md);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);font-size:.88rem;}
+.rw-er b{font-family:var(--font-head);letter-spacing:.06em;color:#62e6a0;font-size:1rem;}
+.rw-er b.zero{color:#ff9d62;} .rw-er b.gold{color:#ffd166;}
+.rw-rules{margin:12px 0 0;padding-left:18px;font-size:.84rem;line-height:1.45;color:rgba(255,255,255,.82);}
+.rw-rules li{margin:4px 0;}
+.rw-levels{width:100%;border-collapse:collapse;font-size:.88rem;}
+.rw-levels th{text-align:left;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6);padding:6px 8px;}
+.rw-levels th:last-child,.rw-levels td:last-child{text-align:right;font-variant-numeric:tabular-nums;}
+.rw-levels td{padding:7px 8px;border-top:1px solid rgba(255,255,255,.08);vertical-align:middle;}
+.rw-lv{display:flex;align-items:center;gap:10px;}
+.rw-levels td img{width:28px;height:28px;object-fit:contain;flex:0 0 28px;}
+.rw-levels tr.cur td{background:rgba(63,240,224,.10);}
+.rw-you{margin-left:2px;padding:2px 7px;border-radius:999px;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;background:var(--g-teal-lt);color:#03202a;font-weight:700;}
+/* bag: Use VIP Pass */
+.bag-vip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin:10px 0;padding:11px 14px;border-radius:var(--g-r-md);
+  border:1px solid rgba(245,179,1,.35);background:rgba(245,179,1,.08);color:#fff;font:inherit;text-align:left;cursor:pointer;}
+.bag-vip.on{border-color:#f5c542;background:linear-gradient(100deg,rgba(245,197,66,.22),rgba(245,179,1,.08));box-shadow:0 0 18px rgba(245,197,66,.30);}
+.bag-vip.off{cursor:default;opacity:.8;}
+.bag-vip-chip{font-family:var(--font-head);font-weight:700;font-size:.74rem;letter-spacing:.12em;padding:5px 9px;border-radius:999px;color:#1a1200;white-space:nowrap;
+  background:linear-gradient(135deg,#fff1b8,#f5c542 40%,#b8860b);}
+.bag-vip-tx{display:flex;flex-direction:column;min-width:0;font-size:.82rem;}
+.bag-vip-tx b{font-size:.92rem;}
+.bag-vip-tx span{color:rgba(255,255,255,.72);}
+.bag-vip-n{font-size:.74rem;color:#ffd166;font-weight:700;white-space:nowrap;}
+.resv-pill.vip{margin-right:6px;color:#1a1200;background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#b8860b);border:0;}
+.sov.under > .sheet{visibility:hidden;}   /* profile hides under My Rewards so it never shows through the glass */

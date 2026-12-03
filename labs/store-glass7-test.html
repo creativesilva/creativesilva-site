@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=36" />
+<link rel="stylesheet" href="/css/store-glass.css?v=38" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -349,6 +349,14 @@
   </div>
 </div>
 
+<!-- My Rewards (Chris 2026-12-03): points banner, VIP Pass card, how to earn, levels, medals. Only reachable from the profile. -->
+<div class="sov" id="rewardsOv" aria-hidden="true">
+  <div class="sheet rw-sheet" role="dialog" aria-modal="true" aria-labelledby="rewardsTitle">
+    <button type="button" class="sheet-x" data-close="rewardsOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd" id="rewardsBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" aria-live="polite"></div>
 
 <script>
@@ -533,6 +541,24 @@
     'Rewards':'Recompensas','Loading your rewards…':'Cargando tus recompensas…','points':'puntos','rentals':'rentas','rental':'renta',
     '%s points to %s':'%s puntos para %s','Top level reached':'Llegaste al nivel más alto',
     'Two-night passes earned: %s. Ask Mr. Silva to use one.':'Pases de dos noches ganados: %s. Pídele al Sr. Silva para usar uno.',
+    // --- VIP Pass (Chris 2026-12-03) ---
+    'My Rewards':'Mis Premios','VIP Passes':'Pases VIP','VIP Pass':'Pase VIP','%s points':'%s puntos',
+    'You have %s of %s VIP Passes':'Tienes %s de %s Pases VIP','You have 1 of %s VIP Passes':'Tienes 1 de %s Pases VIP',
+    'No VIP Passes yet':'Aún no tienes Pases VIP','Tap the card to flip it.':'Toca la tarjeta para voltearla.',
+    'Earn %s more points for your next VIP Pass':'Gana %s puntos más para tu siguiente Pase VIP',
+    'Your VIP wallet is full. Use a pass to keep earning more.':'Tu cartera VIP está llena. Usa un pase para seguir ganando.',
+    'Unused passes expire %s.':'Los pases sin usar vencen el %s.',
+    'How to Earn':'Cómo Ganar','Levels':'Niveles','Level':'Nivel','Points':'Puntos','You':'Tú',
+    'Return on time':'Devuelve a tiempo','Late return':'Devolución tarde','+25 points':'+25 puntos','0 points':'0 puntos',
+    'Every 250 points':'Cada 250 puntos','1 VIP Pass':'1 Pase VIP',
+    'Use a VIP Pass to keep a camera kit one extra school day. Tap Use VIP Pass in your bag.':'Usa un Pase VIP para quedarte con un kit de cámara un día de clases más. Toca Usar Pase VIP en tu bolsa.',
+    'Hold up to 3 passes. Unused passes expire at the end of the semester.':'Puedes tener hasta 3 pases. Los pases sin usar vencen al final del semestre.',
+    'One pass per rental. Camera kits only.':'Un pase por renta. Solo kits de cámara.',
+    'Only 2 VIP rentals can be out at a time.':'Solo 2 rentas VIP pueden estar fuera a la vez.',
+    'Use VIP Pass':'Usar Pase VIP','Keep it one extra school day. Return %s.':'Quédatelo un día de clases más. Devuélvelo el %s.',
+    'VIP Pass on':'Pase VIP activado','Return %s with your VIP Pass.':'Devuélvelo el %s con tu Pase VIP.',
+    'Two VIP rentals are already out. Try again tomorrow.':'Ya hay 2 rentas VIP fuera. Inténtalo mañana.',
+    'You have %s':'Tienes %s','Turn off':'Quitar','See all':'Ver todo','VIP':'VIP',
     'Language':'Idioma','Pick equipment #':'Elige el # de equipo','Welcome back':'Bienvenido de nuevo',"Let's go":'¡Vamos!','Hi, %s!':'¡Hola, %s!',
     'Your medals':'Tus medallas','%s of %s':'%s de %s','Tap a medal to spin it.':'Toca una medalla para girarla.',
     'Earned %s':'Ganada el %s','Your first medal':'Tu primera medalla','Locked':'Bloqueada','Reach %s points':'Llega a %s puntos',
@@ -542,7 +568,7 @@
     'Just 1 more rental to %s.':'Solo 1 renta más para %s.','%s more rentals to %s.':'%s rentas más para %s.',
     'Every on-time return keeps you climbing.':'Cada entrega a tiempo te ayuda a subir.',
     'Bring the full kit back on time to keep leveling up.':'Regresa el kit completo y a tiempo para seguir subiendo.',
-    'Light Writer! Every 10 more rentals earns another two-night pass.':'¡Light Writer! Cada 10 rentas más ganas otro pase de dos noches.',
+    'Light Writer! Every 10 more on-time rentals earns another VIP Pass.':'¡Light Writer! Cada 10 rentas más a tiempo ganas otro Pase VIP.',
     'holidayBreakEyebrow':'Sala de equipo cerrada por las vacaciones de Thanksgiving',
     'holidayBreakBody':'Todas las reservaciones del <b>viernes 20 de noviembre</b> están canceladas. Durante las vacaciones, el Sr. Silva va a revisar con cuidado cada cámara y kit: limpiando los lentes y los sensores y actualizando el inventario para que tu equipo esté limpio, funcional y contado. Lamentamos las molestias. Las reservaciones vuelven cuando regresemos el <b>lunes 30 de noviembre</b>. Gracias por tu comprensión. Todavía puedes reservar cámaras para fechas futuras ahora mismo.'
   };
@@ -624,6 +650,7 @@
   var checkout=new Date(); checkout.setHours(0,0,0,0);
   if(!isSchoolDay(checkout)) checkout=nextSchoolDay(checkout);   // default checkout = today if a school day, else the next
   var pickup=null, returnTime=null, returnDay=null;
+  var VIP_ON=false;   // VIP Pass toggled on in the bag: the camera kit returns 2 school days later, no teacher request (Chris 2026-12-03)
   var MULTI=null, MULTI_REASON='', multiOpen=false;   // student multi-day request: chosen return Date + why + the opt-in panel state. One-day stays the default; a multi-day booking is always a teacher-approved request.
   var STYLUS_DAYS=1;   // iPad-stylus self-service rental length, 1-3 school days, NO teacher OK (Chris 2026-11-09). Only applies when the bag is nothing but styluses; any camera/other gear reverts to the normal one-day return.
   function datesReady(){ return !!(pickup && returnTime); }   // checkout day is always set; times are the gate
@@ -634,7 +661,8 @@
   }
   function renderDates(){
     if(!stylusOnlyBag() && STYLUS_DAYS!==1) STYLUS_DAYS=1;   // a mixed bag (any camera/other gear) never keeps the stylus self-service span: revert to one day
-    returnDay=MULTI||stylusDayReturn()||nextSchoolDay(checkout);   // a teacher-approved multi-day request OR a self-service stylus span overrides the normal next-school-day; the whole store (availability, bag, submit) keys off returnDay, so it stays span-aware
+    if(VIP_ON && !vipAllowed()) VIP_ON=false;
+    returnDay=MULTI||stylusDayReturn()||(VIP_ON?nextSchoolDay(nextSchoolDay(checkout)):nextSchoolDay(checkout));   // a teacher-approved multi-day request OR a self-service stylus span overrides the normal next-school-day; the whole store (availability, bag, submit) keys off returnDay, so it stays span-aware
     var days=Math.round((returnDay-checkout)/86400000);
     document.getElementById('dcCheckoutVal').innerHTML=boxDay(checkout, pickup, t('Tap to set times'));
     document.getElementById('dcReturnVal').innerHTML=boxDay(returnDay, returnTime, t('Set at checkout'));
@@ -651,7 +679,7 @@
   var calView=new Date(checkout.getFullYear(), checkout.getMonth(), 1), planStep=1;
   var pendingAdd=null;   // an item waiting on the checkout-date flow; added to the bag once dates are set
   var planMode='add';    // 'add' = normal (date flow -> add pendingAdd to bag); 'calendar' = calendar view (date flow -> equipment picker)
-  function openPlan(atStep){ planMode='add'; MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1; planStep=atStep||1; renderPlan(); open('planOv'); }   // atStep 2 skips the day picker (day already chosen). Redoing dates always resets to a one-day rental.
+  function openPlan(atStep){ planMode='add'; VIP_ON=false; MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1; planStep=atStep||1; renderPlan(); open('planOv'); }   // atStep 2 skips the day picker (day already chosen). Redoing dates always resets to a one-day rental.
   // The multi-day return choices: the 2nd..5th school day after checkout (one-day is the normal, non-multi default).
   function multiDayOptions(){ var out=[], d=new Date(checkout); for(var n=1;n<=5;n++){ d=nextSchoolDay(d); if(n>=2) out.push({d:new Date(d), iso:isoOf(d), n:n}); } return out; }
   // The iPad stylus rents self-service for 1-3 school days (no teacher OK, Chris 2026-11-09). These ONLY apply
@@ -1302,7 +1330,7 @@
   }
   // ----- modify an existing reservation (edit dates / add / remove) -----
   var modifyMode=false, editingResvId=null;
-  function exitModify(){ modifyMode=false; editingResvId=null; editResvOrig=null; MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1; }
+  function exitModify(){ VIP_ON=false; modifyMode=false; editingResvId=null; editResvOrig=null; MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1; }
   // Load a reservation back into the bag as an edit session; Save writes it back via /api/camera/modify.
   function modifyReservation(resv){
     if(!resv) return;
@@ -1439,6 +1467,8 @@
           return '<button type="button" class="'+cls+'" data-styday="'+o.n+'"'+(un?' disabled':'')+'><b>'+o.n+' '+t(o.n===1?'day':'days')+'</b><span>'+sub+'</span></button>';
         }).join('');
         multi='<div class="bag-stydays"><div class="bsd-lab">'+t('How long do you need it?')+'</div><div class="bsd-opts">'+sdopts+'</div></div>';
+      } else if(VIP_ON){
+        multi='';
       } else if(MULTI){
         multi='<div class="bag-special done"><div class="bsp-chosen"><span class="bsp-ctext">'+t('Special request')+' &middot; '+t('return')+' <b>'+DOW[returnDay.getDay()]+' '+MON[returnDay.getMonth()]+' '+returnDay.getDate()+'</b> &middot; '+t('needs Mr. Silva&#8217;s OK')+(MULTI_REASON?('<br>&ldquo;'+esc(MULTI_REASON)+'&rdquo;'):'')+'</span><button type="button" class="bsp-clear" id="bagMultiClear">'+t('Remove')+'</button></div></div>';
       } else {
@@ -1452,7 +1482,7 @@
         multi='<div class="bag-special'+(multiOpen?' open':'')+'"><button type="button" class="bsp-toggle" id="bagMultiOpen">'+t('Special request')+' <span class="bsp-chev">&rsaquo;</span></button>'+mbody+'</div>';
       }
     }
-    w.innerHTML=note+dates+confLine+multi+items+action;
+    w.innerHTML=note+dates+confLine+vipBagHtml()+multi+items+action;
     w.querySelectorAll('[data-bx]').forEach(function(b){ b.onclick=function(){ removeFromBag(decodeURIComponent(b.getAttribute('data-bx'))); }; });
     w.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick=function(){ openDetail(decodeURIComponent(b.getAttribute('data-edit')), true); }; });   // detail opens ON TOP of the bag
     var ed=document.getElementById('bagEditDates'); if(ed) ed.onclick=function(){ pendingAdd=null; openPlan(); };
@@ -1461,6 +1491,7 @@
     var rv=document.getElementById('bagReserve'); if(rv) rv.onclick=submitReservation;
     var sv=document.getElementById('bagSave'); if(sv) sv.onclick=saveModify;
     var cmb=document.getElementById('bagCancelMod'); if(cmb) cmb.onclick=cancelModify;
+    var vT=document.getElementById('bagVip'); if(vT) vT.onclick=function(){ VIP_ON=!VIP_ON; renderDates(); rerender(); renderBag(); };
     var mOpen=document.getElementById('bagMultiOpen'); if(mOpen) mOpen.onclick=function(){ multiOpen=!multiOpen; renderBag(); };   // accordion toggle
     var mClear=document.getElementById('bagMultiClear'); if(mClear) mClear.onclick=function(){ MULTI=null; MULTI_REASON=''; multiOpen=false; renderDates(); rerender(); renderBag(); };
     var mReason=document.getElementById('bagMultiReason'); if(mReason) mReason.addEventListener('input',function(){ MULTI_REASON=mReason.value; });
@@ -1500,6 +1531,7 @@
     var posts=[];
     function kitPosts(list, req, reason, note){
       var cams=list.filter(function(r){return r.isCam;}), gear=list.filter(function(r){return !r.isCam;}), base={student_id:USER.id, out:co, due:ret};
+      if(VIP_ON && !req && cams.length) base.vip=true;   // VIP Pass: server checks the balance + the 2-per-pool limit
       if(req){ base.request=true; base.request_reason=reason||'missing'; if(note) base.request_note=note; }
       if(cams.length){
         posts.push(Object.assign({}, base, {camera:cams[0].unit, extras:gear.map(function(g){return g.unit;})}));
@@ -1529,8 +1561,8 @@
       var summary={ reserved:resolved.filter(function(r){return !r.req;}).map(disp),
                     requested:resolved.filter(function(r){return r.req;}).map(disp),
                     checkout:new Date(checkout), returnDay:new Date(returnDay), pickup:pickup, returnTime:returnTime };
-      BAG=[]; saveBag(); REQ={}; saveReq(); MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1; if(USER){ USER.holdRequest=false; saveUser(); }
-      updateBag(); refreshAccount(); close('bagOv'); showReceipt(summary); loadCal(); rerender();
+      BAG=[]; saveBag(); REQ={}; saveReq(); VIP_ON=false; MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1; if(USER){ USER.holdRequest=false; saveUser(); }
+      updateBag(); refreshAccount(); close('bagOv'); showReceipt(summary); loadCal(); rerender(); if(USER) loadMyReservations();   // refresh the VIP balance
     }).catch(function(){ setBagMsg(t('Could not reach the server. Try again.'), true); if(rv){ rv.disabled=false; rv.textContent=t(lbl); } });
   }
   // ===== Reservation pass (save to Photos) =====
@@ -1688,6 +1720,7 @@
   // toast at 300); close clears it. (Chris 2026-10-28: fixes the modify-date picker hidden behind the bag.)
   function open(id){ var el=document.getElementById(id); el.classList.add('open'); el.style.zIndex=(200+document.querySelectorAll('.sov.open').length); syncScrollLock(); }
   function close(id){
+    if(id==='rewardsOv'){ var _ao=document.getElementById('acctOv'); if(_ao) _ao.classList.remove('under'); }   // bring the profile back
     if(id==='medalOv' && window.__rwAfter){ var _rwf=window.__rwAfter; window.__rwAfter=null; setTimeout(_rwf,180); }
     // Closing the bag mid-edit abandons the modify (restores the reservation as it was).
     if(id==='bagOv' && modifyMode){ exitModify(); BAG=[]; PICK={}; saveBag(); savePick(); updateBag(); rerender(); }
@@ -1926,7 +1959,7 @@
   function fmtResvDate(iso){ if(!iso) return ''; var p=iso.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]); return DOW[d.getDay()]+' '+MON[d.getMonth()]+' '+d.getDate(); }
   function loadMyReservations(){
     api('/api/camera/my_reservations',{student_id:USER.id})
-      .then(function(j){ MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[]}; if(!acctEdit && document.getElementById('acctOv').classList.contains('open')){ var bd=document.getElementById('acctBody'), y=bd?bd.scrollTop:0; renderAccount(); if(bd) bd.scrollTop = y<40 ? 0 : y; } })
+      .then(function(j){ MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[], rewards:(j&&j.rewards)||null}; if(document.getElementById('rewardsOv').classList.contains('open')) renderRewards(); if(BAG.length) renderBag(); if(!acctEdit && document.getElementById('acctOv').classList.contains('open')){ var bd=document.getElementById('acctBody'), y=bd?bd.scrollTop:0; renderAccount(); if(bd) bd.scrollTop = y<40 ? 0 : y; } })
       .catch(function(){ MYRESV={active:[], history:[], err:true}; if(!acctEdit && document.getElementById('acctOv').classList.contains('open')) renderAccount(); });
   }
   // ===== REWARDS (Chris 2026-12-02): levels + medals, computed from THIS student's own rental history =====
@@ -1944,16 +1977,19 @@
     function bump(n, when){ pts+=n; for(var i=1;i<RW_LEVELS.length;i++){ if(earned[i]===undefined && pts>=RW_LEVELS[i].min) earned[i]=when||''; } }
     hist.forEach(function(r){ bump(RW_GOOD, r.due||r.out); });
     act.forEach(function(r){ bump(RW_PICKUP, r.out); });
+    var SR=res&&res.rewards;   // server truth (on-time returns only, VIP balance); the browser count is only a fallback
+    if(SR){ pts=+SR.points||0; earned=[null]; for(var e=1;e<RW_LEVELS.length;e++){ if(pts>=RW_LEVELS[e].min) earned[e]=''; } }
     for(var i=0;i<RW_LEVELS.length;i++){ if(pts>=RW_LEVELS[i].min) lvl=i; }
     var top=RW_LEVELS[RW_LEVELS.length-1].min, passes=(lvl>=2?1:0)+(lvl>=3?1:0)+(lvl>=4?1:0)+(lvl>=5?1:0)+(pts>top?Math.floor((pts-top)/250):0);
     var cut=new Date(); cut.setDate(cut.getDate()-60); var cutIso=cut.toISOString().slice(0,10);
     var isCam=function(r){ return (r.items||[]).some(function(it){ return /eos|camera|cámara|cam\b/i.test(String(it.label||'')); }); };
     var cams60=hist.concat(act).filter(function(r){ return String(r.out||'')>=cutIso && isCam(r); }).length;
-    return {pts:pts, lvl:lvl, earned:earned, passes:passes, rentals:hist.length+act.length, cams60:cams60};
+    if(SR) passes=+SR.vip||0;
+    return {pts:pts, lvl:lvl, earned:earned, passes:passes, rentals:(SR?((+SR.on_time||0)+(+SR.late||0)):hist.length+act.length), cams60:cams60, sr:SR||null};
   }
   function rwMessage(R){
     if(!R.rentals) return t('Rent your first kit to start earning points.');
-    if(R.lvl>=RW_LEVELS.length-1) return t('Light Writer! Every 10 more rentals earns another two-night pass.');
+    if(R.lvl>=RW_LEVELS.length-1) return t('Light Writer! Every 10 more on-time rentals earns another VIP Pass.');
     if(R.cams60>=3) return tf('You are really putting clicks on the shutter: %s camera kits in the last 60 days.', R.cams60);
     var nx=RW_LEVELS[R.lvl+1], need=Math.ceil((nx.min-R.pts)/RW_GOOD);
     if(need<=1) return tf('Just 1 more rental to %s.', nx.n);
@@ -1962,23 +1998,85 @@
   }
   function rwSectionHtml(){
     if(!rwEligible()) return '';
-    if(MYRESV===null) return '<div class="acct-sec rw-sec"><div class="acct-sec-t">'+t('Rewards')+'</div><div class="acct-resv-load">'+t('Loading your rewards…')+'</div></div>';
-    var R=RW=rwCompute(MYRESV), L=RW_LEVELS[R.lvl], nx=RW_LEVELS[R.lvl+1];
+    if(MYRESV===null) return '<div class="acct-sec rw-sec"><div class="acct-sec-t">'+t('My Rewards')+'</div><div class="acct-resv-load">'+t('Loading your rewards…')+'</div></div>';
+    var R=RW=rwCompute(MYRESV), L=RW_LEVELS[R.lvl];
     try{ localStorage.setItem('pv_lvl_'+USER.id, String(R.lvl)); }catch(e){}   // seen on the profile, so no extra pop-up later
+    // adidas-style banner (Chris 2026-12-03): points + level at a glance, tap for the full My Rewards page.
+    return '<button type="button" class="rw-banner" id="rwOpen" aria-label="'+esc(t('My Rewards'))+'">'+
+      '<img class="rw-banner-m" src="'+rwImg(L.k)+'" alt="">'+
+      '<span class="rw-banner-tx"><span class="rw-banner-l">'+t('My Rewards')+'</span><span class="rw-banner-p">'+esc(tf('%s points', R.pts))+'</span></span>'+
+      (R.passes?'<span class="rw-banner-vip">'+esc(t('VIP'))+' &times;'+R.passes+'</span>':'')+
+      '<span class="rw-banner-go" aria-hidden="true">&rarr;</span></button>';
+  }
+  // ===== VIP Pass (Chris 2026-12-03): earned every 250 points, hold up to 3, one per rental, 2 nights, camera kits only =====
+  var VIP_ART={front:'/assets/images/store/vip/vip-front-v2.webp', back:'/assets/images/store/vip/vip-back-v1.webp', ok:false};
+  (function(){ var im=new Image(); im.onload=function(){ VIP_ART.ok=true; }; im.src=VIP_ART.front; })();   // CSS card until V.E.R.A.'s art is in place
+  function vipBalance(){ var r=MYRESV&&MYRESV.rewards; return r?(+r.vip||0):0; }
+  function vipAllowed(){ return !!(USER && rwEligible() && vipBalance()>0 && BAG.some(function(nm){ return camsFor(nm); }) && !MULTI && !reqMode() && !modifyMode && !stylusOnlyBag()); }
+  function vipBagHtml(){
+    if(modifyMode || !datesReady() || !vipAllowed()) return '';
+    var r=MYRESV.rewards||{}, rd=nextSchoolDay(nextSchoolDay(checkout)), rdl=DOW[rd.getDay()]+' '+MON[rd.getMonth()]+' '+rd.getDate();
+    if(r.pool_full && !VIP_ON) return '<div class="bag-vip off"><span class="bag-vip-chip">'+t('VIP Pass')+'</span><span class="bag-vip-tx">'+t('Two VIP rentals are already out. Try again tomorrow.')+'</span></div>';
+    return '<button type="button" class="bag-vip'+(VIP_ON?' on':'')+'" id="bagVip" aria-pressed="'+(VIP_ON?'true':'false')+'">'+
+      '<span class="bag-vip-chip">'+t('VIP Pass')+'</span>'+
+      '<span class="bag-vip-tx"><b>'+(VIP_ON?t('VIP Pass on'):t('Use VIP Pass'))+'</b><span>'+esc(VIP_ON?tf('Return %s with your VIP Pass.', rdl):tf('Keep it one extra school day. Return %s.', rdl))+'</span></span>'+
+      '<span class="bag-vip-n">'+(VIP_ON?t('Turn off'):esc(tf('You have %s', vipBalance())))+'</span></button>';
+  }
+  function vipExpiry(R){ var e=String((R.sr&&R.sr.expires)||''); if(!e) return ''; var p=e.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]);   // last day of the semester, from the PVHS calendar (server)
+    return isNaN(d)?'':MON[d.getMonth()]+' '+d.getDate(); }
+  function vipCardHtml(n){
+    var front = VIP_ART.ok ? '<img src="'+VIP_ART.front+'" alt="VIP Pass" draggable="false">'
+      : '<div class="vipc-css front"><span class="vipc-chip"></span><span class="vipc-t">VIP PASS</span><span class="vipc-s">EXTRA DAY RENTAL</span></div>';
+    var back = VIP_ART.ok ? '<img src="'+VIP_ART.back+'" alt="" draggable="false">'
+      : '<div class="vipc-css back"><span class="vipc-stripe"></span><span class="vipc-b">PVHS RENTALS</span></div>';
+    // The back carries the student's own name in the black band + the semester expiry, engraved in gold (Chris 2026-12-03).
+    var nm=String((USER&&USER.name)||''); if(nm.indexOf(',')>-1){ var pp=nm.split(','); nm=(pp[1]||'').trim()+' '+(pp[0]||'').trim(); }
+    var exp=vipExpiry(RW||{}), ex=exp?(function(){ var d=new Date(exp+', 2000'); return isNaN(d)?'':(('0'+(d.getMonth()+1)).slice(-2)+'/'+('0'+d.getDate()).slice(-2)); })():'';
+    var edges=''; for(var k=0;k<9;k++){ edges+='<span class="vip-edge" style="transform:translateZ('+((k/8-0.5)*6).toFixed(2)+'px)"></span>'; }   // gold card thickness, seen as it turns
+    return '<button type="button" class="vip-card'+(n?'':' locked')+'" id="vipCard" aria-label="'+esc(t('Tap the card to flip it.'))+'"><span class="vip-inner">'+edges+
+      '<span class="vip-face vip-front">'+front+'</span><span class="vip-face vip-back">'+back+
+        '<span class="vip-name">'+esc(nm.trim().toUpperCase())+'</span>'+(ex?'<span class="vip-valid"><small>VALID THRU</small> '+ex+'</span>':'')+'</span></span>'+
+      (n?'':'<span class="vip-lock" aria-hidden="true"></span>')+'</button>';
+  }
+  function renderRewards(){
+    var b=document.getElementById('rewardsBody'); if(!b||!USER) return;
+    var R=RW=rwCompute(MYRESV||{}), L=RW_LEVELS[R.lvl], nx=RW_LEVELS[R.lvl+1], sr=R.sr||{}, n=R.passes, max=+sr.vip_max||3;
     var pct= nx ? Math.max(4, Math.round((R.pts-L.min)/(nx.min-L.min)*100)) : 100;
+    var per=+sr.per_pass||250, toNext=+sr.to_next||(per-(R.pts%per)), vpct=Math.max(4, Math.round((per-toNext)/per*100)), exp=vipExpiry(R);
     var shelf=RW_LEVELS.map(function(x,i){ var got=i<=R.lvl;
       return '<button type="button" class="rw-shelf-m'+(got?'':' locked')+(i===R.lvl?' cur':'')+'" data-medal="'+i+'" aria-label="'+esc(x.n)+'"><img src="'+rwImg(x.k)+'" alt="" loading="lazy"><span class="rw-shelf-n">'+esc(x.n)+'</span>'+(got?'':'<span class="rw-shelf-p">'+x.min+' '+t('points')+'</span>')+'</button>'; }).join('');
-    return '<div class="acct-sec rw-sec"><div class="acct-sec-t">'+t('Rewards')+'</div>'+
+    var levels=RW_LEVELS.map(function(x,i){ return '<tr'+(i===R.lvl?' class="cur"':'')+'><td><span class="rw-lv"><img src="'+rwImg(x.k)+'" alt="">'+esc(x.n)+(i===R.lvl?'<span class="rw-you">'+t('You')+'</span>':'')+'</span></td><td>'+x.min+'</td></tr>'; }).join('');
+    b.innerHTML='<h2 id="rewardsTitle">'+t('My Rewards')+'</h2>'+
+      '<div class="rw-pbar"><span class="rw-pbar-n">'+R.pts+'</span><span class="rw-pbar-l">'+t('points')+'</span></div>'+
       '<div class="rw-top"><button type="button" class="rw-medal" data-medal="'+R.lvl+'" aria-label="'+esc(L.n)+'"><img src="'+rwImg(L.k)+'" alt=""></button>'+
         '<div class="rw-info"><div class="rw-lvl">'+esc(L.n)+'</div>'+
-        '<div class="rw-pts">'+R.pts+' '+t('points')+' &middot; '+R.rentals+' '+(R.rentals===1?t('rental'):t('rentals'))+'</div>'+
+        '<div class="rw-pts">'+R.rentals+' '+(R.rentals===1?t('rental'):t('rentals'))+'</div>'+
         '<div class="rw-bar"><span style="width:'+pct+'%"></span></div>'+
         '<div class="rw-next">'+(nx?esc(tf('%s points to %s', nx.min-R.pts, nx.n)):t('Top level reached'))+'</div></div></div>'+
       '<div class="rw-msg">'+esc(rwMessage(R))+'</div>'+
-      (R.passes?'<div class="rw-pass">'+esc(tf('Two-night passes earned: %s. Ask Mr. Silva to use one.', R.passes))+'</div>':'')+
+      '<div class="acct-sec-t vip-h">'+t('VIP Passes')+'</div>'+
+      '<div class="vip-wrap">'+vipCardHtml(n)+
+        '<div class="vip-count">'+(n?esc(tf('You have %s of %s VIP Passes', n, max)):t('No VIP Passes yet'))+'</div>'+
+        '<div class="vip-hint">'+t('Tap the card to flip it.')+'</div></div>'+
+      (n>=max ? '<div class="vip-next full">'+t('Your VIP wallet is full. Use a pass to keep earning more.')+'</div>'
+              : '<div class="vip-next"><div class="vip-next-tx"><span class="vip-lk" aria-hidden="true"></span>'+esc(tf('Earn %s more points for your next VIP Pass', toNext))+'</div><div class="rw-bar"><span style="width:'+vpct+'%"></span></div></div>')+
+      (n&&exp?'<div class="vip-exp">'+esc(tf('Unused passes expire %s.', exp))+'</div>':'')+
+      '<div class="rw-tabs" role="tablist"><button type="button" class="on" data-rwtab="earn">'+t('How to Earn')+'</button><button type="button" data-rwtab="levels">'+t('Levels')+'</button></div>'+
+      '<div class="rw-tab" data-rwpane="earn"><div class="rw-earn">'+
+        '<div class="rw-er"><span>'+t('Return on time')+'</span><b>'+t('+25 points')+'</b></div>'+
+        '<div class="rw-er"><span>'+t('Late return')+'</span><b class="zero">'+t('0 points')+'</b></div>'+
+        '<div class="rw-er"><span>'+t('Every 250 points')+'</span><b class="gold">'+t('1 VIP Pass')+'</b></div></div>'+
+        '<ul class="rw-rules"><li>'+t('Use a VIP Pass to keep a camera kit one extra school day. Tap Use VIP Pass in your bag.')+'</li><li>'+t('Hold up to 3 passes. Unused passes expire at the end of the semester.')+'</li><li>'+t('One pass per rental. Camera kits only.')+'</li><li>'+t('Only 2 VIP rentals can be out at a time.')+'</li></ul></div>'+
+      '<div class="rw-tab" data-rwpane="levels" hidden><table class="rw-levels"><thead><tr><th>'+t('Level')+'</th><th>'+t('Points')+'</th></tr></thead><tbody>'+levels+'</tbody></table></div>'+
       '<details class="spec-acc rw-acc"><summary class="spec-sum"><span class="bar"></span><span>'+t('Your medals')+'</span><span class="rw-count">'+esc(tf('%s of %s', R.lvl+1, RW_LEVELS.length))+'</span><span class="hiw-chev" aria-hidden="true"></span></summary>'+
-        '<div class="rw-acc-hint">'+t('Tap a medal to spin it.')+'</div><div class="rw-shelf">'+shelf+'</div></details></div>';
+        '<div class="rw-acc-hint">'+t('Tap a medal to spin it.')+'</div><div class="rw-shelf">'+shelf+'</div></details>';
+    rwWire(b);
+    var vc=document.getElementById('vipCard'); if(vc) vc.onclick=function(){ vc.classList.toggle('flipped'); };
+    b.querySelectorAll('[data-rwtab]').forEach(function(x){ x.onclick=function(){ var k=x.getAttribute('data-rwtab');
+      b.querySelectorAll('[data-rwtab]').forEach(function(y){ y.classList.toggle('on', y===x); });
+      b.querySelectorAll('[data-rwpane]').forEach(function(p){ p.hidden=(p.getAttribute('data-rwpane')!==k); }); }; });
   }
+  function openRewards(){ renderRewards(); document.getElementById('acctOv').classList.add('under'); open('rewardsOv'); var bd=document.getElementById('rewardsBody'); if(bd) bd.scrollTop=0; }
   function rwWire(scope){ scope.querySelectorAll('[data-medal]').forEach(function(b){ b.onclick=function(){ openMedal(+b.getAttribute('data-medal'), false); }; }); }
   function fmtEarned(iso){ if(!iso) return ''; var p=String(iso).slice(0,10).split('-'); if(p.length<3) return ''; var d=new Date(+p[0],+p[1]-1,+p[2]); return MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear(); }
   // Spinning medal viewer: front + back faces in 3D; drag (mouse or finger) to spin, settles face-on.
@@ -2017,7 +2115,7 @@
     var id=USER.id;
     api('/api/camera/my_reservations',{student_id:id}).then(function(j){
       if(!USER||USER.id!==id){ if(after) after(); return; }
-      MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[]};
+      MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[], rewards:(j&&j.rewards)||null};
       var R=RW=rwCompute(MYRESV), L=RW_LEVELS[R.lvl], nx=RW_LEVELS[R.lvl+1], key='pv_lvl_'+id, seen=-1;
       try{ var v=localStorage.getItem(key); if(v!=null) seen=+v; }catch(e){}
       var isNew = R.lvl>Math.max(seen,0) || (seen<0 && R.lvl>0);
@@ -2032,7 +2130,7 @@
         '<div class="rw-bar wc-bar"><span style="width:'+pct+'%"></span></div>'+
         '<div class="rw-next wc-next">'+(nx?esc(tf('%s points to %s', nx.min-R.pts, nx.n)):t('Top level reached'))+'</div>'+
         '<div class="rw-msg">'+esc(rwMessage(R))+'</div>'+
-        (R.passes?'<div class="rw-pass">'+esc(tf('Two-night passes earned: %s. Ask Mr. Silva to use one.', R.passes))+'</div>':'')+
+        (R.passes?'<div class="rw-pass">'+esc(tf('You have %s of %s VIP Passes', R.passes, 3))+'</div>':'')+
         '<button type="button" class="btn block wc-go" id="wcGo">'+t("Let's go")+'</button>';
       window.__rwAfter = after || null;
       open('medalOv'); wireSpin(b, true);
@@ -2045,7 +2143,7 @@
     if(!USER||!rwEligible()) return; var id=USER.id;
     api('/api/camera/my_reservations',{student_id:id}).then(function(j){
       if(!USER||USER.id!==id) return;
-      MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[]};
+      MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[], rewards:(j&&j.rewards)||null};
       var R=RW=rwCompute(MYRESV), key='pv_lvl_'+id, seen=-1; try{ var v=localStorage.getItem(key); if(v!=null) seen=+v; }catch(e){}
       if(R.lvl>Math.max(seen,0) || (seen<0 && R.lvl>0)){
         var tries=0; (function wait(){ if(document.querySelector('.sov.open')){ if(++tries<90) setTimeout(wait,1000); return; } openMedal(R.lvl, true); try{ localStorage.setItem(key, String(R.lvl)); }catch(e){} })();
@@ -2073,6 +2171,7 @@
     var rows = a.length ? a.map(function(r){
       var pending=(r.approved===false), pickedUp=(r.status==='out');
       var pill = pending?'<span class="resv-pill pend">'+t('Waiting for OK')+'</span>':(pickedUp?'<span class="resv-pill out">'+t('Picked up')+'</span>':'<span class="resv-pill ok">'+t('Reserved')+'</span>');
+      if(r.vip) pill='<span class="resv-pill vip">VIP</span>'+pill;   // VIP Pass rental
       var action='';
       if(!pickedUp){
         action = (confirmingCancel===r.id)
@@ -2114,6 +2213,7 @@
         '<div class="sheet-actions"><button type="button" class="btn ghost" id="acctEditBtn">'+t('Edit my info')+'</button><button type="button" class="btn" id="acctLogout">'+t('Log out')+'</button></div>';
       document.getElementById('acctEditBtn').onclick=function(){ acctEdit=true; renderAccount(); };
       rwWire(b);
+      var rwo=document.getElementById('rwOpen'); if(rwo) rwo.onclick=openRewards;
       document.getElementById('acctLogout').onclick=function(){ USER=null; saveUser(); refreshAccount(); close('acctOv'); rerender(); toast(t('Logged out.')); openSignin(); };   // back to the required sign-in gate
       b.querySelectorAll('[data-cx]').forEach(function(x){ x.onclick=function(){ confirmingCancel=x.getAttribute('data-cx'); renderAccount(); }; });
       b.querySelectorAll('[data-cxno]').forEach(function(x){ x.onclick=function(){ confirmingCancel=null; renderAccount(); }; });

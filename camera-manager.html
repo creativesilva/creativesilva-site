@@ -2295,6 +2295,7 @@
           <button type="button" class="cm-hambitem" id="hambReserve"><span class="cmh-ic">+</span>Reserve</button>
           <a class="cm-hambitem silva-uni-cattrigger" id="storeBtn" target="_blank" rel="noopener"><span class="cmh-ic">&#8599;</span>Store</a>
           <button type="button" class="cm-hambitem" id="hambStoreQR"><span class="cmh-ic">&#9638;</span>Store QR Code</button>
+          <button type="button" class="cm-hambitem" id="hambVip"><span class="cmh-ic">&#9733;</span>VIP Rewards</button>
           <div class="cmh-sep"></div>
           <button type="button" class="cm-hambitem" data-cview="board"><span class="cmh-ic">&#9632;</span>Board</button>
           <button type="button" class="cm-hambitem" id="hambSimple"><span class="cmh-ic">&#9707;</span>Simple view</button>
@@ -2632,6 +2633,7 @@
   var DEMO=(location.search.indexOf('demo=1')>=0), DEMO_DATA=null;
   // Which teacher's equipment the console is viewing (Silva / Garcia / Mankin). Filters the board.
   var SELECTED_POOL='silva'; try{ SELECTED_POOL=sessionStorage.getItem('cam_pool')||'silva'; }catch(e){}
+  window.__cmPool=function(){ return SELECTED_POOL; };   // read by the VIP Rewards list (outside this scope)
   // A teacher sees the gear for every subject they teach. Silva teaches Photo 1, Photo 2 AND Digital
   // Arts, so the Silva view unions the Photo pool + the Digital Arts (Mankin) pool = everything. Garcia
   // (Photo only) and Mankin (Digital Arts only) each stay scoped to their single pool.
@@ -5138,7 +5140,7 @@
       if(r.status===401){ showGate('That password did not work.'); throw new Error('401'); }
       return r.json();
     }).then(function(d){
-      DATA={cameras:d.cameras||[],checkouts:d.checkouts||[],assets:d.assets||{},cards:d.cards||{},
+      window.__vipBoard=d.vip_board||[]; DATA={cameras:d.cameras||[],checkouts:d.checkouts||[],assets:d.assets||{},cards:d.cards||{},
             pools:d.pools||{},equipment_pools:d.equipment_pools||{},equipment_units:d.equipment_units||{},equipment_types:d.equipment_types||{},p2_grants:d.p2_grants||[],blackouts:d.blackouts||[],canceled:d.canceled||[]};
       renderBoard(); checkNotifs(); markSync(true);
       if(_pendingStu){ var _s=_pendingStu; _pendingStu=null; try{ openStudentProfile(_s); }catch(e){} }
@@ -7181,7 +7183,7 @@
     var v=pin.value.trim(); if(!v){ pinerr.textContent='Enter the password.'; return; }
     pinerr.textContent='Checking…'; KEY=v;
     camAPI('/api/camera/checkouts',{cache:'no-store'}).then(function(r){
-      if(r.ok){ try{ sessionStorage.setItem('silva-cam-key',v); }catch(e){} return r.json().then(function(d){ DATA={cameras:d.cameras||[],checkouts:d.checkouts||[],assets:d.assets||{},cards:d.cards||{},blackouts:d.blackouts||[]}; renderBoard(); markSync(true); startApp(); }); }
+      if(r.ok){ try{ sessionStorage.setItem('silva-cam-key',v); }catch(e){} return r.json().then(function(d){ window.__vipBoard=d.vip_board||[]; DATA={cameras:d.cameras||[],checkouts:d.checkouts||[],assets:d.assets||{},cards:d.cards||{},blackouts:d.blackouts||[]}; renderBoard(); markSync(true); startApp(); }); }
       if(r.status===401){ KEY=''; pinerr.textContent='That password did not work.'; return; }
       pinerr.textContent='Server error. Try again.';
     }).catch(function(){ pinerr.textContent='Could not reach the server.'; });
@@ -7192,7 +7194,7 @@
 
   // if we already have a stored key, try it silently; otherwise show the gate
   if(DEMO){ gate.style.display='none'; loadBoard(); }
-  else if(KEY){ camAPI('/api/camera/checkouts',{cache:'no-store'}).then(function(r){ if(r.ok){ return r.json().then(function(d){ DATA={cameras:d.cameras||[],checkouts:d.checkouts||[],assets:d.assets||{},cards:d.cards||{},pools:d.pools||{},equipment_pools:d.equipment_pools||{},equipment_units:d.equipment_units||{},equipment_types:d.equipment_types||{},p2_grants:d.p2_grants||[],blackouts:d.blackouts||[]}; renderBoard(); markSync(true); startApp(); }); } else { showGate(''); } }).catch(function(){ showGate(''); }); }
+  else if(KEY){ camAPI('/api/camera/checkouts',{cache:'no-store'}).then(function(r){ if(r.ok){ return r.json().then(function(d){ window.__vipBoard=d.vip_board||[]; DATA={cameras:d.cameras||[],checkouts:d.checkouts||[],assets:d.assets||{},cards:d.cards||{},pools:d.pools||{},equipment_pools:d.equipment_pools||{},equipment_units:d.equipment_units||{},equipment_types:d.equipment_types||{},p2_grants:d.p2_grants||[],blackouts:d.blackouts||[]}; renderBoard(); markSync(true); startApp(); }); } else { showGate(''); } }).catch(function(){ showGate(''); }); }
   else { showGate(''); }
 })();
 </script>
@@ -7212,6 +7214,41 @@
   function show(){ ov.style.display='flex'; } function hide(){ ov.style.display='none'; }
   if(b) b.addEventListener('click', show);
   document.getElementById('storeQrClose').addEventListener('click', hide);
+  ov.addEventListener('click', function(e){ if(e.target===ov) hide(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.style.display==='flex') hide(); });
+})();
+</script>
+<!-- VIP Rewards list (Chris 2026-12-03): teacher-only. Who has points and VIP Passes, from the authed console feed. -->
+<div id="vipListOv" role="dialog" aria-modal="true" aria-label="VIP Rewards" style="display:none;position:fixed;inset:0;z-index:390;background:rgba(2,6,16,.82);align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#0b1424;border:1px solid rgba(245,197,66,.45);border-radius:22px;padding:22px 22px 18px;width:min(94vw,640px);max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 30px rgba(245,197,66,.15);color:#fff;font-family:'Helvetica Neue',Arial,sans-serif;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;">
+      <div style="font-family:Oswald,'Helvetica Neue',Arial,sans-serif;font-weight:700;letter-spacing:.08em;font-size:1.4rem;color:#ffd166;">VIP REWARDS</div>
+      <button type="button" id="vipListClose" aria-label="Close" style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:1.3rem;cursor:pointer;">&times;</button>
+    </div>
+    <div id="vipListSum" style="font-size:.9rem;color:rgba(255,255,255,.75);margin:6px 0 12px;flex:0 0 auto;"></div>
+    <div id="vipListBody" style="flex:1 1 auto;overflow-y:auto;min-height:0;"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var ov=document.getElementById('vipListOv'), b=document.getElementById('hambVip');
+  function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function render(){
+    var pool=(window.__cmPool&&window.__cmPool())||'silva', all=window.__vipBoard||[];
+    var rows=all.filter(function(r){ return pool==='all' || r.pool===pool || (pool==='silva' && r.pool==='silva'); });
+    if(pool!=='silva' && pool!=='garcia' && pool!=='all') rows=[];
+    var withPass=rows.filter(function(r){ return r.vip>0; }).length;
+    document.getElementById('vipListSum').textContent = rows.length
+      ? (withPass+' student'+(withPass===1?'':'s')+' holding a VIP Pass right now. '+rows.length+' with points. 25 points per on-time return, 1 pass per 250.')
+      : 'No points yet. Points start with on-time returns.';
+    var th='style="text-align:left;font-size:.68rem;letter-spacing:.14em;color:rgba(255,255,255,.55);padding:6px 8px;text-transform:uppercase;"';
+    var td='style="padding:9px 8px;border-top:1px solid rgba(255,255,255,.08);font-size:.9rem;"';
+    document.getElementById('vipListBody').innerHTML = rows.length ? '<table style="width:100%;border-collapse:collapse;"><thead><tr><th '+th+'>Student</th><th '+th+'>Per</th><th '+th+' align="right">Points</th><th '+th+' align="right">On time / late</th><th '+th+' align="right">VIP</th></tr></thead><tbody>'+
+      rows.map(function(r){ return '<tr><td '+td+'>'+esc(r.name)+'</td><td '+td+'>'+esc(r.period)+'</td><td '+td+' align="right">'+r.points+'</td><td '+td+' align="right">'+r.on_time+' / '+r.late+'</td><td '+td+' align="right">'+(r.vip?'<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-weight:800;font-size:.72rem;letter-spacing:.1em;color:#1a1200;background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#b8860b);">VIP &times;'+r.vip+'</span>':'<span style="color:rgba(255,255,255,.4)">0</span>')+'</td></tr>'; }).join('')+'</tbody></table>' : '';
+  }
+  function show(){ render(); ov.style.display='flex'; } function hide(){ ov.style.display='none'; }
+  if(b) b.addEventListener('click', show);
+  document.getElementById('vipListClose').addEventListener('click', hide);
   ov.addEventListener('click', function(e){ if(e.target===ov) hide(); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.style.display==='flex') hide(); });
 })();
