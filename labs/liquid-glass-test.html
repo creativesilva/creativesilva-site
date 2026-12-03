@@ -56,6 +56,15 @@
     background:radial-gradient(120% 70% at 50% 108%,rgba(255,255,255,1) 0%,rgba(255,255,255,.7) 35%,rgba(255,255,255,.2) 62%,rgba(255,255,255,0) 80%);}
   .glow-core::after{content:"";position:absolute;inset:0;border-radius:inherit;mix-blend-mode:screen;
     background:radial-gradient(110% 58% at 50% 106%,rgba(255,255,255,.5) 0%,rgba(255,255,255,.15) 45%,rgba(255,255,255,0) 72%);}
+  /* 7. Lit from below: shadow up top, lower half amplifies the background and casts light below */
+  .shade{position:fixed;z-index:198;pointer-events:none;
+    background:radial-gradient(50% 50% at 50% 55%,rgba(20,0,30,.42) 0%,rgba(20,0,30,.18) 55%,rgba(20,0,30,0) 100%);}
+  .pool{position:fixed;z-index:199;pointer-events:none;
+    -webkit-backdrop-filter:blur(30px) brightness(2.3) saturate(2.1);backdrop-filter:blur(30px) brightness(2.3) saturate(2.1);
+    -webkit-mask:radial-gradient(50% 50% at 50% 30%,#000 0%,rgba(0,0,0,.6) 45%,transparent 100%);mask:radial-gradient(50% 50% at 50% 30%,#000 0%,rgba(0,0,0,.6) 45%,transparent 100%);}
+  .amp{position:fixed;z-index:256;border-radius:40px;pointer-events:none;
+    -webkit-backdrop-filter:brightness(1.9) saturate(1.5);backdrop-filter:brightness(1.9) saturate(1.5);
+    -webkit-mask:linear-gradient(to bottom,transparent 30%,rgba(0,0,0,.55) 62%,#000 100%);mask:linear-gradient(to bottom,transparent 30%,rgba(0,0,0,.55) 62%,#000 100%);}
   /* Drag handles: one invisible layer on top of each tile */
   .handle{position:fixed;z-index:300;border-radius:40px;cursor:grab;touch-action:none;}
   .handle.dragging{cursor:grabbing;}
@@ -70,22 +79,23 @@
   <script src="/js/vendor/liquid-glass-0.1.0.min.js"></script>
   <script>
   (function(){
-    var S = 170, GAP = 44, status = document.getElementById('status'), scene = document.getElementById('scene');
+    var S = window.innerWidth >= 1300 ? 150 : 170, GAP = window.innerWidth >= 1300 ? 30 : 44, status = document.getElementById('status'), scene = document.getElementById('scene');
     var layersEl = document.getElementById('layers');
     // Each tile: which layers it uses and its liquid settings (null = no bend)
     var TILES = [
       {name:'1. Frosted', sub:'what we use now', css:'css-glass'},
       {name:'2. Liquid', sub:'bends the edges', lg:{scale:46, depth:40, chroma:0.1, blur:0, glow:0.18, edge:0.7, tint:0.06}},
       {name:'3. Thin edge', sub:'frost + thin bevel rim', css:'slab', bevel:true},
-      {name:'4. All combined', sub:'heavy frost + bend + bevel', bevel:true, lg:{scale:40, depth:34, curvature:2.6, chroma:0.06, blur:12, glow:0.12, edge:0.3, tint:0.10}},
-      {name:'5. All combined, clearer', sub:'light frost + strong bend + bevel', bevel:true, lg:{scale:62, depth:42, curvature:2.4, chroma:0.08, blur:5, glow:0.14, edge:0.3, tint:0.08}},
-      {name:'6. Glowing glass', sub:'bottom glows with the colors behind it', bevel:true, glow:true, lg:{scale:56, depth:40, curvature:2.4, chroma:0.06, blur:8, edge:0.35, tint:0.10, glow:0.35}}
+      {name:'4. All combined', sub:'heavy frost, bend, bevel', bevel:true, lg:{scale:40, depth:34, curvature:2.6, chroma:0.06, blur:12, glow:0.12, edge:0.3, tint:0.10}},
+      {name:'5. Combined, clearer', sub:'light frost, strong bend', bevel:true, lg:{scale:62, depth:42, curvature:2.4, chroma:0.08, blur:5, glow:0.14, edge:0.3, tint:0.08}},
+      {name:'6. Glowing glass', sub:'glows with colors behind it', bevel:true, glow:true, lg:{scale:56, depth:40, curvature:2.4, chroma:0.06, blur:8, edge:0.35, tint:0.10, glow:0.35}},
+      {name:'7. Lit from below', sub:'shadow on top, light below', bevel:true, lit:true, lg:{scale:56, depth:40, curvature:2.4, chroma:0.06, blur:8, edge:0.35, tint:0.06, glow:0.2}}
     ];
     var N = TILES.length;
     function home(){
       var W = window.innerWidth, H = window.innerHeight, out = [];
       var cols = Math.max(1, Math.min(N, Math.floor((W - 40 + GAP) / (S + GAP))));
-      var rows = Math.ceil(N / cols), rowH = S + GAP + 40, y0 = (H - rows*rowH + GAP) / 2;
+      var rows = Math.ceil(N / cols), rowH = S + GAP + 80, y0 = (H - rows*rowH + GAP) / 2;
       for (var i=0;i<N;i++){
         var r = Math.floor(i/cols), inRow = Math.min(cols, N - r*cols), c = i - r*cols;
         var x0 = (W - (inRow*S + (inRow-1)*GAP)) / 2;
@@ -98,17 +108,21 @@
     var ok = 0, fails = [];
     TILES.forEach(function(t, i){
       t.els = [];
+      if (t.lit) { t.els.push(mk('shade')); t.els.push(mk('pool')); }
       if (t.glow) t.els.push(mk('glow-halo'));
       if (t.css) t.els.push(mk(t.css));
       if (t.glow) t.els.push(mk('glow-core'));
+      if (t.lit) t.els.push(mk('amp'));
       if (t.bevel) { t.els.push(mk('bevel')); t.els.push(mk('bevel-line')); }
       t.cap = mk('cap'); t.cap.innerHTML = t.name + '<span>' + t.sub + '</span>';
       t.handle = mk('handle');
     });
     function place(t, x, y){
       t.x = x; t.y = y;
-      t.els.forEach(function(e){ if (e.classList.contains('glow-halo')) { var m=40; e.style.left=(x-m)+'px'; e.style.top=(y-10)+'px'; e.style.width=(S+2*m)+'px'; e.style.height=(S+80)+'px'; } else box(e, x, y); }); box(t.handle, x, y);
-      t.cap.style.left = (x + S/2 - 107)+'px'; t.cap.style.top = (y + S + (t.glow ? 58 : 14))+'px';
+      t.els.forEach(function(e){ if (e.classList.contains('shade')) { e.style.left=(x-30)+'px'; e.style.top=(y-26)+'px'; e.style.width=(S+60)+'px'; e.style.height=Math.round(S*0.75)+'px'; }
+        else if (e.classList.contains('pool')) { e.style.left=(x-50)+'px'; e.style.top=(y+Math.round(S*0.5))+'px'; e.style.width=(S+100)+'px'; e.style.height=Math.round(S*1.0)+'px'; }
+        else if (e.classList.contains('glow-halo')) { var m=40; e.style.left=(x-m)+'px'; e.style.top=(y-10)+'px'; e.style.width=(S+2*m)+'px'; e.style.height=(S+80)+'px'; } else box(e, x, y); }); box(t.handle, x, y);
+      var cw = S + GAP - 8; t.cap.style.width = cw+'px'; t.cap.style.left = Math.round(x + S/2 - cw/2)+'px'; t.cap.style.top = (y + S + 44)+'px';
       if (t.glass) t.glass.moveTo(x, y);
     }
     var h = home();
@@ -134,7 +148,7 @@
         ev.preventDefault(); t.handle.setPointerCapture(ev.pointerId); t.handle.classList.add('dragging');
         sx = ev.clientX; sy = ev.clientY; ox = t.x; oy = t.y;
         top += 10; var z = 500 + top;
-        t.els.forEach(function(e, j){ e.style.zIndex = e.classList.contains('glow-halo') ? z : z + 3 + j; });
+        t.els.forEach(function(e, j){ e.style.zIndex = /glow-halo|shade|pool/.test(e.className) ? z : z + 3 + j; });
         t.handle.style.zIndex = z + 9; t.cap.style.zIndex = z + 9;
         if (t.glass) { t.glass.lensEl.style.zIndex = z + 1; t.glass.glassEl.style.zIndex = z + 2; }
       });
