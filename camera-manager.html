@@ -1699,11 +1699,20 @@
   .stu-stat .n{font-family:var(--font);font-weight:700;font-size:1.35rem;color:var(--teal-lt);line-height:1;}
   .stu-stat.warn{border-color:rgba(255,122,69,.32);background:rgba(255,122,69,.09);} .stu-stat.warn .n{color:#ffb28a;}
   .stu-stat .k{font-size:.52rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-top:6px;}
-  .stu-hist{display:flex;flex-direction:column;gap:5px;max-height:240px;overflow-y:auto;}
+  .stu-hist{display:flex;flex-direction:column;gap:6px;}
+  .stu-hentry{flex:0 0 auto;}   /* Chris 2026-12-03: rows were squeezed flat and unreadable */
+  .stu-hrow .late{font-size:.56rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ff9d62;margin-left:6px;}
+  .stu-hrow .ontime{font-size:.56rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#62e6a0;margin-left:6px;}
+  .stu-rw{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:var(--g-r-md);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);}
+  .stu-rw img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));}
+  .stu-rw-l{font-family:var(--font);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:1rem;}
+  .stu-rw-p{font-size:.78rem;color:var(--muted);margin-top:2px;}
+
   .stu-hrow{display:flex;align-items:center;gap:9px;font-size:.78rem;padding:7px 9px;background:transparent;border:0;}
   .stu-hrow .d{color:var(--muted);white-space:nowrap;}
   .stu-hrow .st{margin-left:auto;font-size:.56rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;white-space:nowrap;}
-  .stu-hrow .st.reserved{color:var(--gold);} .stu-hrow .st.out{color:var(--orange);} .stu-hrow .st.returned{color:var(--grayed);}
+  .stu-hrow .st.reserved{color:var(--gold);} .stu-hrow .st.out{color:var(--orange);} .stu-hrow .st.returned{color:rgba(255,255,255,.62);}
+  .stu-hrow{font-size:.84rem;}
   .stu-hentry{display:flex;flex-direction:column;background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-md);overflow:hidden;}
   .stu-hmiss{font-size:.68rem;color:#ff9a8a;padding:4px 9px 5px;background:rgba(224,64,58,.10);border-top:1px solid var(--g-edge-soft);letter-spacing:.02em;line-height:1.35;}
 
@@ -2295,7 +2304,6 @@
           <button type="button" class="cm-hambitem" id="hambReserve"><span class="cmh-ic">+</span>Reserve</button>
           <a class="cm-hambitem silva-uni-cattrigger" id="storeBtn" target="_blank" rel="noopener"><span class="cmh-ic">&#8599;</span>Store</a>
           <button type="button" class="cm-hambitem" id="hambStoreQR"><span class="cmh-ic">&#9638;</span>Store QR Code</button>
-          <button type="button" class="cm-hambitem" id="hambVip"><span class="cmh-ic">&#9733;</span>VIP Rewards</button>
           <div class="cmh-sep"></div>
           <button type="button" class="cm-hambitem" data-cview="board"><span class="cmh-ic">&#9632;</span>Board</button>
           <button type="button" class="cm-hambitem" id="hambSimple"><span class="cmh-ic">&#9707;</span>Simple view</button>
@@ -3824,6 +3832,16 @@
          '<button type="button" class="stu-banb perm" data-ban="permanent">Permanent</button>'+
          (_banOn?'<button type="button" class="stu-banb lift" data-ban="0">Lift lock</button>':'')+
        '</div></div>';
+    // Rewards (Chris 2026-12-03): the student's current medal, points, and VIP Passes, right on their profile.
+    if(SELECTED_POOL!=='mankin'){
+      var _rb=(window.__vipBoard||[]).filter(function(x){ return String(x.student_id)===String(sid); })[0]||{points:0,vip:0,on_time:0,late:0};
+      var _LV=[['rookie','Rookie',0],['shutterbug','Shutterbug',100],['storyteller','Storyteller',250],['imagemaker','Image Maker',450],['timestopper','Time Stopper',700],['lightwriter','Light Writer',1000]], _li=0;
+      for(var _i=0;_i<_LV.length;_i++){ if(_rb.points>=_LV[_i][2]) _li=_i; }
+      var _lk=_LV[_li][0], _img='/assets/images/store/medals/medal-'+_lk+((_lk==='lightwriter'||_lk==='timestopper')?'-v2':'-v1')+'.webp';
+      h+='<div class="stu-sec"><div class="stu-sec-h">Rewards</div><div class="stu-rw"><img src="'+_img+'" alt="">'+
+         '<div><div class="stu-rw-l">'+_LV[_li][1]+'</div><div class="stu-rw-p">'+_rb.points+' points &middot; '+_rb.on_time+' on time &middot; '+_rb.late+' late</div></div>'+
+         (_rb.vip?'<span class="vip-chip" style="font-size:.7rem;padding:4px 10px">VIP &times;'+_rb.vip+'</span>':'<span class="muted" style="font-size:.72rem">No VIP Pass</span>')+'</div></div>';
+    }
     h+='<div class="stu-sec"><div class="stu-stats">'+
        '<div class="stu-stat"><div class="n">'+orders.length+'</div><div class="k">Times reserved</div></div>'+
        '<div class="stu-stat"><div class="n">'+activeOut+'</div><div class="k">Active now</div></div>'+
@@ -3835,7 +3853,7 @@
       var extra=items.length>1?(' <span class="muted">+'+(items.length-1)+'</span>'):'';
       var _mn=(o.note&&/missing|not returned|damage|lost/i.test(o.note))?o.note:'';
       var _mline=_mn?('<div class="stu-hmiss"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:5px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>'+esc(_mn)+'</div>'):'';
-      return '<div class="stu-hentry'+(_mn?' flagged':'')+'"><div class="stu-hrow"><span class="d">'+fmt(o.out)+' &rarr; '+fmt(o.due)+'</span><span>'+nm+extra+'</span><span class="st '+st+'">'+({reserved:'Reserved',out:'Out',returned:'Returned'}[st]||st)+'</span></div>'+_mline+'</div>';
+      return '<div class="stu-hentry'+(_mn?' flagged':'')+'"><div class="stu-hrow"><span class="d">'+fmt(o.out)+' &rarr; '+fmt(o.due)+'</span><span>'+nm+extra+(o.vip?' <span class="vip-chip">VIP</span>':'')+'</span><span class="st '+st+'">'+({reserved:'Reserved',out:'Out',returned:'Returned'}[st]||st)+(st==='returned'&&o.returned_date?((String(o.returned_date)>String(o.due) || (String(o.returned_date)===String(o.due) && String(o.returned_at||'')>'13:05'))?'<span class="late">Late</span>':'<span class="ontime">On time</span>'):'')+'</span></div>'+_mline+'</div>';
     }).join('');
     h+='<div class="stu-sec"><div class="stu-sec-h">Reservation history ('+orders.length+')</div><div class="stu-hist">'+(rows||'<div class="cd-empty">No reservations on record yet.</div>')+'</div></div>';
     var b=document.getElementById('stuBody'); b.innerHTML=h;
@@ -7214,41 +7232,6 @@
   function show(){ ov.style.display='flex'; } function hide(){ ov.style.display='none'; }
   if(b) b.addEventListener('click', show);
   document.getElementById('storeQrClose').addEventListener('click', hide);
-  ov.addEventListener('click', function(e){ if(e.target===ov) hide(); });
-  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.style.display==='flex') hide(); });
-})();
-</script>
-<!-- VIP Rewards list (Chris 2026-12-03): teacher-only. Who has points and VIP Passes, from the authed console feed. -->
-<div id="vipListOv" role="dialog" aria-modal="true" aria-label="VIP Rewards" style="display:none;position:fixed;inset:0;z-index:390;background:rgba(2,6,16,.82);align-items:center;justify-content:center;padding:20px;">
-  <div style="background:#0b1424;border:1px solid rgba(245,197,66,.45);border-radius:22px;padding:22px 22px 18px;width:min(94vw,640px);max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 30px rgba(245,197,66,.15);color:#fff;font-family:'Helvetica Neue',Arial,sans-serif;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;">
-      <div style="font-family:Oswald,'Helvetica Neue',Arial,sans-serif;font-weight:700;letter-spacing:.08em;font-size:1.4rem;color:#ffd166;">VIP REWARDS</div>
-      <button type="button" id="vipListClose" aria-label="Close" style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:1.3rem;cursor:pointer;">&times;</button>
-    </div>
-    <div id="vipListSum" style="font-size:.9rem;color:rgba(255,255,255,.75);margin:6px 0 12px;flex:0 0 auto;"></div>
-    <div id="vipListBody" style="flex:1 1 auto;overflow-y:auto;min-height:0;"></div>
-  </div>
-</div>
-<script>
-(function(){
-  var ov=document.getElementById('vipListOv'), b=document.getElementById('hambVip');
-  function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function render(){
-    var pool=(window.__cmPool&&window.__cmPool())||'silva', all=window.__vipBoard||[];
-    var rows=all.filter(function(r){ return pool==='all' || r.pool===pool || (pool==='silva' && r.pool==='silva'); });
-    if(pool!=='silva' && pool!=='garcia' && pool!=='all') rows=[];
-    var withPass=rows.filter(function(r){ return r.vip>0; }).length;
-    document.getElementById('vipListSum').textContent = rows.length
-      ? (withPass+' student'+(withPass===1?'':'s')+' holding a VIP Pass right now. '+rows.length+' with points. 25 points per on-time return, 1 pass per 250.')
-      : 'No points yet. Points start with on-time returns.';
-    var th='style="text-align:left;font-size:.68rem;letter-spacing:.14em;color:rgba(255,255,255,.55);padding:6px 8px;text-transform:uppercase;"';
-    var td='style="padding:9px 8px;border-top:1px solid rgba(255,255,255,.08);font-size:.9rem;"';
-    document.getElementById('vipListBody').innerHTML = rows.length ? '<table style="width:100%;border-collapse:collapse;"><thead><tr><th '+th+'>Student</th><th '+th+'>Per</th><th '+th+' align="right">Points</th><th '+th+' align="right">On time / late</th><th '+th+' align="right">VIP</th></tr></thead><tbody>'+
-      rows.map(function(r){ return '<tr><td '+td+'>'+esc(r.name)+'</td><td '+td+'>'+esc(r.period)+'</td><td '+td+' align="right">'+r.points+'</td><td '+td+' align="right">'+r.on_time+' / '+r.late+'</td><td '+td+' align="right">'+(r.vip?'<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-weight:800;font-size:.72rem;letter-spacing:.1em;color:#1a1200;background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#b8860b);">VIP &times;'+r.vip+'</span>':'<span style="color:rgba(255,255,255,.4)">0</span>')+'</td></tr>'; }).join('')+'</tbody></table>' : '';
-  }
-  function show(){ render(); ov.style.display='flex'; } function hide(){ ov.style.display='none'; }
-  if(b) b.addEventListener('click', show);
-  document.getElementById('vipListClose').addEventListener('click', hide);
   ov.addEventListener('click', function(e){ if(e.target===ov) hide(); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.style.display==='flex') hide(); });
 })();
