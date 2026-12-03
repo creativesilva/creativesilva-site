@@ -483,6 +483,8 @@
   .stf-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;margin-top:10px;padding:12px 14px;border-radius:var(--g-r-md);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);font-size:.92rem;}
   .stf-kv .k{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);align-self:center;}
   .stf-kv .miss{color:#ff9d62;font-size:.72rem;letter-spacing:.08em;}
+  #ed-equip.eq-locked .eds-chev, #ed-equip.eq-locked [data-edrm]{display:none;}
+  #ed-equip.eq-locked .eds-row{cursor:default;}
   .vip-chip{display:inline-block;vertical-align:middle;margin-left:4px;padding:2px 8px;border-radius:999px;font-family:var(--font);font-weight:800;font-size:.58rem;letter-spacing:.12em;color:#1a1200;background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#b8860b);box-shadow:0 0 10px rgba(245,197,66,.45);}
   .req-chip{display:inline-block;font-family:var(--font);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.56rem;padding:2px 7px;vertical-align:middle;color:#04110f;}
   .req-chip.req-missing{background:var(--gold);} .req-chip.req-photo2{background:#8b5cf6;color:#fff;} .req-chip.req-digital_arts{background:var(--teal);} .req-chip.req-other{background:var(--faint);color:#04110f;} .req-chip.req-multiday{background:var(--orange);color:#231200;}
@@ -5941,7 +5943,7 @@
     edOrigOut=c.out||''; edOrigDue=c.due||'';   // baseline for the date-change review popup + its Cancel-revert
     mkDatePicker(document.getElementById('ed-out')); mkDatePicker(document.getElementById('ed-due'));
     document.getElementById('ed-out').onchange=edDateChange; document.getElementById('ed-due').onchange=edDateChange;
-    edEditMode=false; renderDateEdit();   // dates open LOCKED; the padlock slider unlocks to edit, locks to save (Chris 2026-12-01)
+    edEqC=null; edEditMode=false; renderDateEdit();   // dates open LOCKED; the padlock slider unlocks to edit, locks to save (Chris 2026-12-01)
     edSelCam=c.camera||''; edCamDD={value:function(){ return edSelCam; }};   // camera now chosen via the equipment picker wheel (edit modal)
     edStatusDD=null;   // status is driven by the status-smart action buttons now, not a dropdown (edCommit falls back to the record's own status)
     eqInitGearState(c); edAdding=false; renderEquipPicker(c);
@@ -6110,9 +6112,11 @@
   }
   // The cart: every item on the reservation is one row showing its unit; tap a row to change it on the wheel,
   // or Add equipment to attach another. No tabs, no hint text: the rows carry themselves. (Chris 2026-11-06)
-  var edAdding=false;
+  var edAdding=false, edEqC=null;
   function renderEquipPicker(c){
-    var host=document.getElementById('ed-equip'); if(!host) return;
+    var host=document.getElementById('ed-equip'); if(!host) return; edEqC=c;
+    // Whole-card lock (Chris 2026-12-03): with the padlock closed the camera and gear are read-only too, not just the dates.
+    var eqLocked=!edEditMode; host.classList.toggle('eq-locked', eqLocked); if(eqLocked) edAdding=false;
     if(c.kind==='equipment'){                                   // gear-only reservation: the single unit (display only)
       var t0=(gearUnit(c.item)||{}).type, tl0=(gearTypes()[t0]&&gearTypes()[t0].label)||gearLabel(c.item);
       host.innerHTML='<div class="eds-row"><span class="eds-rlab">'+esc(tl0)+'</span><span class="eds-rval"><b>'+esc(eqNum2(c.item))+'</b></span></div>';
@@ -6127,11 +6131,11 @@
       if(!edSelCam && viewCams().length) rows+='<button type="button" class="eds-row add" data-eqpick="camera"><span class="eds-rlab">Camera kit</span><span class="eds-rval">'+eqAvailCams(c).length+' free</span><span class="eds-chev">&#8250;</span></button>';
       eqAddableTypes(c).forEach(function(a){ rows+='<button type="button" class="eds-row add" data-eqpick="gear" data-eqtype="'+esc(a.type)+'"><span class="eds-rlab">'+esc(a.label)+'</span><span class="eds-rval">'+a.n+' free</span><span class="eds-chev">&#8250;</span></button>'; });
       rows+='<button type="button" class="eds-row add eds-done" data-eqdone="1"><span class="eds-rlab">Done adding</span></button>';
-    } else {
+    } else if(!eqLocked){
       rows+='<button type="button" class="eds-row add" data-eqadd="1"><span class="eds-rlab">Add equipment</span><span class="eds-chev">&#8250;</span></button>';
     }
     host.innerHTML=rows;
-    host.querySelectorAll('[data-eqpick]').forEach(function(b){ b.onclick=function(){ openEquipWheel(b.getAttribute('data-eqpick'), b.getAttribute('data-eqtype')||'', c); }; });
+    host.querySelectorAll('[data-eqpick]').forEach(function(b){ b.onclick=function(){ if(!edEditMode){ silvaToast('Unlock the padlock to make changes.'); return; } openEquipWheel(b.getAttribute('data-eqpick'), b.getAttribute('data-eqtype')||'', c); }; });
     // Tap-X to drop a piece of gear from the reservation (Chris 2026-11-09): detach it, then save (which confirms).
     host.querySelectorAll('[data-edrm]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); eqSetGearForType(b.getAttribute('data-edrm'),''); renderEquipPicker(c); edCheckConflicts(); if(!edConflictPlan().conflicts.length) edCommit(false); }; });
     var add=host.querySelector('[data-eqadd]'); if(add) add.onclick=function(){ edAdding=true; renderEquipPicker(c); };
@@ -6309,10 +6313,11 @@
     var locked=!edEditMode;
     if(row) row.classList.toggle('ed-locked', locked);
     if(grp) grp.classList.toggle('ed-editing', !locked);
+    if(edEqC) renderEquipPicker(edEqC);   // the same padlock locks the camera + gear rows
     slot.classList.toggle('editing', !locked);
     slot.innerHTML='<span class="eds-locklab">'+(locked?'Locked':'Editing')+'</span>'+
       '<button type="button" class="att-lock eds-datelock'+(locked?' on':'')+'" id="ed-datelock" role="switch" '+
-      'aria-checked="'+(locked?'true':'false')+'" aria-label="'+(locked?'Dates locked, slide to edit':'Editing dates, slide to save')+'">'+
+      'aria-checked="'+(locked?'true':'false')+'" aria-label="'+(locked?'Reservation locked, slide to edit':'Editing, slide to lock and save')+'">'+
       '<span class="att-lock-knob">'+attLockIcon(locked)+'</span></button>';
     document.getElementById('ed-datelock').onclick=edToggleDateLock;
     if(!locked) edCheckConflicts();
