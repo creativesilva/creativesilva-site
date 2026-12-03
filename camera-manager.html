@@ -2294,6 +2294,7 @@
         <div class="cm-hambmenu" id="cmHambMenu" hidden>
           <button type="button" class="cm-hambitem" id="hambReserve"><span class="cmh-ic">+</span>Reserve</button>
           <a class="cm-hambitem silva-uni-cattrigger" id="storeBtn" target="_blank" rel="noopener"><span class="cmh-ic">&#8599;</span>Store</a>
+          <button type="button" class="cm-hambitem" id="hambStoreQR"><span class="cmh-ic">&#9638;</span>Store QR Code</button>
           <div class="cmh-sep"></div>
           <button type="button" class="cm-hambitem" data-cview="board"><span class="cmh-ic">&#9632;</span>Board</button>
           <button type="button" class="cm-hambitem" id="hambSimple"><span class="cmh-ic">&#9707;</span>Simple view</button>
@@ -7193,6 +7194,26 @@
   if(DEMO){ gate.style.display='none'; loadBoard(); }
   else if(KEY){ camAPI('/api/camera/checkouts',{cache:'no-store'}).then(function(r){ if(r.ok){ return r.json().then(function(d){ DATA={cameras:d.cameras||[],checkouts:d.checkouts||[],assets:d.assets||{},cards:d.cards||{},pools:d.pools||{},equipment_pools:d.equipment_pools||{},equipment_units:d.equipment_units||{},equipment_types:d.equipment_types||{},p2_grants:d.p2_grants||[],blackouts:d.blackouts||[]}; renderBoard(); markSync(true); startApp(); }); } else { showGate(''); } }).catch(function(){ showGate(''); }); }
   else { showGate(''); }
+})();
+</script>
+<!-- Store QR code (Chris 2026-12-03): a student scans this from the teacher's screen to open the store on their iPad or phone. -->
+<div id="storeQrOv" role="dialog" aria-modal="true" aria-label="Store QR code" style="display:none;position:fixed;inset:0;z-index:390;background:rgba(2,6,16,.82);align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:24px;padding:28px 28px 22px;text-align:center;max-width:min(92vw,520px);box-shadow:0 30px 80px rgba(0,0,0,.6);">
+    <div style="font-family:Oswald,'Helvetica Neue',Arial,sans-serif;font-weight:700;letter-spacing:.08em;font-size:1.6rem;color:#007474;margin-bottom:6px;">PVHS RENTALS</div>
+    <div style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:1rem;color:#333;margin-bottom:14px;">Scan with your camera to open the store</div>
+    <img src="/assets/images/store/qr/store-qr-v1.svg" alt="QR code for www.creativesilva.com/reserve.html" style="display:block;width:min(78vw,420px);height:auto;margin:0 auto;">
+    <div style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:.95rem;color:#555;margin-top:12px;">creativesilva.com/reserve.html</div>
+    <button type="button" id="storeQrClose" style="margin-top:16px;padding:12px 34px;border:0;border-radius:999px;background:#007474;color:#fff;font:700 1rem 'Helvetica Neue',Arial,sans-serif;letter-spacing:.06em;cursor:pointer;">CLOSE</button>
+  </div>
+</div>
+<script>
+(function(){
+  var ov=document.getElementById('storeQrOv'), b=document.getElementById('hambStoreQR');
+  function show(){ ov.style.display='flex'; } function hide(){ ov.style.display='none'; }
+  if(b) b.addEventListener('click', show);
+  document.getElementById('storeQrClose').addEventListener('click', hide);
+  ov.addEventListener('click', function(e){ if(e.target===ov) hide(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.style.display==='flex') hide(); });
 })();
 </script>
 </body>
