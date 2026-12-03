@@ -721,3 +721,8 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 .bag-vip-n{font-size:.74rem;color:#ffd166;font-weight:700;white-space:nowrap;}
 .resv-pill.vip{margin-right:6px;color:#1a1200;background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#b8860b);border:0;}
 .sov.under > .sheet{visibility:hidden;}   /* profile hides under My Rewards so it never shows through the glass */
+/* Language picker sized to its words, not the card (Chris 2026-12-03: "seems excessive") */
+.lang-seg{display:inline-grid;grid-template-columns:auto auto;width:auto;gap:2px;padding:3px;}
+.lang-seg button{height:32px;padding:0 16px;font-size:.72rem;}
+.gate-seg{justify-self:center;margin-left:auto;margin-right:auto;}
+.acct-lang .lang-seg{justify-self:end;}
