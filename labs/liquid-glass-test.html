@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Liquid Glass Test</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;}
+  /* The scene the glass bends. Stripes + big type make the refraction easy to see. */
+  #scene{position:fixed;inset:0;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 2px,transparent 2px 38px),
+      radial-gradient(60% 50% at 85% 55%,#f7a8e8 0%,rgba(247,168,232,0) 70%),
+      linear-gradient(170deg,#ee3f56 0%,#c42a8c 45%,#7a1fd0 100%);}
+  #scene .word{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+    text-align:center;font-size:clamp(90px,16vw,220px);font-weight:800;letter-spacing:-.02em;color:rgba(255,255,255,.92);}
+  .label{position:fixed;left:0;right:0;text-align:center;color:#fff;font-weight:700;z-index:300;
+    text-shadow:0 1px 6px rgba(0,0,0,.35);}
+  .label.top{top:24px;font-size:20px;}
+  .label.bot{bottom:24px;font-size:14px;font-weight:500;opacity:.9;}
+  .cap{position:fixed;color:#fff;font-size:13px;font-weight:600;z-index:300;width:180px;text-align:center;
+    text-shadow:0 1px 6px rgba(0,0,0,.35);}
+  /* Current site glass (baseline for comparison) */
+  .css-glass{position:fixed;width:160px;height:160px;border-radius:36px;z-index:200;
+    background:rgba(255,255,255,.18);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+    border:1.5px solid rgba(255,255,255,.55);
+    box-shadow:inset 0 2px 6px rgba(255,255,255,.6),0 12px 30px rgba(0,0,0,.18);}
+</style>
+</head>
+<body>
+  <div id="scene"><div class="word">GLASS</div></div>
+
+  <div class="label top">Liquid Glass Test</div>
+  <div class="css-glass" id="cssTile"></div>
+  <div class="cap" id="capCss">Frosted glass (what we use now)</div>
+  <div class="cap" id="capLg">Liquid glass (test, drag me)</div>
+  <div class="label bot" id="status">Loading...</div>
+
+  <script src="/js/vendor/liquid-glass-0.1.0.min.js"></script>
+  <script>
+  (function(){
+    var S = 160, GAP = 60, status = document.getElementById('status');
+    function place(){
+      var cx = window.innerWidth/2, cy = window.innerHeight/2;
+      var lx = cx - GAP/2 - S, rx = cx + GAP/2, ty = cy - S/2;
+      var c = document.getElementById('cssTile'); c.style.left = lx+'px'; c.style.top = ty+'px';
+      var a = document.getElementById('capCss'); a.style.left = (lx + S/2 - 90)+'px'; a.style.top = (ty + S + 14)+'px';
+      var b = document.getElementById('capLg');  b.style.left = (rx + S/2 - 90)+'px'; b.style.top = (ty + S + 14)+'px';
+      return {x:rx, y:ty};
+    }
+    var pos = place(), glass = null;
+    try {
+      var LG = window.LiquidGlass;
+      glass = new LG({ background: document.getElementById('scene'),
+        width:S, height:S, radius:36, scale:46, depth:40, chroma:0.1,
+        blur:0, glow:0.18, edge:0.7, tint:0.06, x:pos.x, y:pos.y, zIndex:200 });
+      window.__lg = glass;
+      status.textContent = 'Liquid glass loaded. Browser: ' + (/Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent) ? 'Safari' : 'Chrome or other');
+      document.documentElement.setAttribute('data-lg','ok');
+    } catch (e) {
+      status.textContent = 'Liquid glass failed to load: ' + e.message;
+      document.documentElement.setAttribute('data-lg','fail');
+    }
+    window.addEventListener('resize', function(){ var p = place(); if (glass) { glass.moveTo(p.x, p.y); glass.refresh(); } });
+  })();
+  </script>
+</body>
+</html>
