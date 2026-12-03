@@ -2364,7 +2364,7 @@
     </div>
   </div>
   <div class="notif-banners" id="notifBanners" aria-live="polite"></div>
-  <div class="intro"><p class="sub">Hand out gear, mark it picked up when the student collects it, and mark it returned when it comes back. Changes sync to the calendar and the Command Center in real time.</p></div>
+  <div class="intro"><p class="sub">Mark gear picked up when the student collects it, and mark it returned when it comes back. Changes sync to the calendar and the Command Center in real time.</p></div>
 
   <div class="status-strip">
     <div class="summary cmctrl">
@@ -3575,7 +3575,7 @@
     if(SIMPLE){
       var markAll=(isT&&nOut>0)?'<button type="button" class="tb-pickall" data-tbpickall="1">Mark all picked up</button>':'';
       el.innerHTML=head+queues+
-        '<div class="tb-simplesec sim-out"><div class="tb-simplehd"><span>Hand out</span>'+markAll+'</div>'+gridFor(out,'out')+'</div>'+
+        '<div class="tb-simplesec sim-out"><div class="tb-simplehd"><span>Pick up</span>'+markAll+'</div>'+gridFor(out,'out')+'</div>'+
         '<div class="tb-simplesec sim-in"><div class="tb-simplehd"><span>Check in</span></div>'+gridFor(chk,'in')+'</div>';
     } else {
       el.innerHTML=head+toggle+
@@ -4480,7 +4480,7 @@
       return d.toLocaleDateString([], {month:'short',day:'numeric'})+' '+tm; }catch(e){ return ''; } }
   function renderEvents(evs){ var host=document.getElementById('evList'); if(!host) return;
     var sub=document.getElementById('evSub'); if(sub) sub.textContent=(evs&&evs.length)?(evs.length+' most recent'):'';
-    if(!evs||!evs.length){ host.innerHTML='<div class="ev-empty">No actions logged yet. Hand out, return, edit, cancel, or lock a reservation and it shows up here.</div>'; return; }
+    if(!evs||!evs.length){ host.innerHTML='<div class="ev-empty">No actions logged yet. Pick up, return, edit, cancel, or lock a reservation and it shows up here.</div>'; return; }
     host.innerHTML=evs.map(function(e){ var a=String(e.action||'other').toLowerCase();
       var cls={pickup:'pickup',return:'return',reserve:'reserve',edit:'edit',delete:'cancel',lock:'lock',unlock:'lock'}[a]||'other';
       var item=e.item?('<b>'+esc(e.item)+'</b>'):'';
@@ -6005,7 +6005,7 @@
         ? '<button type="button" class="eds-danger" data-edact="cancel">Cancel</button>'
         : '<button type="button" class="eds-sec" data-edact="undo">Undo pickup</button>';
     } else if(anyReserved){      // still reserved: hand out, or cancel the reservation
-      primary='<button type="button" class="eds-prim" data-edact="handout">Hand out</button>';
+      primary='<button type="button" class="eds-prim" data-edact="handout">Picked up</button>';
       secondary='<button type="button" class="eds-danger" data-edact="cancel">Cancel</button>';
     } else if(allRet){           // returned: offer "Undo return" ONLY while the kit is still free. If any
                                  // unit has since gone back out or been reserved to someone else, undoing

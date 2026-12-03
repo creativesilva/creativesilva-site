@@ -543,7 +543,29 @@
     // --- VIP Pass (Chris 2026-12-03) ---
     'Heads up':'Aviso',
     'Last day to rent equipment this semester: Tue, Dec 15. The store reopens Thu, Jan 14.':'Último día para rentar equipo este semestre: martes 15 de dic. La tienda abre de nuevo el jueves 14 de enero.',
+    'Last day to rent equipment this school year: Fri, Jun 4.':'Último día para rentar equipo este año escolar: viernes 4 de junio.',
+    'The rental store is closed for finals. See you next school year.':'La tienda de rentas está cerrada por los exámenes finales. Nos vemos el próximo año escolar.',
     'The rental store is closed for finals and winter break. It reopens Thu, Jan 14.':'La tienda de rentas está cerrada por los exámenes finales y las vacaciones de invierno. Abre de nuevo el jueves 14 de enero.',
+    'Nice work keeping it on time.':'Buen trabajo regresándolo a tiempo.',
+    'Your camera habits are on point.':'Tus hábitos con la cámara van excelentes.',
+    'Great eye. Keep creating.':'Buen ojo. Sigue creando.',
+    'Every rental is a chance to practice.':'Cada renta es una oportunidad para practicar.',
+    'You treat the gear like a pro.':'Cuidas el equipo como un profesional.',
+    'Light is waiting for you. Go find it.':'La luz te espera. Ve a buscarla.',
+    'On-time returns keep the store running for everyone.':'Regresar a tiempo ayuda a que la tienda funcione para todos.',
+    'Your next great photo is out there.':'Tu próxima gran foto está allá afuera.',
+    'Steady hands, sharp focus.':'Manos firmes, enfoque nítido.',
+    'Keep climbing. The next medal is close.':'Sigue subiendo. La siguiente medalla está cerca.',
+    'Reliable photographers get the VIP treatment.':'Los fotógrafos responsables reciben trato VIP.',
+    'Golden hour looks good on you.':'La hora dorada te queda bien.',
+    'Practice today, portfolio tomorrow.':'Practica hoy, portafolio mañana.',
+    'Thanks for bringing the full kit back.':'Gracias por regresar el kit completo.',
+    'Frame it, capture it, own it.':'Encuádralo, captúralo, hazlo tuyo.',
+    'You are building real-world habits.':'Estás creando hábitos para el mundo real.',
+    'Curiosity makes the best photos.':'La curiosidad hace las mejores fotos.',
+    'One more great session in the books.':'Una gran sesión más para la colección.',
+    'Mr. Silva notices responsible renters.':'El Sr. Silva nota a los que rentan con responsabilidad.',
+    'Keep the streak going.':'Sigue con la racha.',
     'My Rewards':'Mis Premios','My Medals & Passes':'Mis Medallas y Pases','VIP Passes':'Pases VIP','VIP Pass':'Pase VIP','%s points':'%s puntos',
     'You have %s of %s VIP Passes':'Tienes %s de %s Pases VIP','You have 1 of %s VIP Passes':'Tienes 1 de %s Pases VIP',
     'No VIP Passes yet':'Aún no tienes Pases VIP','Tap the card to flip it.':'Toca la tarjeta para voltearla.',
@@ -1996,13 +2018,16 @@
   }
   function rwMessage(R){
     if(!R.rentals) return t('Rent your first kit to start earning points.');
-    if(R.lvl>=RW_LEVELS.length-1) return t('Light Writer! Every 10 more on-time rentals earns another VIP Pass.');
+    if(R.lvl>=RW_LEVELS.length-1) return Math.random()<0.5 ? t('Light Writer! Every 10 more on-time rentals earns another VIP Pass.') : rwCheer();
     if(R.cams60>=3) return tf('You are really putting clicks on the shutter: %s camera kits in the last 60 days.', R.cams60);
     var nx=RW_LEVELS[R.lvl+1], need=Math.ceil((nx.min-R.pts)/RW_GOOD);
     if(need<=1) return tf('Just 1 more rental to %s.', nx.n);
-    if(need<=3) return tf('%s more rentals to %s.', need, nx.n);
-    return (new Date().getDate()%2) ? t('Every on-time return keeps you climbing.') : t('Bring the full kit back on time to keep leveling up.');
+    if(need<=3 && Math.random()<0.5) return tf('%s more rentals to %s.', need, nx.n);
+    return rwCheer();
   }
+  // Rotating cheers (Chris 2026-12-03): a fresh one each time the rewards screen opens.
+  var RW_CHEERS=['Nice work keeping it on time.','Your camera habits are on point.','Great eye. Keep creating.','Every rental is a chance to practice.','You treat the gear like a pro.','Light is waiting for you. Go find it.','On-time returns keep the store running for everyone.','Your next great photo is out there.','Steady hands, sharp focus.','Keep climbing. The next medal is close.','Reliable photographers get the VIP treatment.','Golden hour looks good on you.','Practice today, portfolio tomorrow.','Thanks for bringing the full kit back.','Frame it, capture it, own it.','You are building real-world habits.','Curiosity makes the best photos.','One more great session in the books.','Mr. Silva notices responsible renters.','Keep the streak going.'];
+  function rwCheer(){ return t(RW_CHEERS[Math.floor(Math.random()*RW_CHEERS.length)]); }
   function rwSectionHtml(){
     if(!rwEligible()) return '';
     if(MYRESV===null) return '<div class="acct-sec rw-sec"><div class="acct-sec-t">'+t('My Rewards')+'</div><div class="acct-resv-load">'+t('Loading your rewards…')+'</div></div>';
@@ -2355,11 +2380,15 @@
     else setTimeout(rwCheck, 1500); }   // returning signed-in student: status screen once per visit (or the new-level check)
   loadCal();
   // Finals / winter break notice (Chris 2026-12-03): a banner on sign-in that changes nothing, swipes or taps away, and leaves by itself after 20 s.
+  // Each closure: show the banner from `show` until `end`; `last` = last rental day. (Chris 2026-12-03: fall + spring finals)
+  var CLOSURES=[
+    {show:'2026-12-01', last:'2026-12-15', end:'2027-01-13', before:'Last day to rent equipment this semester: Tue, Dec 15. The store reopens Thu, Jan 14.', after:'The rental store is closed for finals and winter break. It reopens Thu, Jan 14.'},
+    {show:'2027-05-24', last:'2027-06-04', end:'2027-06-09', before:'Last day to rent equipment this school year: Fri, Jun 4.', after:'The rental store is closed for finals. See you next school year.'}
+  ];
   function closureBanner(){
-    var today=isoOf(new Date()); if(today<'2026-12-01' || today>'2027-01-13') return;
+    var today=isoOf(new Date()), c=CLOSURES.filter(function(x){ return today>=x.show && today<=x.end; })[0]; if(!c) return;
     try{ if(sessionStorage.getItem('pv_closure_seen')) return; sessionStorage.setItem('pv_closure_seen','1'); }catch(e){}
-    var msg = today<='2026-12-15' ? t('Last day to rent equipment this semester: Tue, Dec 15. The store reopens Thu, Jan 14.')
-                                  : t('The rental store is closed for finals and winter break. It reopens Thu, Jan 14.');
+    var msg = today<=c.last ? t(c.before) : t(c.after);
     var el=document.createElement('div'); el.className='closure-bn'; el.setAttribute('role','status');
     el.innerHTML='<span class="closure-bn-k">'+t('Heads up')+'</span><span class="closure-bn-t">'+esc(msg)+'</span><button type="button" class="closure-bn-x" aria-label="Close">&times;</button>';
     document.body.appendChild(el); requestAnimationFrame(function(){ el.classList.add('in'); });
