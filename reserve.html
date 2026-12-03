@@ -2062,6 +2062,7 @@
         '<div class="rw-next">'+(nx?esc(tf('%s points to %s', nx.min-R.pts, nx.n)):t('Top level reached'))+'</div></div></div>'+
       '<div class="rw-msg">'+esc(rwMessage(R))+'</div>'+
       '<details class="spec-acc rw-acc rw-mp"><summary class="spec-sum"><span class="bar"></span><span>'+t('My Medals & Passes')+'</span><span class="rw-count">'+(n?esc(t('VIP'))+' &times;'+n+' &middot; ':'')+esc(tf('%s of %s', R.lvl+1, RW_LEVELS.length))+'</span><span class="hiw-chev" aria-hidden="true"></span></summary>'+
+        '<div class="acct-sec-t vip-h">'+t('Your medals')+'</div><div class="rw-acc-hint">'+t('Tap a medal to spin it.')+'</div><div class="rw-shelf">'+shelf+'</div>'+
       '<div class="acct-sec-t vip-h">'+t('VIP Passes')+'</div>'+
       '<div class="vip-wrap">'+vipCardHtml(n)+
         '<div class="vip-count">'+(n?esc(tf('You have %s of %s VIP Passes', n, max)):t('No VIP Passes yet'))+'</div>'+
@@ -2069,7 +2070,7 @@
       (n>=max ? '<div class="vip-next full">'+t('Your VIP wallet is full. Use a pass to keep earning more.')+'</div>'
               : '<div class="vip-next"><div class="vip-next-tx"><span class="pv-lock" aria-hidden="true"></span>'+esc(tf('Earn %s more points for your next VIP Pass', toNext))+'</div><div class="rw-bar"><span style="width:'+vpct+'%"></span></div></div>')+
       (n&&exp?'<div class="vip-exp">'+esc(tf('Unused passes expire %s.', exp))+'</div>':'')+
-        '<div class="acct-sec-t vip-h">'+t('Your medals')+'</div><div class="rw-acc-hint">'+t('Tap a medal to spin it.')+'</div><div class="rw-shelf">'+shelf+'</div></details>'+
+      '</details>'+
       '<div class="rw-tabs" role="tablist"><button type="button" class="on" data-rwtab="earn">'+t('How to Earn')+'</button><button type="button" data-rwtab="levels">'+t('Levels')+'</button></div>'+
       '<div class="rw-tab" data-rwpane="earn"><div class="rw-earn">'+
         '<div class="rw-er"><span>'+t('Return on time')+'</span><b>'+t('+25 points')+'</b></div>'+
