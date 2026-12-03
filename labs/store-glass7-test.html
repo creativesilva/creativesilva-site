@@ -1917,12 +1917,14 @@
   })();
   // ===== student account: profile card -> my reservations -> Edit / Log out =====
   var acctEdit=false, MYRESV=null, confirmingCancel=null;   // MYRESV={active,history} once loaded; confirmingCancel = the reservation id awaiting a cancel confirm
-  function openAccount(){ if(!USER){ openSignin(); return; } acctEdit=false; MYRESV=null; confirmingCancel=null; renderAccount(); open('acctOv'); loadMyReservations(); }
+  function openAccount(){ if(!USER){ openSignin(); return; } acctEdit=false; MYRESV=null; confirmingCancel=null; renderAccount(); open('acctOv'); acctTop(); loadMyReservations(); }
+  // Always open the profile at the top (name first), and keep it there when the rewards finish loading (Chris 2026-12-02).
+  function acctTop(){ var bd=document.getElementById('acctBody'); if(!bd) return; bd.scrollTop=0; requestAnimationFrame(function(){ bd.scrollTop=0; }); }
   function acctRow(k,v){ return '<div class="acct-row"><span class="acct-k">'+esc(k)+'</span><span class="acct-v">'+(v?esc(v):'<em class="acct-empty">'+t('Not set')+'</em>')+'</span></div>'; }
   function fmtResvDate(iso){ if(!iso) return ''; var p=iso.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]); return DOW[d.getDay()]+' '+MON[d.getMonth()]+' '+d.getDate(); }
   function loadMyReservations(){
     api('/api/camera/my_reservations',{student_id:USER.id})
-      .then(function(j){ MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[]}; if(!acctEdit && document.getElementById('acctOv').classList.contains('open')) renderAccount(); })
+      .then(function(j){ MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[]}; if(!acctEdit && document.getElementById('acctOv').classList.contains('open')){ var bd=document.getElementById('acctBody'), y=bd?bd.scrollTop:0; renderAccount(); if(bd) bd.scrollTop = y<40 ? 0 : y; } })
       .catch(function(){ MYRESV={active:[], history:[], err:true}; if(!acctEdit && document.getElementById('acctOv').classList.contains('open')) renderAccount(); });
   }
   // ===== REWARDS (Chris 2026-12-02): levels + medals, computed from THIS student's own rental history =====
