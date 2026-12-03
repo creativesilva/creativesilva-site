@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta name="robots" content="noindex, nofollow">
+<script>window.RW_WELCOME=true;</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#050816" />
@@ -11,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=28" />
+<link rel="stylesheet" href="/css/store-glass.css?v=29" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=2" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -534,6 +535,7 @@
     'Rewards':'Recompensas','Loading your rewards…':'Cargando tus recompensas…','points':'puntos','rentals':'rentas','rental':'renta',
     '%s points to %s':'%s puntos para %s','Top level reached':'Llegaste al nivel más alto',
     'Two-night passes earned: %s. Ask Mr. Silva to use one.':'Pases de dos noches ganados: %s. Pídele al Sr. Silva para usar uno.',
+    'Welcome back':'Bienvenido de nuevo',"Let's go":'¡Vamos!','Hi, %s!':'¡Hola, %s!',
     'Your medals':'Tus medallas','%s of %s':'%s de %s','Tap a medal to spin it.':'Toca una medalla para girarla.',
     'Earned %s':'Ganada el %s','Your first medal':'Tu primera medalla','Locked':'Bloqueada','Reach %s points':'Llega a %s puntos',
     'Drag to spin':'Arrastra para girar','New level!':'¡Nuevo nivel!','You are a %s!':'¡Eres %s!','Close':'Cerrar',
@@ -1686,6 +1688,7 @@
   // toast at 300); close clears it. (Chris 2026-10-28: fixes the modify-date picker hidden behind the bag.)
   function open(id){ var el=document.getElementById(id); el.classList.add('open'); el.style.zIndex=(200+document.querySelectorAll('.sov.open').length); syncScrollLock(); }
   function close(id){
+    if(id==='medalOv' && window.__rwAfter){ var _rwf=window.__rwAfter; window.__rwAfter=null; setTimeout(_rwf,180); }
     // Closing the bag mid-edit abandons the modify (restores the reservation as it was).
     if(id==='bagOv' && modifyMode){ exitModify(); BAG=[]; PICK={}; saveBag(); savePick(); updateBag(); rerender(); }
     var el=document.getElementById(id); el.classList.remove('open'); el.style.zIndex=''; if(id==='planOv') pendingAdd=null; if(id==='pickerOv') pickerOpen=false; syncScrollLock();
@@ -1881,8 +1884,8 @@
     if(scD.length===10 || pg || pcD.length===10){
       api('/api/camera/student_update',{student_id:L.id, student_cell:USER.sc, parent_guardian:pg, parent_cell:USER.pc}).catch(function(){});
     }
-    walkAfterAuth('signinOv', 'You are signed in. Now pick your dates.');
-    setTimeout(rwCheck, 1200);   // rewards: show a new (or backdated) medal once the next sheet closes   // close the sheet + walk them to the next step (no blank screen)
+    if(window.RW_WELCOME && rwEligible()){ close('signinOv'); rwWelcome(function(){ walkAfterAuth(null, 'You are signed in. Now pick your dates.'); }); }   // status screen first, then the walk
+    else { walkAfterAuth('signinOv', 'You are signed in. Now pick your dates.'); setTimeout(rwCheck, 1200); }   // close the sheet + walk them to the next step
   }
   document.getElementById('signinGo').addEventListener('click', doSignin);
   document.getElementById('sid').addEventListener('keydown', function(e){ if(e.key==='Enter') doSignin(); });
@@ -1928,7 +1931,8 @@
   // on-time + full-kit info; a kit that is out right now counts its pickup (10). Nothing leaves the browser.
   var RW_LEVELS=[{k:'rookie',n:'Rookie',min:0},{k:'shutterbug',n:'Shutterbug',min:100},{k:'storyteller',n:'Storyteller',min:250},{k:'imagemaker',n:'Image Maker',min:450},{k:'lightwriter',n:'Light Writer',min:700}];
   var RW_GOOD=25, RW_PICKUP=10, RW_IMG='/assets/images/store/medals/medal-', RW=null;
-  function rwImg(k){ return RW_IMG+k+'-v1.webp'; }
+  function rwImg(k){ return RW_IMG+k+(k==='lightwriter'?'-v2':'-v1')+'.webp'; }   // Light Writer v2 = LW written in light (from the LightWriterz mark)
+  function rwEligible(){ return userPools().some(function(p){ return p==='silva'||p==='garcia'; }); }   // Mankin / Digital Arts shelved for now (Chris 2026-12-02)
   function rwCompute(res){
     var bad=/cancel|denied|declin|reject/i;
     var hist=((res&&res.history)||[]).filter(function(r){ return !bad.test(String(r.status||'')); }).slice().sort(function(a,b){ return String(a.out||'').localeCompare(String(b.out||'')); });
@@ -1954,6 +1958,7 @@
     return (new Date().getDate()%2) ? t('Every on-time return keeps you climbing.') : t('Bring the full kit back on time to keep leveling up.');
   }
   function rwSectionHtml(){
+    if(!rwEligible()) return '';
     if(MYRESV===null) return '<div class="acct-sec rw-sec"><div class="acct-sec-t">'+t('Rewards')+'</div><div class="acct-resv-load">'+t('Loading your rewards…')+'</div></div>';
     var R=RW=rwCompute(MYRESV), L=RW_LEVELS[R.lvl], nx=RW_LEVELS[R.lvl+1];
     var pct= nx ? Math.max(4, Math.round((R.pts-L.min)/(nx.min-L.min)*100)) : 100;
@@ -1973,30 +1978,67 @@
   function rwWire(scope){ scope.querySelectorAll('[data-medal]').forEach(function(b){ b.onclick=function(){ openMedal(+b.getAttribute('data-medal'), false); }; }); }
   function fmtEarned(iso){ if(!iso) return ''; var p=String(iso).slice(0,10).split('-'); if(p.length<3) return ''; var d=new Date(+p[0],+p[1]-1,+p[2]); return MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear(); }
   // Spinning medal viewer: front + back faces in 3D; drag (mouse or finger) to spin, settles face-on.
-  function openMedal(i, isNew){
-    var L=RW_LEVELS[i], R=RW||{lvl:0,earned:[null]}, got=i<=R.lvl, when=R.earned&&R.earned[i];
-    var backLine = !got ? tf('Reach %s points', L.min) : (i===0 ? t('Your first medal') : (fmtEarned(when) ? tf('Earned %s', fmtEarned(when)) : ''));
-    var b=document.getElementById('medalBody');
-    b.innerHTML=(isNew?'<div class="md-new">'+t('New level!')+'</div><h2 class="md-title" id="medalTitle">'+esc(tf('You are a %s!', L.n))+'</h2>':'<h2 class="md-title" id="medalTitle">'+esc(L.n)+'</h2>')+
-      '<div class="md-stage"><div class="md-card'+(got?'':' locked')+'" id="mdCard">'+
+  function medalCardHtml(i, got, backLine){
+    var L=RW_LEVELS[i];
+    return '<div class="md-stage"><div class="md-card'+(got?'':' locked')+'" id="mdCard">'+
         (function(){ var h='', n=18; for(var k=0;k<n;k++){ h+='<div class="md-edge" style="transform:translateZ('+(((k/(n-1))-0.5)*14.4).toFixed(2)+'px)"></div>'; } return h; })()+
         '<div class="md-face md-front"><img src="'+rwImg(L.k)+'" alt="'+esc(L.n)+'" draggable="false"></div>'+
         '<div class="md-face md-back"><img src="'+rwImg('back')+'" alt="" draggable="false"><div class="md-back-tx"><span class="md-back-n">'+esc(L.n)+'</span><span class="md-back-d">'+esc(got?backLine:t('Locked'))+'</span></div></div>'+
-      '</div></div>'+
-      '<div class="md-hint">'+(got?t('Drag to spin'):esc(tf('Reach %s points', L.min)))+'</div>';
-    open('medalOv');
-    var card=document.getElementById('mdCard'), rot=isNew?-540:0, start=0, base=0, dragging=false, lastX=0, vel=0, lastT=0;
+      '</div></div>';
+  }
+  function wireSpin(scope, intro){
+    var card=scope.querySelector('#mdCard'), stage=scope.querySelector('.md-stage'); if(!card||!stage) return;
+    var rot=intro?-540:0, start=0, base=0, dragging=false, lastX=0, vel=0, lastT=0;
     function set(a, anim){ card.style.transition=anim?'transform .9s cubic-bezier(.2,.8,.2,1)':'none'; card.style.transform='rotateY('+a+'deg)'; card.style.setProperty('--shine', (((a%360)+360)%360/360*200-50)+'%'); }
     set(rot,false); requestAnimationFrame(function(){ requestAnimationFrame(function(){ rot=0; set(rot,true); }); });
-    var stage=b.querySelector('.md-stage');
     stage.onpointerdown=function(e){ dragging=true; stage.setPointerCapture(e.pointerId); start=e.clientX; base=rot; lastX=e.clientX; lastT=e.timeStamp; vel=0; };
     stage.onpointermove=function(e){ if(!dragging) return; var dt=Math.max(1,e.timeStamp-lastT); vel=(e.clientX-lastX)/dt; lastX=e.clientX; lastT=e.timeStamp; rot=base+(e.clientX-start)*0.7; set(rot,false); };
     stage.onpointerup=stage.onpointercancel=function(){ if(!dragging) return; dragging=false; rot+=Math.max(-540,Math.min(540,vel*260)); rot=Math.round(rot/180)*180; set(rot,true); };
   }
+  function rwBackLine(i, R){ var L=RW_LEVELS[i], got=i<=R.lvl, when=R.earned&&R.earned[i];
+    return !got ? tf('Reach %s points', L.min) : (i===0 ? t('Your first medal') : (fmtEarned(when) ? tf('Earned %s', fmtEarned(when)) : '')); }
+  function openMedal(i, isNew){
+    var L=RW_LEVELS[i], R=RW||{lvl:0,earned:[null]}, got=i<=R.lvl;
+    var b=document.getElementById('medalBody');
+    b.innerHTML=(isNew?'<div class="md-new">'+t('New level!')+'</div><h2 class="md-title" id="medalTitle">'+esc(tf('You are a %s!', L.n))+'</h2>':'<h2 class="md-title" id="medalTitle">'+esc(L.n)+'</h2>')+
+      medalCardHtml(i, got, rwBackLine(i, R))+
+      '<div class="md-hint">'+(got?t('Drag to spin'):esc(tf('Reach %s points', L.min)))+'</div>';
+    window.__rwAfter = null;
+    open('medalOv'); wireSpin(b, !!isNew);
+  }
+  // Sign-in status screen (Chris 2026-12-02): medal, level, points, progress, and message on every sign-in.
+  function rwFirstName(){ var n=String((USER&&USER.name)||''); if(n.indexOf(',')>-1) n=n.split(',')[1]; return (n.trim().split(/\s+/)[0])||''; }
+  function rwWelcome(after){
+    if(!USER||!rwEligible()){ if(after) after(); return; }
+    var id=USER.id;
+    api('/api/camera/my_reservations',{student_id:id}).then(function(j){
+      if(!USER||USER.id!==id){ if(after) after(); return; }
+      MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[]};
+      var R=RW=rwCompute(MYRESV), L=RW_LEVELS[R.lvl], nx=RW_LEVELS[R.lvl+1], key='pv_lvl_'+id, seen=-1;
+      try{ var v=localStorage.getItem(key); if(v!=null) seen=+v; }catch(e){}
+      var isNew = R.lvl>Math.max(seen,0) || (seen<0 && R.lvl>0);
+      try{ localStorage.setItem(key, String(R.lvl)); sessionStorage.setItem('pv_welcomed', id); }catch(e){}
+      var pct= nx ? Math.max(4, Math.round((R.pts-L.min)/(nx.min-L.min)*100)) : 100, fn=rwFirstName();
+      var b=document.getElementById('medalBody');
+      b.innerHTML='<div class="md-new'+(isNew?'':' wc-back')+'">'+(isNew?t('New level!'):t('Welcome back'))+'</div>'+
+        '<h2 class="md-title" id="medalTitle">'+(fn?esc(tf('Hi, %s!', fn)):esc(L.n))+'</h2>'+
+        '<div class="wc-medal">'+medalCardHtml(R.lvl, true, rwBackLine(R.lvl, R))+'</div>'+
+        '<div class="wc-lvl">'+esc(L.n)+'</div>'+
+        '<div class="rw-pts wc-pts">'+R.pts+' '+t('points')+' &middot; '+R.rentals+' '+(R.rentals===1?t('rental'):t('rentals'))+'</div>'+
+        '<div class="rw-bar wc-bar"><span style="width:'+pct+'%"></span></div>'+
+        '<div class="rw-next wc-next">'+(nx?esc(tf('%s points to %s', nx.min-R.pts, nx.n)):t('Top level reached'))+'</div>'+
+        '<div class="rw-msg">'+esc(rwMessage(R))+'</div>'+
+        (R.passes?'<div class="rw-pass">'+esc(tf('Two-night passes earned: %s. Ask Mr. Silva to use one.', R.passes))+'</div>':'')+
+        '<button type="button" class="btn block wc-go" id="wcGo">'+t("Let's go")+'</button>';
+      window.__rwAfter = after || null;
+      open('medalOv'); wireSpin(b, true);
+      document.getElementById('wcGo').onclick=function(){ close('medalOv'); };
+    }).catch(function(){ if(after) after(); });
+  }
   // On sign-in / page load: quietly load this student's history; if their level went up since this device last
   // showed it (or this is the first look, backdated), pop the new medal once no other sheet is open.
   function rwCheck(){
-    if(!USER) return; var id=USER.id;
+    if(!USER||!rwEligible()) return; var id=USER.id;
     api('/api/camera/my_reservations',{student_id:id}).then(function(j){
       if(!USER||USER.id!==id) return;
       MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[]};
@@ -2192,7 +2234,9 @@
   renderDates();
   renderPopular();   // home view = Popular Rentals (not a category)
   refreshAccount();
-  if(USER) setTimeout(rwCheck, 1500);   // rewards check for a returning signed-in student
+  if(USER){ var _wd=null; try{ _wd=sessionStorage.getItem('pv_welcomed'); }catch(e){}
+    if(window.RW_WELCOME && _wd!==USER.id) setTimeout(function(){ var n=0; (function w(){ if(document.querySelector('.sov.open')){ if(++n<60) setTimeout(w,1000); return; } rwWelcome(null); })(); }, 1200);
+    else setTimeout(rwCheck, 1500); }   // returning signed-in student: status screen once per visit (or the new-level check)
   loadCal();
   // Signing in is REQUIRED (Chris 2026-11-05): the gate opens right away and stays until a student signs in.
   if(!USER) openSignin();

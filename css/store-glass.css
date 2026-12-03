@@ -550,3 +550,12 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
   .sheet.detail .uw-pad{height:44px;}
 }
 @media (max-height:760px){ .sheet.detail .pick-row{position:sticky;bottom:0;z-index:2;padding-top:6px;background:linear-gradient(rgba(8,16,36,0),rgba(8,16,36,.55) 30%);} }
+/* Sign-in status screen (welcome) */
+.md-new.wc-back{color:var(--g-teal-lt);}
+.wc-medal .md-stage{width:min(56vw,220px);margin:4px auto 6px;}
+.wc-lvl{font-family:var(--font-head);font-weight:700;font-size:1.5rem;letter-spacing:.04em;text-transform:uppercase;color:#fff;line-height:1.05;}
+.wc-pts{margin-top:4px;}
+.wc-bar{max-width:280px;margin:10px auto 0;}
+.wc-next{margin-bottom:4px;}
+#medalBody .rw-msg,#medalBody .rw-pass{text-align:center;}
+.wc-go{margin-top:14px;}
