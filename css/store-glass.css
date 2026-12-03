@@ -615,3 +615,13 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 .prod-stock-empty{visibility:hidden;}
 .prod-name .kit{display:inline;margin:0;}
 @container (max-width:220px){ .prod-name .kit{display:block;margin-top:4px;} .prod-name{min-height:calc(2 * 1.08em + 4px);} }
+
+/* ---------- Days card: number centered on the date row (Chris 2026-12-03) ----------
+   The Days card copies the date cards' layout with invisible top and bottom lines, so its
+   number shares the exact row of the white dates at every width. The bigger number is
+   centered on that row and allowed to overflow it. */
+.datecard.days .dc-val{flex:0 0 auto;justify-content:flex-end;margin-top:auto;padding:5px 4px 10px;min-height:46px;}
+.dv-ghost{visibility:hidden;}
+.dv-dayrow{position:relative;align-self:stretch;}
+.dv-dayrow .dv-days{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);line-height:1;}
+@media (min-width:721px){ .dv-dayrow .dv-days{transform:translateY(calc(-50% - 1px));} }   /* optical nudge, measured: lines the number's ink up with the dates */

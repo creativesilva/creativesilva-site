@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=35" />
+<link rel="stylesheet" href="/css/store-glass.css?v=36" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -638,7 +638,9 @@
     var days=Math.round((returnDay-checkout)/86400000);
     document.getElementById('dcCheckoutVal').innerHTML=boxDay(checkout, pickup, t('Tap to set times'));
     document.getElementById('dcReturnVal').innerHTML=boxDay(returnDay, returnTime, t('Set at checkout'));
-    document.getElementById('dcDaysVal').innerHTML='<span class="dv-big dv-days">'+days+'</span>';
+    // Days card mirrors the date cards (invisible copy of the checkout card's top and bottom lines) so the number sits on the SAME row as the white dates (Chris 2026-12-03: "the 1 looks too low")
+    var coHtml=boxDay(checkout, pickup, t('Tap to set times')), coTop=coHtml.match(/^<span class="dv-top">[^<]*<\/span>/)[0], coSub=coHtml.replace(/^[\s\S]*?<\/span><span class="dv-big">[^<]*<\/span>/,'');
+    document.getElementById('dcDaysVal').innerHTML=coTop.replace('dv-top','dv-top dv-ghost')+'<span class="dv-big dv-dayrow"><span class="dv-ghost">0</span><span class="dv-days">'+days+'</span></span>'+coSub.replace('dv-sub','dv-sub dv-ghost');
     document.getElementById('dcCheckout').classList.toggle('todo', !datesReady());
     document.getElementById('dcCheckout').classList.toggle('done', datesReady());
     renderGuide();   // keep the guide's "pick your dates" step in sync
