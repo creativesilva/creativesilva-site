@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=33" />
+<link rel="stylesheet" href="/css/store-glass.css?v=34" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=3" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -1930,7 +1930,7 @@
   // ===== REWARDS (Chris 2026-12-02): levels + medals, computed from THIS student's own rental history =====
   // Backdated automatically: every past rental counts as a full good rental (25) until the server also sends
   // on-time + full-kit info; a kit that is out right now counts its pickup (10). Nothing leaves the browser.
-  var RW_LEVELS=[{k:'rookie',n:'Rookie',min:0},{k:'shutterbug',n:'Shutterbug',min:100},{k:'storyteller',n:'Storyteller',min:250},{k:'imagemaker',n:'Image Maker',min:450},{k:'lightwriter',n:'Light Writer',min:700}];
+  var RW_LEVELS=[{k:'rookie',n:'Rookie',min:0},{k:'shutterbug',n:'Shutterbug',min:100},{k:'storyteller',n:'Storyteller',min:250},{k:'imagemaker',n:'Image Maker',min:450},{k:'timestopper',n:'Time Stopper',min:700},{k:'lightwriter',n:'Light Writer',min:1000}];   // Time Stopper added, Light Writer moved to 1000 (Chris 2026-12-02)
   var RW_GOOD=25, RW_PICKUP=10, RW_IMG='/assets/images/store/medals/medal-', RW=null;
   function rwImg(k){ return RW_IMG+k+(k==='lightwriter'?'-v2':'-v1')+'.webp'; }   // Light Writer v2 = LW written in light (from the LightWriterz mark)
   function rwEligible(){ return userPools().some(function(p){ return p==='silva'||p==='garcia'; }); }   // Mankin / Digital Arts shelved for now (Chris 2026-12-02)
@@ -1943,7 +1943,7 @@
     hist.forEach(function(r){ bump(RW_GOOD, r.due||r.out); });
     act.forEach(function(r){ bump(RW_PICKUP, r.out); });
     for(var i=0;i<RW_LEVELS.length;i++){ if(pts>=RW_LEVELS[i].min) lvl=i; }
-    var passes=(lvl>=2?1:0)+(lvl>=3?1:0)+(lvl>=4?1:0)+(pts>700?Math.floor((pts-700)/250):0);
+    var top=RW_LEVELS[RW_LEVELS.length-1].min, passes=(lvl>=2?1:0)+(lvl>=3?1:0)+(lvl>=4?1:0)+(lvl>=5?1:0)+(pts>top?Math.floor((pts-top)/250):0);
     var cut=new Date(); cut.setDate(cut.getDate()-60); var cutIso=cut.toISOString().slice(0,10);
     var isCam=function(r){ return (r.items||[]).some(function(it){ return /eos|camera|cámara|cam\b/i.test(String(it.label||'')); }); };
     var cams60=hist.concat(act).filter(function(r){ return String(r.out||'')>=cutIso && isCam(r); }).length;
@@ -1951,7 +1951,7 @@
   }
   function rwMessage(R){
     if(!R.rentals) return t('Rent your first kit to start earning points.');
-    if(R.lvl>=4) return t('Light Writer! Every 10 more rentals earns another two-night pass.');
+    if(R.lvl>=RW_LEVELS.length-1) return t('Light Writer! Every 10 more rentals earns another two-night pass.');
     if(R.cams60>=3) return tf('You are really putting clicks on the shutter: %s camera kits in the last 60 days.', R.cams60);
     var nx=RW_LEVELS[R.lvl+1], need=Math.ceil((nx.min-R.pts)/RW_GOOD);
     if(need<=1) return tf('Just 1 more rental to %s.', nx.n);
