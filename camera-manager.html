@@ -472,6 +472,7 @@
   /* ---- Special Requests: notification banner (clickable) + approve/deny cards ---- */
   .digest-open{display:block;width:100%;text-align:left;background:transparent;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;}
   .digest-open .digest-h{color:#c9b8ff;} .digest-open:hover .digest-h{color:#e4dcff;}
+  .vip-chip{display:inline-block;vertical-align:middle;margin-left:4px;padding:2px 8px;border-radius:999px;font-family:var(--font);font-weight:800;font-size:.58rem;letter-spacing:.12em;color:#1a1200;background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#b8860b);box-shadow:0 0 10px rgba(245,197,66,.45);}
   .req-chip{display:inline-block;font-family:var(--font);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.56rem;padding:2px 7px;vertical-align:middle;color:#04110f;}
   .req-chip.req-missing{background:var(--gold);} .req-chip.req-photo2{background:#8b5cf6;color:#fff;} .req-chip.req-digital_arts{background:var(--teal);} .req-chip.req-other{background:var(--faint);color:#04110f;} .req-chip.req-multiday{background:var(--orange);color:#231200;}
   /* Multi-day / double-book pre-check line inside the Reserve + Edit modals: red when the unit clashes (Save blocked), green when a multi-day span is clear. */
@@ -3746,7 +3747,9 @@
   var stuId=null;
   // A clickable student name. pointer-events:auto + z-index:2 so it sits above the board card's
   // click overlay (like .itemlink for equipment). Falls back to plain text when there is no id.
-  function studentLink(c){ var sid=String((c&&c.student_id)||''); var nm=nameOf(c||{}); return sid?('<button type="button" class="stulink" data-stu="'+esc(sid)+'">'+esc(nm)+'</button>'):esc(nm); }
+  // VIP Pass (Chris 2026-12-03): a gold VIP tag rides next to the student's name on every VIP rental, so the teacher always knows a pass was used.
+  function vipChip(c){ return (c&&c.vip&&String(c.status||'')!=='returned'&&!c.returned)?' <span class="vip-chip" title="VIP Pass: one extra school day">VIP</span>':''; }
+  function studentLink(c){ var sid=String((c&&c.student_id)||''); var nm=nameOf(c||{}); return (sid?('<button type="button" class="stulink" data-stu="'+esc(sid)+'">'+esc(nm)+'</button>'):esc(nm))+vipChip(c); }
   function stuRecs(sid){ return (DATA.checkouts||[]).filter(function(c){ return String(c.student_id||'')===String(sid); }); }
   function stuOrders(sid){ return stuRecs(sid).filter(function(c){ return !c.group; }).sort(function(a,b){ return (resvDate(a)<resvDate(b))?1:-1; }); }
   function stuMissingCount(sid){ return stuRecs(sid).filter(function(c){ return c.pending || (c.note && /missing|not returned|damage|lost/i.test(c.note)); }).length; }
