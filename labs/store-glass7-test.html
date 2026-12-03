@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=27" />
+<link rel="stylesheet" href="/css/store-glass.css?v=28" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=2" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -534,7 +534,7 @@
     'Rewards':'Recompensas','Loading your rewards…':'Cargando tus recompensas…','points':'puntos','rentals':'rentas','rental':'renta',
     '%s points to %s':'%s puntos para %s','Top level reached':'Llegaste al nivel más alto',
     'Two-night passes earned: %s. Ask Mr. Silva to use one.':'Pases de dos noches ganados: %s. Pídele al Sr. Silva para usar uno.',
-    'Your medals':'Tus medallas','Tap a medal to spin it.':'Toca una medalla para girarla.',
+    'Your medals':'Tus medallas','%s of %s':'%s de %s','Tap a medal to spin it.':'Toca una medalla para girarla.',
     'Earned %s':'Ganada el %s','Your first medal':'Tu primera medalla','Locked':'Bloqueada','Reach %s points':'Llega a %s puntos',
     'Drag to spin':'Arrastra para girar','New level!':'¡Nuevo nivel!','You are a %s!':'¡Eres %s!','Close':'Cerrar',
     'Rent your first kit to start earning points.':'Renta tu primer kit para empezar a ganar puntos.',
@@ -1967,7 +1967,8 @@
         '<div class="rw-next">'+(nx?esc(tf('%s points to %s', nx.min-R.pts, nx.n)):t('Top level reached'))+'</div></div></div>'+
       '<div class="rw-msg">'+esc(rwMessage(R))+'</div>'+
       (R.passes?'<div class="rw-pass">'+esc(tf('Two-night passes earned: %s. Ask Mr. Silva to use one.', R.passes))+'</div>':'')+
-      '<div class="rw-shelf-t">'+t('Your medals')+' <span>'+t('Tap a medal to spin it.')+'</span></div><div class="rw-shelf">'+shelf+'</div></div>';
+      '<details class="spec-acc rw-acc"><summary class="spec-sum"><span class="bar"></span><span>'+t('Your medals')+'</span><span class="rw-count">'+esc(tf('%s of %s', R.lvl+1, RW_LEVELS.length))+'</span><span class="hiw-chev" aria-hidden="true"></span></summary>'+
+        '<div class="rw-acc-hint">'+t('Tap a medal to spin it.')+'</div><div class="rw-shelf">'+shelf+'</div></details></div>';
   }
   function rwWire(scope){ scope.querySelectorAll('[data-medal]').forEach(function(b){ b.onclick=function(){ openMedal(+b.getAttribute('data-medal'), false); }; }); }
   function fmtEarned(iso){ if(!iso) return ''; var p=String(iso).slice(0,10).split('-'); if(p.length<3) return ''; var d=new Date(+p[0],+p[1]-1,+p[2]); return MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear(); }
@@ -1978,6 +1979,7 @@
     var b=document.getElementById('medalBody');
     b.innerHTML=(isNew?'<div class="md-new">'+t('New level!')+'</div><h2 class="md-title" id="medalTitle">'+esc(tf('You are a %s!', L.n))+'</h2>':'<h2 class="md-title" id="medalTitle">'+esc(L.n)+'</h2>')+
       '<div class="md-stage"><div class="md-card'+(got?'':' locked')+'" id="mdCard">'+
+        (function(){ var h='', n=18; for(var k=0;k<n;k++){ h+='<div class="md-edge" style="transform:translateZ('+(((k/(n-1))-0.5)*14.4).toFixed(2)+'px)"></div>'; } return h; })()+
         '<div class="md-face md-front"><img src="'+rwImg(L.k)+'" alt="'+esc(L.n)+'" draggable="false"></div>'+
         '<div class="md-face md-back"><img src="'+rwImg('back')+'" alt="" draggable="false"><div class="md-back-tx"><span class="md-back-n">'+esc(L.n)+'</span><span class="md-back-d">'+esc(got?backLine:t('Locked'))+'</span></div></div>'+
       '</div></div>'+
