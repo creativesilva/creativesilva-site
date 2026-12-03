@@ -4142,13 +4142,46 @@
     var lt=document.getElementById('lsToggle'); if(lt) lt.onclick=function(){ if(_lsDate!=null) lcSetLock(_lsDate, !_lcLocks[_lsDate]); };
     var kt=document.getElementById('lsKeepToggle'); if(kt) kt.onclick=function(){ if(_lsDate==null) return; var ksw=document.getElementById('lsKeepSwitch'); if(ksw) ksw.classList.add('locked'); lcCancelResvs(_lsDate); };
   })();
+  // ===== RETURN LOCK (Chris 2026-12-03) =====
+  // A unit can NOT go out to the next student while it is still logged out to someone else. If the last
+  // checkout on that same camera / piece of gear was never checked in, pickup is blocked until the teacher
+  // confirms it is physically here and checks it in. Then the pickup continues. Missing-gear holds block too.
+  function unitHolders(rec){
+    if(!rec) return [];
+    var isCam=rec.kind!=='equipment';
+    return (DATA.checkouts||[]).filter(function(c){
+      if(c.id===rec.id || statusOf(c)!=='out') return false;
+      return isCam ? (c.kind!=='equipment' && c.camera && c.camera===rec.camera) : (c.kind==='equipment' && c.item && c.item===rec.item);
+    });
+  }
+  function guardPickup(ids, proceed){
+    var hits=[], seen={};
+    (ids||[]).forEach(function(id){ var r=findRec(id); if(!r || statusOf(r)!=='reserved') return;
+      unitHolders(r).forEach(function(h){ if(!seen[h.id]){ seen[h.id]=1; hits.push({rec:r, holder:h}); } }); });
+    if(!hits.length){ proceed(); return; }
+    var lines=hits.map(function(x){ var h=x.holder, unit=(h.kind==='equipment')?gearLabel(h.item):h.camera;
+      return unit+' is still logged out to '+(h.student_name||'another student')+(h.due?' (due '+fmt(h.due)+')':'')+(h.pending?', marked missing':'')+'.'; });
+    silvaConfirm('Never checked in. '+lines.join(' ')+' Before it goes out again, make sure it is physically here in your hands, then check it in.',
+      {okLabel:(hits.length>1?'They are here: check in':'It is here: check it in'), cancelLabel:'Not here'}).then(function(ok){
+      if(!ok){ silvaToast('Pickup blocked. Find it and check it in first.'); return; }
+      Promise.all(hits.map(function(x){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:x.holder.id,status:'returned'})}); }))
+        .then(function(){ return loadBoard(); })
+        .then(function(){ silvaToast('Checked in. Now handing it out.'); proceed(); })
+        .catch(function(){ silvaToast('Could not check it in. Try again.'); });
+    });
+  }
   function resvSetStatus(id,status){
+    if(status==='out'){ guardPickup([id], function(){ resvSetStatusRaw(id,status); }); return; }
+    resvSetStatusRaw(id,status);
+  }
+  function resvSetStatusRaw(id,status){
     camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id,status:status})})
       .then(function(){ return loadBoard(); }).then(function(){ if(resvId) renderResvModal(); }).catch(function(){ if(resvId) renderResvModal(); });
   }
   // Hand out a whole kit from the Outgoing row: mark every id (camera + its gear) picked up in one go.
   function handOutKit(ids){
     var arr=String(ids||'').split(',').filter(Boolean); if(!arr.length) return;
+    if(!handOutKit._ok){ guardPickup(arr, function(){ handOutKit._ok=true; try{ handOutKit(ids); } finally { handOutKit._ok=false; } }); return; }
     Promise.all(arr.map(function(id){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id,status:'out'})}); }))
       .then(function(){ return loadBoard(); }).then(reloadCal)
       .then(function(){ silvaToast(arr.length>1?('Handed out · '+arr.length+' pieces'):'Handed out.'); })
@@ -4179,6 +4212,7 @@
   function resvPickAll(parent){
     var res=resvItems(parent).filter(function(x){return statusOf(x)==='reserved';});
     if(!res.length){ closeResv(); return; }
+    if(!resvPickAll._ok){ guardPickup(res.map(function(x){return x.id;}), function(){ resvPickAll._ok=true; try{ resvPickAll(parent); } finally { resvPickAll._ok=false; } }); return; }
     Promise.all(res.map(function(x){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:x.id,status:'out'})}); }))
       .then(function(){ return loadBoard(); }).then(function(){ closeResv(); silvaToast('Picked up '+res.length+' item'+(res.length>1?'s':'')+'.'); }).catch(function(){ silvaToast('Could not update. Try again.'); });
   }
@@ -4338,6 +4372,7 @@
   function pickUpAllOutgoing(){
     var ids=outgoingReservedIds();
     if(!ids.length){ silvaToast('Nothing left to hand out.'); return; }
+    if(!pickUpAllOutgoing._ok){ guardPickup(ids, function(){ pickUpAllOutgoing._ok=true; try{ pickUpAllOutgoing(); } finally { pickUpAllOutgoing._ok=false; } }); return; }
     silvaConfirm('Mark all '+ids.length+' remaining item'+(ids.length>1?'s':'')+' as picked up? Do this only when the cart is empty and everything has physically been handed out.', {okLabel:'Mark all picked up', cancelLabel:'Not yet'}).then(function(ok){ if(!ok) return;
       _lastTBSig=null;
       Promise.all(ids.map(function(id){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id,status:'out'})}); }))
