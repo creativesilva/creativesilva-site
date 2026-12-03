@@ -1,0 +1,43 @@
+/* =====================================================================
+   STORE GLASS: TILE 7 UPGRADE (Chris 2026-12-02, winner of /labs/liquid-glass-test.html)
+   Loaded AFTER store-glass.css. Adds the tile 7 look with zero extra blur layers,
+   so it stays fast on A16 iPads and phones:
+     1. Thin bevel edge on every glass surface (bright top line, soft sides and bottom).
+     2. Soft light lift inside the bottom of the big pieces.
+     3. A faint shadow above + a soft light spill below the big pieces.
+   The bend effect is NOT used here: the store background is a smooth blurred galaxy,
+   so there is nothing sharp for the glass to bend, and it cannot follow scrolling.
+   Remove this one <link> to roll back.
+   ===================================================================== */
+:root{
+  /* thin bevel: bright top line, soft sides, gentle bottom catch-light, faint inner band */
+  --g7-bevel:inset 0 1px 0 rgba(255,255,255,.50), inset 1px 0 0 rgba(255,255,255,.12),
+             inset -1px 0 0 rgba(255,255,255,.12), inset 0 -1px 0 rgba(255,255,255,.22),
+             inset 0 0 0 3px rgba(255,255,255,.035);
+  /* light lift inside the bottom of the surface */
+  --g7-lift:inset 0 -26px 30px -22px rgba(255,255,255,.13);
+  /* faint shadow above, soft light spill below (long eased falloff, no edge) */
+  --g7-under:0 -4px 14px -8px rgba(0,0,0,.28), 0 22px 40px -18px rgba(255,255,255,.12);
+  --g7-edge:rgba(255,255,255,.22);
+}
+
+/* Every product card: thin bevel only (no glow; too many cards for phones) */
+.prod{border-color:var(--g7-edge);box-shadow:var(--g-shadow-sm), var(--g7-bevel);}
+
+/* Date cards inside the date bar */
+.datecard{box-shadow:var(--g7-bevel);}
+.datecard.co.todo{box-shadow:0 0 20px rgba(63,210,127,.22), var(--g7-bevel);}
+
+/* Big pieces: bevel + bottom lift + light spill below */
+.hero-top .datebar{border-color:var(--g7-edge);box-shadow:var(--g-shadow-sm), var(--g7-bevel), var(--g7-lift), var(--g7-under);}
+.sheet{box-shadow:var(--g-shadow-lg), var(--g7-bevel), var(--g7-lift);}
+
+/* Category tiles (iPad + desktop): full tile 7 treatment */
+.catn,.store-hero .catn{border-color:var(--g7-edge);box-shadow:var(--g-shadow-sm), var(--g7-bevel), var(--g7-lift), var(--g7-under);}
+.catn.active,.store-hero .catn.active{box-shadow:inset 0 0 0 1px var(--g-teal-lt), 0 0 20px rgba(63,240,224,.34), var(--g7-bevel), var(--g7-lift);}
+
+/* Phones: category tiles live in the bottom dock, so bevel + lift only (no spill below the screen edge) */
+@media (max-width:720px){
+  .hero-top .catnav .catn{box-shadow:var(--g7-bevel), var(--g7-lift);}
+  .hero-top .catnav .catn.active{box-shadow:inset 0 0 0 1px var(--g-teal-lt), 0 0 20px rgba(63,240,224,.38), var(--g7-bevel), var(--g7-lift);}
+}

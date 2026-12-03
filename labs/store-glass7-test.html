@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#050816" />
+<title>Equipment Rental | Pioneer Valley</title>
+<meta name="description" content="Reserve cameras and photography equipment at Pioneer Valley High School." />
+<link rel="icon" href="/assets/PV_Square_Logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/store.css?v=56" />
+<link rel="stylesheet" href="/css/store-glass.css?v=20" />
+<link rel="stylesheet" href="/css/store-glass-7.css?v=1" />
+<!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
+<script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
+</head>
+<body>
+
+<!-- Silva Galaxy Glass backdrop (Nebula Teal + soft Pink Spark, the AI Studio v1.9 palette). The old top
+     utility strip is gone: the pickup room now lives once, in the date panel note; EN/ES sits in the header;
+     the text-us number lives in the menu, the footer, and the sign-in card. -->
+<div class="galaxy" aria-hidden="true"><div class="galaxy-mesh"></div><div class="galaxy-glow"></div></div>
+
+<header class="store-nav">
+  <div class="wrap">
+    <!-- Hamburger menu on the LEFT of the school logo. -->
+    <div class="navmenu-wrap">
+      <button type="button" class="nav-burger" id="navBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="navmenu" id="navMenu" hidden>
+          <a class="navmenu-link" id="navBackEM" href="/camera-manager.html" hidden>&#8592;&nbsp;<span data-i18n="Equipment Manager">Equipment Manager</span></a>
+          <div class="navmenu-sep" id="navBackSep" hidden></div>
+          <div class="navmenu-lab" data-i18n="Browse">Browse</div>
+          <button type="button" data-nav="popular" data-i18n="Popular Rentals">Popular Rentals</button>
+          <button type="button" data-nav="cat:cameras" data-i18n="Camera Kits">Camera Kits</button>
+          <button type="button" data-nav="cat:lenses" data-i18n="Lenses">Lenses</button>
+          <button type="button" data-nav="cat:lighting" data-i18n="Lighting">Lighting</button>
+          <button type="button" data-nav="cat:accessories" data-i18n="Accessories">Accessories</button>
+          <!-- SHELVED 2026-11-09 (Chris): calendar view hidden from students for now. To restore, remove style="display:none" here AND on #calview below. -->
+          <button type="button" data-nav="calendar" data-i18n="Calendar View" style="display:none">Calendar View</button>
+          <div class="navmenu-sep"></div>
+          <div class="navmenu-lab" data-i18n="You">You</div>
+          <button type="button" data-nav="account" data-i18n="My Account">My Account</button>
+          <button type="button" data-nav="bag" data-i18n="Cart">Cart</button>
+          <div class="navmenu-sep"></div>
+          <a class="navmenu-link" href="sms:+18056310001" data-i18n="k_textus">Text us: 805-631-0001</a>
+        </nav>
+      </div>
+      <a class="store-logo" href="/reserve.html" aria-label="Pioneer Valley"><img src="/assets/PV_Square_Logo.png" alt="Pioneer Valley" /></a>
+      <!-- Gradient galaxy title: inline-centered between the logo and the icons on desktop; its own tight row on phones (Chris 2026-11-05). -->
+      <div class="store-title"><span class="pt-g" data-i18n="Pioneer Valley Equipment Reservations">Pioneer Valley Equipment Reservations</span></div>
+      <!-- Right side, in order: language globe, profile, cart (Chris 2026-11-05). -->
+      <div class="nav-right">
+        <button type="button" class="lang-globe" id="langGlobe" aria-label="Language / Idioma" title="Language / Idioma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="3" y1="12" x2="21" y2="12"></line><path d="M12 3c2.7 2.5 4.2 5.7 4.2 9s-1.5 6.5-4.2 9c-2.7-2.5-4.2-5.7-4.2-9S9.3 5.5 12 3z"></path></svg></button>
+        <button type="button" class="acct-btn" id="acctBtn" aria-label="My Account"><span class="hb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20.5c1.2-3.9 4.1-5.8 7.5-5.8s6.3 1.9 7.5 5.8"></path></svg></span><span class="hb-tx" id="acctTx">My Account</span></button>
+        <button type="button" class="cart-btn" id="cartBtn"><span class="hb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.3"></circle><circle cx="18" cy="20" r="1.3"></circle><path d="M2.5 3h2.2l2.1 11.3a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.2L19.5 8H6"></path></svg></span><span class="hb-tx" data-i18n="Cart">Cart</span> <span class="cart-n empty" id="cartN">0</span></button>
+      </div>
+    </div>
+</header>
+
+<!-- Holiday / maintenance closure notice (Chris 2026-11-19). Visible to everyone at the top of the store (no sign-in
+     needed); auto-hides on/after HOLIDAY_NOTICE_UNTIL via applyHolidayNotice(). Bilingual via the two custom i18n keys. -->
+<div class="store-notice" id="holidayNotice" role="status">
+  <div class="wrap">
+    <div class="sn-row">
+      <span class="sn-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span>
+      <div class="sn-text">
+        <span class="sn-eyebrow" data-i18n="holidayBreakEyebrow">Equipment room closed for Thanksgiving break</span>
+        <span class="sn-body" data-i18n="holidayBreakBody">All reservations for <b>Friday, November 20</b> are canceled. Over the break, Mr. Silva will carefully service every camera and kit: cleaning lenses and sensors and updating the inventory so your gear is clean, working, and accounted for. We are sorry for the trouble. Reservations start again when we return on <b>Monday, November 30</b>. Thank you for understanding. You can still reserve cameras for future dates right now.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Equipment header hero: image background; controls in a dark top band (nav left, dates right) -->
+<div class="store-hero">
+  <div class="wrap hero-top">
+    <!-- Category tiles (pure white line art; the icon file per tile + per screen size is set in store-glass.css).
+         Desktop + iPad: four glass tiles up top. Phones: the same four tiles become a dock anchored to the bottom. -->
+    <nav class="catnav" aria-label="Equipment categories">
+      <div class="catnav-row" id="catnav">
+        <button type="button" class="catn" data-cat="cameras"><span class="catn-ic"></span><span data-i18n="Camera Kits">Camera Kits</span></button>
+        <button type="button" class="catn" data-cat="lenses"><span class="catn-ic"></span><span data-i18n="Lenses">Lenses</span></button>
+        <button type="button" class="catn" data-cat="lighting"><span class="catn-ic"></span><span data-i18n="Lighting">Lighting</span></button>
+        <button type="button" class="catn" data-cat="accessories"><span class="catn-ic"></span><span data-i18n="Accessories">Accessories</span></button>
+      </div>
+    </nav>
+    <!-- One clickable Checkout box steps through day -> pickup -> return time; Return + Days auto-fill -->
+    <div class="datebar">
+      <div class="datebar-row">
+        <div class="datebar-leadwrap">
+          <div class="datebar-lead" data-i18n="When do you need it?">When do you need it?</div>
+          <div class="datebar-note" id="dateNote">Return is the next school day. Choose your pickup time at checkout.</div>
+        </div>
+        <div class="datecards hero-dates" id="dateCards">
+          <button type="button" class="datecard pick step co" id="dcCheckout" aria-label="Set checkout day, pickup time and return time"><span class="dc-lab" data-i18n="Checkout">Checkout</span><span class="dc-val" id="dcCheckoutVal"></span></button>
+          <div class="datecard ret step rt"><span class="dc-lab" data-i18n="Return">Return</span><span class="dc-val" id="dcReturnVal"></span></div>
+          <div class="datecard days step"><span class="dc-lab" data-i18n="Days">Days</span><span class="dc-val" id="dcDaysVal"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- The 3-step guide boxes were retired 2026-11-05 (Chris): the flow already walks each student from one
+       sheet to the next, and on a phone the boxes took too much of the screen. renderGuide() no-ops without #guide. -->
+</div>
+
+<!-- Missing-work hold banner (shown only when the signed-in student is on hold) -->
+<div class="holdbar" id="holdBanner" style="display:none"></div>
+
+<!-- Product grid for the active category -->
+<main class="wrap">
+  <section class="products">
+    <div class="prod-head"><span class="bar"></span><span id="prodHeadLabel">Popular Rentals</span></div>
+    <div class="prod-grid" id="prodGrid"></div>
+  </section>
+  <!-- Calendar view: a month with per-day free-camera counts. Tap an open day -> sign in -> pickup/return
+       times -> pick equipment by category -> Done opens the bag. A visual alternate to browsing. -->
+  <details class="calview" id="calview" style="display:none"><!-- SHELVED 2026-11-09 (Chris): hidden from students; remove this style + the nav button's to restore -->
+    <summary class="hiw-sum"><span class="bar"></span><span data-i18n="Calendar view">Calendar view</span><span class="hiw-chev" aria-hidden="true"></span></summary>
+    <div class="calview-bd">
+      <div class="cv-calendar">
+        <div class="cv-head">
+          <button type="button" class="cv-nav" id="cvPrev" aria-label="Previous month">&lsaquo;</button>
+          <span class="cv-title" id="cvTitle"></span>
+          <button type="button" class="cv-nav" id="cvNext" aria-label="Next month">&rsaquo;</button>
+        </div>
+        <div class="cv-dow"><span data-i18n="Sun">Sun</span><span data-i18n="Mon">Mon</span><span data-i18n="Tue">Tue</span><span data-i18n="Wed">Wed</span><span data-i18n="Thu">Thu</span><span data-i18n="Fri">Fri</span><span data-i18n="Sat">Sat</span></div>
+        <div class="cv-grid" id="cvGrid"></div>
+        <div class="cv-legend" data-i18n="Tap a day to see what is reserved. The number is how many cameras are free that day.">Tap a day to see what is reserved. The number is how many cameras are free that day.</div>
+      </div>
+      <!-- Day detail: what is checked out on the tapped day. Student-facing, so period only (a group), never a name. -->
+      <aside class="cv-daypanel" id="cvDayPanel" hidden></aside>
+    </div>
+  </details>
+</main>
+
+<!-- Footer -->
+<footer class="store-foot">
+  <div class="wrap foot-cols">
+    <div class="foot-col">
+      <h4 data-i18n="Program Info">Program Info</h4>
+      <button type="button" class="foot-link" id="footProgram" data-i18n="Digital Arts program">Digital Arts program</button>
+      <button type="button" class="foot-link" id="footRental" data-i18n="Rental agreement">Rental agreement</button>
+      <button type="button" class="foot-link" id="footJobs" data-i18n="Jobs">Jobs</button>
+    </div>
+    <div class="foot-col">
+      <h4 data-i18n="Partners">Partners</h4>
+      <a href="https://www.creativesilva.com" class="foot-link" target="_blank" rel="noopener">Chris Silva &middot; Photo &#38; Digital Arts</a>
+      <a href="https://www.chrisandlaura.com" class="foot-link" target="_blank" rel="noopener">Laura Garcia &middot; Photography</a>
+      <span class="foot-static">Rileigh Mankin &middot; Digital Arts</span>
+    </div>
+    <div class="foot-col">
+      <h4 data-i18n="Get Social">Get Social</h4>
+      <a href="https://instagram.com/silvateaches" class="foot-link foot-ig" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 1.8.25 2.2.42.56.22.96.48 1.38.9.42.42.68.82.9 1.38.17.4.36 1 .42 2.2.07 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.06 1.2-.25 1.8-.42 2.2-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.4.17-1 .36-2.2.42-1.3.07-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.06-1.8-.25-2.2-.42a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.17-.4-.36-1-.42-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.06-1.2.25-1.8.42-2.2.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.4-.17 1-.36 2.2-.42C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.14 0-3.5 0-4.74.07-.9.04-1.4.2-1.72.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.12.32-.28.82-.32 1.72C3.2 8.5 3.2 8.86 3.2 12s0 3.5.07 4.74c.04.9.2 1.4.32 1.72.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.12.82.28 1.72.32 1.24.07 1.6.07 4.74.07s3.5 0 4.74-.07c.9-.04 1.4-.2 1.72-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.12-.32.28-.82.32-1.72.07-1.24.07-1.6.07-4.74s0-3.5-.07-4.74c-.04-.9-.2-1.4-.32-1.72a2.9 2.9 0 0 0-.69-1.06 2.9 2.9 0 0 0-1.06-.69c-.32-.12-.82-.28-1.72-.32C15.5 4 15.14 4 12 4zm0 3.06A4.94 4.94 0 1 1 7.06 12 4.94 4.94 0 0 1 12 7.06zm0 1.8A3.14 3.14 0 1 0 15.14 12 3.14 3.14 0 0 0 12 8.86zm6.3-.9a1.15 1.15 0 1 1-1.15-1.15 1.15 1.15 0 0 1 1.15 1.15z"/></svg>@silvateaches</a>
+      <a href="https://instagram.com/light_writerz" class="foot-link foot-ig" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 1.8.25 2.2.42.56.22.96.48 1.38.9.42.42.68.82.9 1.38.17.4.36 1 .42 2.2.07 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.06 1.2-.25 1.8-.42 2.2-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.4.17-1 .36-2.2.42-1.3.07-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.06-1.8-.25-2.2-.42a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.17-.4-.36-1-.42-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.06-1.2.25-1.8.42-2.2.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.4-.17 1-.36 2.2-.42C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.14 0-3.5 0-4.74.07-.9.04-1.4.2-1.72.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.12.32-.28.82-.32 1.72C3.2 8.5 3.2 8.86 3.2 12s0 3.5.07 4.74c.04.9.2 1.4.32 1.72.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.12.82.28 1.72.32 1.24.07 1.6.07 4.74.07s3.5 0 4.74-.07c.9-.04 1.4-.2 1.72-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.12-.32.28-.82.32-1.72.07-1.24.07-1.6.07-4.74s0-3.5-.07-4.74c-.04-.9-.2-1.4-.32-1.72a2.9 2.9 0 0 0-.69-1.06 2.9 2.9 0 0 0-1.06-.69c-.32-.12-.82-.28-1.72-.32C15.5 4 15.14 4 12 4zm0 3.06A4.94 4.94 0 1 1 7.06 12 4.94 4.94 0 0 1 12 7.06zm0 1.8A3.14 3.14 0 1 0 15.14 12 3.14 3.14 0 0 0 12 8.86zm6.3-.9a1.15 1.15 0 1 1-1.15-1.15 1.15 1.15 0 0 1 1.15 1.15z"/></svg>@light_writerz</a>
+    </div>
+    <div class="foot-col">
+      <h4 data-i18n="Contact">Contact</h4>
+      <a href="mailto:csilva@smjuhsd.org" class="foot-link">csilva@smjuhsd.org</a>
+      <a href="sms:+18056310001" class="foot-link" data-i18n="k_text_num">Text: 805-631-0001</a>
+      <span class="foot-addr">Pioneer Valley High School<br>675 Panther Drive<br>Santa Maria, CA 93454</span>
+      <button type="button" class="foot-link" id="footHours" data-i18n="Business hours &#38; bell schedule">Business hours &#38; bell schedule</button>
+    </div>
+  </div>
+  <div class="foot-bar"><div class="wrap" data-i18n="k_footbar">Pioneer Valley High School &middot; Equipment Rental</div></div>
+</footer>
+
+<!-- Business hours / bell schedule dialog -->
+<div class="sov" id="hoursOv" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hoursTitle">
+    <button type="button" class="sheet-x" data-close="hoursOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd">
+      <h2 id="hoursTitle" data-i18n="Business hours">Business hours</h2>
+      <div id="hoursBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Generic info dialog (Jobs, Program, Rental agreement) -->
+<div class="sov" id="infoOv" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <button type="button" class="sheet-x" data-close="infoOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd">
+      <h2 id="infoTitle"></h2>
+      <div id="infoBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- One-box planner: steps through checkout day -> pickup time -> return time in place -->
+<div class="sov" id="planOv" aria-hidden="true">
+  <div class="sheet plan" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+    <button type="button" class="sheet-x" data-close="planOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd">
+      <div class="plan-prog" id="planProg"></div>
+      <h2 id="planTitle">Checkout day</h2>
+      <p id="planSub"></p>
+      <div id="planCal">
+        <div class="cal-head"><button type="button" class="cal-nav" id="calPrev">&#8249;</button><span id="calTitle">&middot;</span><button type="button" class="cal-nav" id="calNext">&#8250;</button></div>
+        <div class="cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="time-opts" id="planOpts" style="display:none"></div>
+      <button type="button" class="plan-back" id="planBack" style="display:none">&#8249; <span data-i18n="Back">Back</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Sign-in GATE (Chris 2026-11-05): required before anyone can browse. No close button and the backdrop
+     does not dismiss it; it opens on load and again after Log out. Student number only, no password.
+     Two steps: ID entry, then confirm contact ("Not you?" returns to step 1). -->
+<div class="sov" id="signinOv" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="signinTitle">
+    <div class="sheet-bd">
+      <div class="gate-top">
+        <img class="gate-logo" src="/assets/PV_Square_Logo.png" alt="Pioneer Valley" />
+        <button type="button" class="lang-globe gate-lang" aria-label="Language / Idioma" title="Language / Idioma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="3" y1="12" x2="21" y2="12"></line><path d="M12 3c2.7 2.5 4.2 5.7 4.2 9s-1.5 6.5-4.2 9c-2.7-2.5-4.2-5.7-4.2-9S9.3 5.5 12 3z"></path></svg></button>
+      </div>
+      <div id="siStep1">
+        <h2 id="signinTitle" data-i18n="Equipment Rental">Equipment Rental</h2>
+        <p data-i18n="Sign in with your student number.">Sign in with your student number.</p>
+        <div class="field"><label for="sid" data-i18n="Student number">Student number</label><input type="text" id="sid" inputmode="numeric" autocomplete="off" placeholder="e.g. 123456" data-i18n-ph="k_sid_ph" /></div>
+        <div class="sheet-msg" id="signinMsg"></div>
+        <button type="button" class="btn block" id="signinGo" data-i18n="Sign in">Sign in</button>
+      </div>
+      <div id="siStep2" style="display:none">
+        <p id="siWho"></p>
+        <div class="field"><label for="siSc" data-i18n="Your cell">Your cell</label><input type="tel" id="siSc" inputmode="numeric" autocomplete="off" placeholder="805-555-1234" /></div>
+        <div class="field"><label for="siPg" data-i18n="Parent or guardian name">Parent or guardian name</label><input type="text" id="siPg" autocomplete="off" placeholder="First and last name" data-i18n-ph="First and last name" /></div>
+        <div class="field"><label for="siPc" data-i18n="Parent or guardian cell">Parent or guardian cell</label><input type="tel" id="siPc" inputmode="numeric" autocomplete="off" placeholder="805-555-1234" /></div>
+        <div class="sheet-msg" id="siMsg2"></div>
+        <button type="button" class="btn block" id="siConfirm" data-i18n="k_thatsme">That&#x2019;s me &middot; continue</button>
+        <button type="button" class="si-back" id="siBack" data-i18n="Not you? Try another number.">Not you? Try another number.</button>
+      </div>
+      <div id="siBan" style="display:none">
+        <h2 id="siBanTitle" data-i18n="Reservations on hold">Reservations on hold</h2>
+        <div class="si-ban-msg" id="siBanMsg" style="line-height:1.55;font-size:.95rem;"></div>
+        <button type="button" class="si-back" id="siBanBack" data-i18n="Not you? Try another number.">Not you? Try another number.</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Missing-work hold dialog: can browse, cannot add. Shows the count + how many to turn in. -->
+<div class="sov" id="holdOv" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="holdTitle">
+    <div class="sheet-bd">
+      <h2 id="holdTitle" data-i18n="Equipment checkout on hold">Equipment checkout on hold</h2>
+      <div class="rv-block" id="holdBody"></div>
+      <div class="ov-row" id="holdOvRow" style="display:none">
+        <input type="password" id="holdOvc" inputmode="numeric" autocomplete="off" placeholder="Teacher override code" data-i18n-ph="Teacher override" />
+        <button type="button" class="btn sm" id="holdOvGo" data-i18n="Unlock">Unlock</button>
+      </div>
+      <div class="sheet-msg" id="holdMsg"></div>
+      <button type="button" class="btn block" id="holdReq" data-i18n="Ask Mr. Silva to approve it anyway">Ask Mr. Silva to approve it anyway</button>
+      <div class="sheet-actions">
+        <button type="button" class="btn ghost" data-close="holdOv" data-i18n="Browse equipment">Browse equipment</button>
+        <button type="button" class="btn ghost sm" id="holdOvToggle" data-i18n="Teacher override">Teacher override</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Gear-unlock dialog: a teacher unlocks a course-mismatch (Photo-2) item with the gear code. -->
+<div class="sov" id="gearOv" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gearTitle">
+    <button type="button" class="sheet-x" data-close="gearOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd">
+      <h2 id="gearTitle" data-i18n="Teacher unlock">Teacher unlock</h2>
+      <p id="gearIntro" data-i18n="This item is for Photo 2 students. A teacher can unlock it with the code, or you can ask Mr. Silva to approve it.">This item is for Photo 2 students. A teacher can unlock it with the code, or you can ask Mr. Silva to approve it.</p>
+      <div class="field"><label for="gearOvc" data-i18n="Gear override code">Gear override code</label><input type="password" id="gearOvc" inputmode="numeric" autocomplete="off" placeholder="Teacher code" data-i18n-ph="Teacher code" /></div>
+      <div class="sheet-msg" id="gearMsg"></div>
+      <button type="button" class="btn block" id="gearGo" data-i18n="Unlock with code">Unlock with code</button>
+      <div class="sheet-or" data-i18n="or">or</div>
+      <button type="button" class="btn block ghost" id="gearReq" data-i18n="Ask Mr. Silva to approve it">Ask Mr. Silva to approve it</button>
+    </div>
+  </div>
+</div>
+
+<!-- Equipment Bag panel -->
+<div class="sov" id="bagOv" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
+    <button type="button" class="sheet-x" data-close="bagOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd">
+      <h2 id="bagTitle" data-i18n="Equipment Bag">Equipment Bag</h2>
+      <div id="bagList"></div>
+      <div class="sheet-msg" id="bagNote"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Item detail (blurb + key specs) -->
+<div class="sov" id="detailOv" aria-hidden="true">
+  <div class="sheet detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <button type="button" class="sheet-x" data-close="detailOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- Reservation receipt (on-screen confirmation) -->
+<div class="sov" id="rcptOv" aria-hidden="true">
+  <div class="sheet rcpt" role="dialog" aria-modal="true">
+    <button type="button" class="sheet-x" data-close="rcptOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd" id="rcptBody"></div>
+  </div>
+</div>
+
+<!-- Reservation pass fallback: when the iPad share sheet is unavailable, show the pass to long-press -> Add to Photos -->
+<div class="sov" id="passOv" aria-hidden="true">
+  <div class="sheet rcpt" role="dialog" aria-modal="true">
+    <button type="button" class="sheet-x" data-close="passOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd" id="passBody"></div>
+  </div>
+</div>
+
+<!-- Reservation change confirmation: after a modify saves, a popup of exactly what changed -->
+<div class="sov" id="chgOv" aria-hidden="true">
+  <div class="sheet rcpt" role="dialog" aria-modal="true">
+    <button type="button" class="sheet-x" data-close="chgOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd" id="chgBody"></div>
+  </div>
+</div>
+
+<!-- Calendar-view equipment picker: category -> item -> Add other / Done -->
+<div class="sov" id="pickerOv" aria-hidden="true">
+  <div class="sheet picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <button type="button" class="sheet-x" data-close="pickerOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd">
+      <h2 id="pickerTitle">Add equipment</h2>
+      <p id="pickerSub">Pick a category, then add what you need.</p>
+      <div id="pickerBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Student account: profile (number, contacts) + Edit + Log out -->
+<div class="sov" id="acctOv" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
+    <button type="button" class="sheet-x" data-close="acctOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd" id="acctBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script>
+(function(){
+  var API='https://command.creativesilva.com';
+  var TEACHER=(new URLSearchParams(location.search).get('teacher')||'silva').toLowerCase();
+  // A teacher opening the store from the Equipment Manager console carries ?from=console; remember it for
+  // this tab session so the Back-to-Equipment-Manager menu link survives in-store navigation. Students reach
+  // the store without this param (direct /reserve link or the calendar redirect) and never see the link.
+  var FROM_CONSOLE=false;
+  try{ if((new URLSearchParams(location.search).get('from')||'')==='console') sessionStorage.setItem('pv_from_console','1'); FROM_CONSOLE=(sessionStorage.getItem('pv_from_console')==='1'); }
+  catch(e){ FROM_CONSOLE=((new URLSearchParams(location.search).get('from')||'')==='console'); }
+  var TEACHER_NAME={silva:'Mr. Silva',garcia:'Ms. Garcia-Solorio',mankin:'Ms. Mankin'};
+  var TEACHER_NAME_ES={silva:'el Sr. Silva',garcia:'la Sra. Garcia-Solorio',mankin:'la Sra. Mankin'};
+  // The student's OWN teacher, by their resolved pool, in the current language (so a message names the right teacher, not Mr. Silva for everyone).
+  function teacherNm(pool){ pool=(pool||TEACHER||'silva'); return (LANG==='es'?(TEACHER_NAME_ES[pool]||TEACHER_NAME_ES.silva):(TEACHER_NAME[pool]||TEACHER_NAME.silva)); }
+  function capFirst(s){ return s?(s.charAt(0).toUpperCase()+s.slice(1)):s; }
+  function roomFor(pool){ return (pool==='mankin')?'Room 331':'Room 322'; }   // Silva + Garcia = 322, Mankin = 331
+  function pad(n){ n=String(n); return n.length<2?('0'+n):n; }
+  function isoOf(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fmtPhone(x){ x=String(x||'').replace(/\D/g,''); return x.length===10?(x.slice(0,3)+'-'+x.slice(3,6)+'-'+x.slice(6)):String(x||''); }
+  function api(path,body){ return fetch(API+path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body||{})}).then(function(r){return r.json();}); }
+  var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // ===== language (English / Spanish) =====
+  // The store ships fully bilingual. LANG flips every student-facing string at a 5th-grade reading level.
+  // Date arrays (DOW/MON) are mutated in place on a language change so all ~30 date call sites follow with
+  // no edits. t(en) returns the Spanish for an English key (or the English itself if untranslated = safe).
+  var LANG='en';
+  try{ var _lg=sessionStorage.getItem('pv_lang'); if(_lg==='es'||_lg==='en') LANG=_lg; }catch(e){}
+  function saveLang(){ try{ sessionStorage.setItem('pv_lang',LANG); }catch(e){} }
+  var DOW_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DOW_ES=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  var MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], MON_ES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  function applyDateLang(){ var d=(LANG==='es')?DOW_ES:DOW_EN, m=(LANG==='es')?MON_ES:MON_EN;
+    DOW.length=0; for(var i=0;i<7;i++) DOW.push(d[i]); MON.length=0; for(var j=0;j<12;j++) MON.push(m[j]); }
+  function t(s){ var e=I18N[s]; return (LANG==='es' && e!=null)?e:s; }
+  function tf(s){ var str=t(s); for(var i=1;i<arguments.length;i++){ str=str.replace('%s', arguments[i]); } return str; }
+  var I18N={
+    // --- chrome / nav ---
+    'Equipment Rental':'Renta de Equipo','Search equipment':'Buscar equipo','My Account':'Mi Cuenta','My account':'Mi cuenta',
+    'Browse':'Explorar','You':'Tú','Popular Rentals':'Rentas Populares','Camera Kits':'Kits de Cámara','Lenses':'Lentes',
+    'Lighting':'Iluminación','Accessories':'Accesorios','Calendar View':'Ver Calendario','Calendar view':'Ver calendario',
+    'How it works':'Cómo funciona','Equipment Manager':'Administrador de Equipo','(text only)':'(solo texto)',
+    'Equipment pickup':'Recoge tu equipo','Classroom pickup':'Recoge en el salón','Equipment Bag':'Bolsa de Equipo','Cart':'Carrito','Pioneer Valley Equipment Reservations':'Reservaciones de Equipo Pioneer Valley','Room':'Salón','Photo':'Foto','and':'y','Period':'Período',
+    'k_textus':'Envíanos un texto: 805-631-0001','k_text_num':'Texto: 805-631-0001','k_footbar':'Pioneer Valley High School · Renta de Equipo','k_sid_ph':'p. ej. 123456',
+    // --- hero ---
+    'When do you need it?':'¿Cuándo lo necesitas?',
+    'Return is the next school day. Choose your pickup time at checkout.':'La devolución es el siguiente día de clases. Elige tu hora para recoger al finalizar.',
+    'Pick up in %s with %s. Return it the next school day.':'Recógelo en el %s con %s. Devuélvelo el siguiente día de clases.',
+    'Pick up in %s. Return it the next school day.':'Recógelo en el %s. Devuélvelo el siguiente día de clases.',
+    'Need help?':'¿Necesitas ayuda?','Not you? Try another number.':'¿No eres tú? Prueba otro número.',
+    'Checkout':'Recoges','Return':'Regresas','Days':'Días','Tap to set times':'Toca para elegir horas','Set at checkout':'Se elige al recoger',
+    // --- guide ---
+    'Sign in':'Inicia sesión','Type your student number.':'Escribe tu número de estudiante.',
+    'Pick your dates':'Elige tus fechas','Choose the day you pick up and the day you bring it back.':'Escoge el día que lo recoges y el día que lo regresas.',
+    'Add your gear':'Agrega tu equipo','Tap a camera or item to put it in your bag.':'Toca una cámara o un artículo para ponerlo en tu bolsa.',
+    'Add gear':'Agregar equipo','Open bag':'Abrir bolsa',
+    'After you reserve':'Después de reservar','Pick dates':'Elige fechas',
+    'check the kit list at pickup, keep your gear safe and dry, and bring it all back in the same bag on your return day.':'revisa la lista del kit al recoger, cuida tu equipo y mantenlo seco, y regrésalo todo en la misma bolsa el día de devolución.',
+    'Dates set. Tap any camera or item to add it to your bag.':'Fechas listas. Toca cualquier cámara o artículo para agregarlo a tu bolsa.',
+    'You are signed in. Now pick your dates.':'Iniciaste sesión. Ahora elige tus fechas.',
+    'OK. Pick your dates and gear, then send the request to Mr. Silva.':'Listo. Elige tus fechas y equipo, luego envía la solicitud al Sr. Silva.',
+    // --- sign-in ---
+    'Sign in with your student number.':'Inicia sesión con tu número de estudiante.',
+    'Student number':'Número de estudiante','Is this you?':'¿Eres tú?','Your cell':'Tu celular',
+    'Parent or guardian name':'Nombre del padre o tutor','Parent or guardian cell':'Celular del padre o tutor',
+    'First and last name':'Nombre y apellido','k_thatsme':'Soy yo · continuar',
+    'Enter your full student number.':'Escribe tu número de estudiante completo.','Checking…':'Verificando…',
+    'We could not find that student number.':'No encontramos ese número de estudiante.',
+    'Could not reach the server. Try again.':'No se pudo conectar al servidor. Intenta de nuevo.',
+    'your cell number':'tu número de celular','a parent or guardian name':'un nombre de padre o tutor','a parent or guardian cell number':'un número de celular de padre o tutor','All three are required to continue. Please add %s.':'Los tres son necesarios para continuar. Por favor agrega %s.',
+    // --- planner ---
+    'Checkout day':'Día para recoger','Pick the school day you will check out.':'Elige el día de clases en que lo recogerás.',
+    'Pickup time':'Hora para recoger','Return time':'Hora para regresar','Back':'Atrás','During class':'En tu clase','Period %s':'Período %s',
+    'When will you pick up on %s?':'¿A qué hora recogerás el %s?',
+    'Due back %s (the next school day). When will you return it?':'Se regresa el %s (el siguiente día de clases). ¿A qué hora lo regresarás?',
+    'No set windows for that day. Ask your teacher.':'No hay horarios para ese día. Pregúntale al Sr. Silva.','to':'a',
+    'These are the only return times. If you return late, you may lose the chance to check out cameras next time.':'Estas son las únicas horas para regresar. Si lo regresas tarde, puedes perder la oportunidad de sacar cámaras la próxima vez.',
+    'Nutrition':'Nutrición','Lunch':'Almuerzo','After 6th period':'Después del período 6','Before 1st period':'Antes del período 1','Between 1st & 2nd':'Entre período 1 y 2',
+    // --- product cards / detail ---
+    'Add to bag':'Agregar a la bolsa','In bag &middot; remove':'En la bolsa &middot; quitar','Locked &middot; ask teacher':'Bloqueado &middot; pídelo',
+    '3-lens kit':'Kit de 3 lentes',
+    'None free for your dates':'Ninguno libre para tus fechas','available':'disponibles','View details':'Ver detalles',
+    'Digital Arts only':'Solo Arte Digital','Photo 2 only':'Solo Foto 2','Ask teacher':'Pregúntale',
+    'Pick your camera number':'Elige tu número de cámara','Pick a unit number':'Elige un número de unidad',
+    ' &middot; none free for your dates':' &middot; ninguno libre para tus fechas','Specs':'Especificaciones','Save this one':'Guardar este',
+    'Photo 1 / Photo 2':'Foto 1 / Foto 2','Photo 2':'Foto 2','Digital Arts':'Arte Digital',
+    'Added to your bag.':'Se agregó a tu bolsa.','Added. This one needs Mr. Silva&#8217;s OK.':'Agregado. Este necesita el visto bueno del Sr. Silva.','is not free for your dates.':'no está libre para tus fechas.',
+    // --- bag ---
+    'Your equipment bag is empty. Add gear to get started.':'Tu bolsa de equipo está vacía. Agrega equipo para empezar.',
+    'Pick up':'Recoger','Where':'Dónde','next school day':'siguiente día de clases','Change the day':'Cambiar el día','Change dates':'Cambiar fechas',
+    'No dates yet. Pick when you need the gear, then reserve.':'Aún no hay fechas. Elige cuándo necesitas el equipo, luego reserva.',
+    'Needs OK':'Por aprobar','Remove':'Quitar','Add equipment':'Agregar equipo','Set checkout dates':'Elegir fechas','Save changes':'Guardar cambios',
+    'Reserve this gear':'Reservar este equipo','Send request':'Enviar solicitud','Reserve + request':'Reservar + solicitar',
+    'Special request':'Solicitud especial','New return day':'Nuevo día de devolución','return':'regresar','days':'días','needs Mr. Silva&#8217;s OK':'necesita el visto bueno del Sr. Silva',
+    'How long do you need it?':'¿Por cuántos días lo necesitas?','Taken':'Ocupado',
+    'Reservations on hold':'Reservaciones en pausa','You returned a camera very late, and other students were waiting to use it.':'Devolviste una cámara muy tarde y otros estudiantes la estaban esperando.','%s put your equipment reservations on hold.':'%s puso tus reservaciones de equipo en pausa.','%s turned off your equipment reservations. Please see %s in class.':'%s desactivó tus reservaciones de equipo. Por favor habla con %s en clase.','You can reserve again in %s%s.':'Podrás reservar de nuevo en %s%s.','Talk to %s if you have a question.':'Habla con %s si tienes una pregunta.','You can only reserve one camera per day.':'Solo puedes reservar una cámara por día.','day':'día',
+    'Need something different, like keeping it longer for a project? Add a note and pick a new return day. Mr. Silva reviews it.':'¿Necesitas algo diferente, como tenerlo más tiempo para un proyecto? Agrega una nota y elige un nuevo día de devolución. El Sr. Silva lo revisa.',
+    'Heads up:':'Aviso:','is not free for the whole time. Pick a shorter return or swap it out.':'no está libre todo el tiempo. Elige una devolución más corta o cámbialo.',
+    'Could not update. Try again.':'No se pudo actualizar. Intenta de nuevo.','Change %s':'Cambiar %s','No longer free for your dates:':'Ya no está libre para tus fechas:','Remove it or change your dates.':'Quítalo o cambia tus fechas.',
+    'Changing your reservation. Edit the gear or the day, then <b>Save changes</b>. Close this to keep it as it was.':'Estás cambiando tu reservación. Edita el equipo o el día, luego <b>Guarda los cambios</b>. Cierra esto para dejarlo como estaba.',
+    'Because of missing work, Mr. Silva must approve this reservation. Turn in your work to speed it up.':'Por trabajo faltante, el Sr. Silva debe aprobar esta reservación. Entrega tu trabajo para que sea más rápido.',
+    'What do you need, and why? (a few words)':'¿Qué necesitas y por qué? (unas palabras)',
+    'Add a short note first so Mr. Silva knows what you need.':'Agrega una nota corta primero para que el Sr. Silva sepa qué necesitas.',
+    'Add a short note so Mr. Silva knows what you need.':'Agrega una nota corta para que el Sr. Silva sepa qué necesitas.',
+    // --- submit / receipt ---
+    'Reserving…':'Reservando…','Sending…':'Enviando…','Could not reserve. Please try again.':'No se pudo reservar. Intenta de nuevo.',
+    'Request sent!':'¡Solicitud enviada!','Almost there!':'¡Ya casi!','Reserved':'Reservado','Done':'Listo','You&#8217;re all set!':'¡Todo listo!',
+    'Mr. Silva needs to approve this. You&#8217;ll get your gear once he says yes.':'El Sr. Silva debe aprobar esto. Recibirás tu equipo cuando él diga que sí.',
+    'Your gear is reserved. The %s that need Mr. Silva&#8217;s OK are waiting for him.':'Tu equipo está reservado. El/los %s que necesitan el visto bueno del Sr. Silva lo están esperando.',
+    'Your reservation is on its way to %s.':'Tu reservación va en camino a %s.','item':'artículo','items':'artículos',
+    // --- modify a reservation (draft + live availability + change popup) ---
+    'Everything is free for your day.':'Todo está libre para tu día.',
+    '%s is taken for that day. Pick a different number or day.':'%s está ocupado ese día. Elige otro número u otro día.',
+    'Some gear is taken for that day. Fix the items in red, then save.':'Algo del equipo está ocupado ese día. Corrige lo que está en rojo y luego guarda.',
+    'No changes to save.':'No hay cambios que guardar.','Could not update. Try again.':'No se pudo actualizar. Intenta de nuevo.',
+    'Reservation updated':'Reservación actualizada','Here is what changed.':'Esto es lo que cambió.',
+    'Day':'Día','Swapped':'Cambiado','Added':'Agregado','Removed':'Quitado',
+    // --- reservation pass (save to Photos) ---
+    'RESERVATION CONFIRMED':'RESERVACIÓN CONFIRMADA','REQUEST SENT':'SOLICITUD ENVIADA',
+    'Show this to your teacher at pickup':'Muéstrale esto a tu maestro(a) al recoger',
+    'Save to Photos':'Guardar en Fotos','Your reservation pass':'Tu pase de reservación','Save image':'Guardar imagen',
+    'Press and hold the pass, then tap Add to Photos.':'Mantén presionado el pase y toca Agregar a Fotos.',
+    'Equipment Reservation':'Reservación de equipo','Could not make the pass. Try again.':'No se pudo crear el pase. Intenta de nuevo.',
+    // --- picker ---
+    'Equipment details':'Detalles del equipo','Pick a category, then add what you need.':'Elige una categoría, luego agrega lo que necesitas.',
+    'All categories':'Todas las categorías','Add other equipment':'Agregar otro equipo','Back to %s':'Volver a %s','list':'lista',
+    // --- calendar ---
+    'Tap a day to see what is reserved. The number is how many cameras are free that day.':'Toca un día para ver qué está reservado. El número es cuántas cámaras están libres ese día.',
+    'Available to reserve':'Disponible para reservar','Reserved this day':'Reservado este día',
+    'Nothing reserved yet. Everything is open.':'Nada reservado aún. Todo está abierto.','Every item is booked for this day.':'Todo está reservado para este día.',
+    'Reserve for this day':'Reservar para este día','Out':'Afuera','Booked':'Reservado','free':'libres','%s of %s cameras free':'%s de %s cámaras libres',
+    'Sun':'Dom','Mon':'Lun','Tue':'Mar','Wed':'Mié','Thu':'Jue','Fri':'Vie','Sat':'Sáb',
+    // --- account ---
+    'Parent or guardian':'Padre o tutor','Not set':'Sin poner','Student':'Estudiante','Edit my info':'Editar mi información','Log out':'Cerrar sesión',
+    'My reservations':'Mis reservaciones','Loading…':'Cargando…','Waiting for OK':'Esperando aprobación','Picked up':'Recogido',
+    'Modify':'Modificar','Cancel':'Cancelar','Yes, cancel':'Sí, cancelar','Keep it':'Mantenerla','Cancel this reservation?':'¿Cancelar esta reservación?',
+    'Picked up. Return it to Mr. Silva when you are done.':'Recogido. Regrésalo al Sr. Silva cuando termines.',
+    'You have no reservations right now.':'No tienes reservaciones ahora.','Could not load your reservations. Try again.':'No se pudieron cargar tus reservaciones. Intenta de nuevo.','Past reservations (%s)':'Reservaciones pasadas (%s)',
+    'Your memory card':'Tu tarjeta de memoria','Slot':'Espacio','Your memory card is safe in wallet slot %s.':'Tu tarjeta de memoria está guardada en el espacio %s de la cartera.',
+    'Held since %s':'Guardada desde el %s','From camera %s':'De la cámara %s',
+    'Ask Mr. Silva for it when you are ready to download your photos.':'Pídesela al Sr. Silva cuando estés listo para descargar tus fotos.',
+    'Fix anything that is wrong. This updates what is on file for you.':'Corrige lo que esté mal. Esto actualiza lo que tenemos registrado de ti.',
+    'Saved.':'Guardado.','Reservation canceled.':'Reservación cancelada.','Could not cancel. Try again.':'No se pudo cancelar. Intenta de nuevo.','Logged out.':'Sesión cerrada.',
+    'Keep at least one item, or cancel the reservation instead.':'Deja al menos un artículo, o mejor cancela la reservación.','Could not read your items. Try again.':'No se pudieron leer tus artículos. Intenta de nuevo.','Reservation updated.':'Reservación actualizada.',
+    // --- hold / gear ---
+    'Enter the teacher code.':'Escribe el código de maestro.','Unlocked by teacher.':'Desbloqueado por el maestro.','That code is not recognized.':'Ese código no se reconoce.',
+    'Equipment checkout on hold':'Préstamo en pausa','Browse equipment':'Ver equipo','Teacher override':'Código de maestro','Unlock':'Desbloquear',
+    'Ask Mr. Silva to approve it anyway':'Pide al Sr. Silva que lo apruebe de todos modos',
+    'Teacher unlock':'Desbloqueo de maestro','This item is for Photo 2 students. A teacher can unlock it with the code, or you can ask Mr. Silva to approve it.':'Este artículo es para estudiantes de Foto 2. Un maestro puede desbloquearlo con el código, o puedes pedir al Sr. Silva que lo apruebe.',
+    'Gear override code':'Código de desbloqueo','Unlock with code':'Desbloquear con código','or':'o','Ask Mr. Silva to approve it':'Pide al Sr. Silva que lo apruebe','Photo 2 gear unlocked.':'Equipo de Foto 2 desbloqueado.','Teacher code':'Código de maestro',
+    'for Digital Arts':'para Arte Digital','for Photo 2':'para Foto 2',
+    '%s is %s. ':'%s es %s. ','A teacher can unlock it with the code, or you can ask Mr. Silva to approve it.':'Un maestro puede desbloquearlo con el código, o puedes pedir al Sr. Silva que lo apruebe.',
+    'A teacher can unlock this with the code, or you can ask Mr. Silva to approve it.':'Un maestro puede desbloquear esto con el código, o puedes pedir al Sr. Silva que lo apruebe.',
+    'Equipment checkout is on hold.':'El préstamo de equipo está en pausa.','You can still browse everything below.':'Aún puedes ver todo abajo.','Details':'Detalles','Photo 2 gear unlocked.':'Equipo de Foto 2 desbloqueado.',
+    // --- footer / hours / info ---
+    'Program Info':'Información del programa','Digital Arts program':'Programa de Arte Digital','Rental agreement':'Acuerdo de renta','Jobs':'Trabajos',
+    'Partners':'Colaboradores','Get Social':'Redes sociales','Contact':'Contacto','Business hours & bell schedule':'Horario y campanas','Business hours':'Horario',
+    'Schedule unavailable right now.':'Horario no disponible ahora.','No equipment matches that. Try a category above.':'Ningún equipo coincide. Prueba una categoría de arriba.','Bell schedule':'Horario de campanas',
+    'Equipment pickup and return happen during the school day. Closed on holidays. Rally, minimum, and finals days run a different schedule.':'Recoger y regresar el equipo es durante el día de clases. Cerrado en días feriados. Los días de rally, horario mínimo y finales tienen otro horario.',
+    'Want to be an equipment manager? Ask your teacher. It may count for extra credit.':'¿Quieres ser encargado de equipo? Habla con el Sr. Silva. Puede contar como crédito extra.',
+    'The equipment rental agreement will be posted here soon. Ask your teacher for a copy in the meantime.':'El acuerdo de renta se publicará aquí pronto. Mientras tanto, pide una copia al Sr. Silva.',
+    'Our Digital Arts program website is coming soon.':'El sitio del programa de Arte Digital llegará pronto.',
+    'Loading popular rentals…':'Cargando rentas populares…','Results:':'Resultados:',
+    // --- product blurbs (detail screen; specs stay in their technical form) ---
+    'A compact APS-C camera that is great for learning. Light, fast, and easy to carry.':'Una cámara APS-C compacta, ideal para aprender. Ligera, rápida y fácil de llevar.',
+    'A lightweight full-frame camera. The big sensor gives soft backgrounds and strong low-light photos.':'Una cámara full-frame ligera. El sensor grande da fondos suaves y buenas fotos con poca luz.',
+    'The lightest full-frame EOS R. Fast autofocus and clean 4K video.':'La EOS R full-frame más ligera. Enfoque rápido y video 4K limpio.',
+    'Built for creators. Great for video, vlogging, and livestreams.':'Hecha para creadores. Perfecta para video, vlogs y transmisiones en vivo.',
+    'Canon RF-S 10-18mm. An ultra-wide zoom for big rooms, landscapes, and tight spaces.':'Canon RF-S 10-18mm. Un zoom ultra ancho para salones grandes, paisajes y espacios estrechos.',
+    'Canon RF 100-400mm. A long zoom for sports, wildlife, and far-away subjects.':'Canon RF 100-400mm. Un zoom largo para deportes, animales y sujetos lejanos.',
+    'Canon Speedlite EL-5. A strong flash for portraits and creative lighting.':'Canon Speedlite EL-5. Un flash potente para retratos e iluminación creativa.',
+    'A steady, lightweight tripod with a ball head. Keeps your photos sharp.':'Un trípode estable y ligero con cabeza de bola. Mantén tus fotos nítidas.',
+    'A 5-in-1 reflector. Bounce and shape light for better portraits.':'Un reflector 5 en 1. Rebota y da forma a la luz para mejores retratos.',
+    'The Godox AD200 Pro II, a 200Ws pocket flash for studio-style light anywhere. Comes with the Canon trigger and a light stand. Photo 2 only.':'El Godox AD200 Pro II, un flash de bolsillo de 200Ws para luz de estudio en cualquier lugar. Incluye el disparador Canon y un tripié de luz. Solo Foto 2.',
+    'A SmallRig RM 25C RGB LED panel with a Magic Arm clamp attached. Clamp the light to anything to light a scene or a product photo. Full RGB color, so you can add color too.':'Un panel LED RGB SmallRig RM 25C con un brazo mágico incluido. Sujeta la luz a cualquier cosa para iluminar una escena o una foto de producto. Color RGB completo, para agregar color también.',
+    'A Canon BR-E1 wireless remote. Fire the shutter from a distance for group photos, self-portraits, and sharp long exposures without touching the camera.':'Un control remoto inalámbrico Canon BR-E1. Dispara el obturador a distancia para fotos de grupo, autorretratos y exposiciones largas nítidas sin tocar la cámara.',
+    'A stylus for the class iPads. Draw, sketch, and design right on the screen. For Digital Arts.':'Un lápiz para los iPads de la clase. Dibuja, boceta y diseña directo en la pantalla. Para Arte Digital.',
+    // Holiday / maintenance closure banner (Chris 2026-11-19). Short custom keys; the English lives in the markup (data-i18n-en).
+    'holidayBreakEyebrow':'Sala de equipo cerrada por las vacaciones de Thanksgiving',
+    'holidayBreakBody':'Todas las reservaciones del <b>viernes 20 de noviembre</b> están canceladas. Durante las vacaciones, el Sr. Silva va a revisar con cuidado cada cámara y kit: limpiando los lentes y los sensores y actualizando el inventario para que tu equipo esté limpio, funcional y contado. Lamentamos las molestias. Las reservaciones vuelven cuando regresemos el <b>lunes 30 de noviembre</b>. Gracias por tu comprensión. Todavía puedes reservar cámaras para fechas futuras ahora mismo.'
+  };
+  // Fill static [data-i18n] text + placeholders for the current language; sets <html lang>.
+  // Each element's original English is captured once, so EN restores it exactly (keys may be short codes)
+  // and ES shows t(key). Toggling back and forth is lossless.
+  function applyI18nStatic(root){ root=root||document;
+    root.querySelectorAll('[data-i18n]').forEach(function(el){
+      if(el.getAttribute('data-i18n-en')==null) el.setAttribute('data-i18n-en', el.innerHTML);
+      el.innerHTML=(LANG==='es')?t(el.getAttribute('data-i18n')):el.getAttribute('data-i18n-en');
+    });
+    root.querySelectorAll('[data-i18n-ph]').forEach(function(el){
+      if(el.getAttribute('data-ph-en')==null) el.setAttribute('data-ph-en', el.getAttribute('placeholder')||'');
+      el.setAttribute('placeholder', (LANG==='es')?t(el.getAttribute('data-i18n-ph')):el.getAttribute('data-ph-en'));
+    });
+    document.documentElement.lang=LANG;
+  }
+  function updateLangToggle(){ document.querySelectorAll('.lang-toggle [data-lang]').forEach(function(b){ b.classList.toggle('lang-on', b.getAttribute('data-lang')===LANG); }); }   // header toggle + the sign-in card's toggle
+  // Toggle language: flip LANG, re-skin static text + dates, re-render every JS-built view + any open sheet.
+  function applyLang(){
+    applyDateLang(); applyI18nStatic(); updateLangToggle();
+    try{ var _sb=document.getElementById('siBan'); if(_sb && _sb.style.display!=='none' && typeof showBan==='function') showBan(window._lastBan, window._lastBanPool); }catch(e){}   // re-render the lockout notice in the chosen language
+    refreshPickupInfo();
+    refreshAccount();        // acct button, brand line, hold banner, grid cards, guide, bag count
+    renderDates(); renderGuide();
+    if(document.getElementById('planOv').classList.contains('open')) renderPlan();
+    if(document.getElementById('bagOv').classList.contains('open')) renderBag();
+    if(document.getElementById('acctOv').classList.contains('open')) renderAccount();
+    if(pickerOpen) renderPicker();
+    var cv=document.getElementById('calview'); if(cv&&cv.open) renderCalView();
+  }
+  function setLang(l){ if(l!==LANG){ LANG=l; saveLang(); applyLang(); } else { updateLangToggle(); } }
+
+  // The pickup fact lives in ONE place (Chris 2026-11-05, no repeated info): the date panel's note. Signed in,
+  // it names the student's own room + teacher; signed out (behind the sign-in gate) it keeps the general rule.
+  function teacherInSentence(name){   // Spanish sentences take the article: "el Sr. Silva", "la Sra. Garcia-Solorio"
+    if(LANG!=='es') return name;
+    return String(name).replace(/^Mr\.\s*/,'el Sr. ').replace(/^(Ms|Mrs)\.\s*/,'la Sra. ');
+  }
+  function refreshPickupInfo(){
+    var el=document.getElementById('dateNote'); if(!el) return;
+    if(!USER){ el.textContent=t('Return is the next school day. Choose your pickup time at checkout.'); return; }
+    var teach=USER.teacher||TEACHER_NAME[USER.pool]||'', room=pickupRoom();
+    if(LANG==='es') room=room.replace(/Salón/g,'salón');   // mid-sentence: "en el salón 322"
+    el.textContent = teach ? tf('Pick up in %s with %s. Return it the next school day.', room, teacherInSentence(teach))
+                           : tf('Pick up in %s. Return it the next school day.', room);
+  }
+
+  // ----- school-day logic (live from pvhs_tools; weekday fallback if the script is blocked) -----
+  function isSchoolDay(d){
+    if(typeof schoolDays!=='undefined' && Array.isArray(schoolDays)) return schoolDays.indexOf(isoOf(d))!==-1;
+    var w=d.getDay(); return w!==0 && w!==6;   // fallback: Mon-Fri
+  }
+  function nextSchoolDay(d){ var x=new Date(d); for(var i=0;i<14;i++){ x.setDate(x.getDate()+1); if(isSchoolDay(x)) return x; } return x; }
+
+  // ----- bell-schedule windows (live; follows rally / minimum / Monday days) -----
+  function sched(d){ try{ return (typeof getScheduleBlocks!=='undefined')?getScheduleBlocks(isoOf(d)):[]; }catch(e){ return []; } }
+  function fb(b,re){ for(var i=0;i<b.length;i++){ if(re.test(b[i].l)) return b[i]; } return null; }
+  function nextAfter(b,x){ var i=b.indexOf(x); return (i>=0 && i+1<b.length)?b[i+1]:null; }
+  function minus15(t){ var p=t.split(':'); var m=(+p[0])*60+(+p[1])-15; if(m<0)m=0; return pad(Math.floor(m/60))+':'+pad(m%60); }
+  function f12(t){ try{ return (typeof fmt12!=='undefined')?fmt12(t):t; }catch(e){ return t; } }
+  // Pickup windows: Nutrition, Lunch, After 6th period (Chris's spec).
+  function pickupOptions(d){ var b=sched(d), out=[];
+    var n=fb(b,/NUTRITION/); if(n) out.push({label:'Nutrition',s:n.s,e:n.e});
+    var l=fb(b,/LUNCH/); if(l) out.push({label:'Lunch',s:l.s,e:l.e});
+    var six=fb(b,/6TH PERIOD/); if(six){ var nx=nextAfter(b,six); out.push({label:'After 6th period',s:six.e,e:(nx?nx.e:six.e)}); }
+    return out; }
+  // Return windows: Before 1st period, Between 1st & 2nd (passing), Nutrition (morning returns).
+  function returnOptions(d){ var b=sched(d), out=[];
+    var one=fb(b,/1ST PERIOD/); if(one){ out.push({label:'Before 1st period',s:minus15(one.s),e:one.s}); var nx=nextAfter(b,one); if(nx&&/PASSING/.test(nx.l)) out.push({label:'Between 1st & 2nd',s:nx.s,e:nx.e}); }
+    var n=fb(b,/NUTRITION/); if(n) out.push({label:'Nutrition',s:n.s,e:n.e});
+    return out; }
+  // Class-period windows (Period 1-7) for "pick up during my class period".
+  function periodOptions(d){ var b=sched(d), out=[], nm=['1ST','2ND','3RD','4TH','5TH','6TH','7TH'];
+    for(var p=1;p<=7;p++){ var blk=fb(b, new RegExp(nm[p-1]+' PERIOD')); if(blk) out.push({period:p, s:blk.s, e:blk.e}); }
+    return out; }
+
+  // ----- checkout / pickup / return / return-time / days state -----
+  var checkout=new Date(); checkout.setHours(0,0,0,0);
+  if(!isSchoolDay(checkout)) checkout=nextSchoolDay(checkout);   // default checkout = today if a school day, else the next
+  var pickup=null, returnTime=null, returnDay=null;
+  var MULTI=null, MULTI_REASON='', multiOpen=false;   // student multi-day request: chosen return Date + why + the opt-in panel state. One-day stays the default; a multi-day booking is always a teacher-approved request.
+  var STYLUS_DAYS=1;   // iPad-stylus self-service rental length, 1-3 school days, NO teacher OK (Chris 2026-11-09). Only applies when the bag is nothing but styluses; any camera/other gear reverts to the normal one-day return.
+  function datesReady(){ return !!(pickup && returnTime); }   // checkout day is always set; times are the gate
+  function boxDay(d, timeObj, prompt){
+    var sub = timeObj ? ('<span class="dv-sub">'+esc(t(timeObj.label))+' &middot; '+f12(timeObj.s)+'</span>')
+                      : ('<span class="dv-sub muted">'+prompt+'</span>');
+    return '<span class="dv-top">'+DOW[d.getDay()]+'</span><span class="dv-big">'+MON[d.getMonth()]+' '+d.getDate()+'</span>'+sub;
+  }
+  function renderDates(){
+    if(!stylusOnlyBag() && STYLUS_DAYS!==1) STYLUS_DAYS=1;   // a mixed bag (any camera/other gear) never keeps the stylus self-service span: revert to one day
+    returnDay=MULTI||stylusDayReturn()||nextSchoolDay(checkout);   // a teacher-approved multi-day request OR a self-service stylus span overrides the normal next-school-day; the whole store (availability, bag, submit) keys off returnDay, so it stays span-aware
+    var days=Math.round((returnDay-checkout)/86400000);
+    document.getElementById('dcCheckoutVal').innerHTML=boxDay(checkout, pickup, t('Tap to set times'));
+    document.getElementById('dcReturnVal').innerHTML=boxDay(returnDay, returnTime, t('Set at checkout'));
+    document.getElementById('dcDaysVal').innerHTML='<span class="dv-big dv-days">'+days+'</span>';
+    document.getElementById('dcCheckout').classList.toggle('todo', !datesReady());
+    document.getElementById('dcCheckout').classList.toggle('done', datesReady());
+    renderGuide();   // keep the guide's "pick your dates" step in sync
+    fitCards();      // the date cards can change height; keep the phone cards above the dock
+  }
+
+  // ----- the one-box stepped planner: checkout day -> pickup time -> return time, all in place -----
+  var calView=new Date(checkout.getFullYear(), checkout.getMonth(), 1), planStep=1;
+  var pendingAdd=null;   // an item waiting on the checkout-date flow; added to the bag once dates are set
+  var planMode='add';    // 'add' = normal (date flow -> add pendingAdd to bag); 'calendar' = calendar view (date flow -> equipment picker)
+  function openPlan(atStep){ planMode='add'; MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1; planStep=atStep||1; renderPlan(); open('planOv'); }   // atStep 2 skips the day picker (day already chosen). Redoing dates always resets to a one-day rental.
+  // The multi-day return choices: the 2nd..5th school day after checkout (one-day is the normal, non-multi default).
+  function multiDayOptions(){ var out=[], d=new Date(checkout); for(var n=1;n<=5;n++){ d=nextSchoolDay(d); if(n>=2) out.push({d:new Date(d), iso:isoOf(d), n:n}); } return out; }
+  // The iPad stylus rents self-service for 1-3 school days (no teacher OK, Chris 2026-11-09). These ONLY apply
+  // when the bag is nothing but styluses; adding a camera or other gear reverts to the normal one-day return.
+  function stylusOnlyBag(){ return BAG.length>0 && BAG.every(function(nm){ return EQTYPE[nm]==='apple_pencil'; }); }
+  function nthSchoolDay(n){ var d=new Date(checkout); for(var i=0;i<n;i++){ d=nextSchoolDay(d); } return d; }   // n=1 -> the next school day (the one-day default)
+  function stylusDayReturn(){ return (stylusOnlyBag() && STYLUS_DAYS>1) ? nthSchoolDay(STYLUS_DAYS) : null; }
+  function stylusFreeForReturn(retDate){   // is at least one stylus free for the span checkout..retDate?
+    if(!CAL) return true;
+    var co=isoOf(checkout), ret=isoOf(retDate), eu=CAL.equipment_units||{};
+    var units=Object.keys(eu).filter(function(u){ return eu[u] && eu[u].type==='apple_pencil'; });
+    if(!units.length) return true;
+    var busy={}; (CAL.equipment_oos||[]).forEach(function(u){ if(eu[u] && eu[u].type==='apple_pencil') busy[u]=1; });
+    (CAL.equipment||[]).forEach(function(c){ if(!c.returned && eu[c.item] && eu[c.item].type==='apple_pencil' && overlaps(c.out,c.due,co,ret)) busy[c.item]=1; });
+    return units.filter(function(u){ return !busy[u]; }).length>0;
+  }
+  function stylusDayOptions(){ var out=[]; for(var n=1;n<=3;n++){ var d=nthSchoolDay(n); out.push({n:n, d:d, iso:isoOf(d), free:stylusFreeForReturn(d)}); } return out; }
+  function renderPlan(){
+    document.getElementById('planProg').innerHTML=[1,2,3].map(function(n){ return '<span class="pd'+(n===planStep?' on':(n<planStep?' done':''))+'">'+n+'</span>'; }).join('');
+    document.getElementById('planBack').style.display=(planStep>1)?'':'none';
+    var cal=document.getElementById('planCal'), opts=document.getElementById('planOpts');
+    if(planStep===1){
+      document.getElementById('planTitle').textContent=t('Checkout day');
+      document.getElementById('planSub').textContent=t('Pick the school day you will check out.');
+      cal.style.display=''; opts.style.display='none';
+      calView=new Date(checkout.getFullYear(), checkout.getMonth(), 1); drawCal();
+    } else if(planStep===2){
+      document.getElementById('planTitle').textContent=t('Pickup time');
+      document.getElementById('planSub').textContent=tf('When will you pick up on %s?', DOW[checkout.getDay()]+' '+MON[checkout.getMonth()]+' '+checkout.getDate());
+      cal.style.display='none'; opts.style.display='';
+      renderPickup(checkout, function(o){ pickup=o; renderDates(); planStep=3; renderPlan(); });
+    } else {
+      document.getElementById('planTitle').textContent=t('Return time');
+      document.getElementById('planSub').textContent=tf('Due back %s (the next school day). When will you return it?', DOW[returnDay.getDay()]+' '+MON[returnDay.getMonth()]+' '+returnDay.getDate());
+      cal.style.display='none'; opts.style.display='';
+      renderOpts(returnOptions(returnDay), function(o){ returnTime=o; renderDates();
+        if(planMode==='calendar'){ planMode='add'; close('planOv'); openPicker(); return; }   // calendar view: dates set, now pick equipment
+        var nm=pendingAdd; pendingAdd=null; close('planOv');
+        if(nm){ addToBag(nm); renderBag(); open('bagOv'); }
+        else if(document.getElementById('bagOv').classList.contains('open')) renderBag();
+        else guideGoGear(); }, 'These are the only return times. If you return late, you may lose the chance to check out cameras next time.');
+    }
+  }
+  function renderOpts(opts, pick, note){
+    var w=document.getElementById('planOpts');
+    if(!opts.length){ w.innerHTML='<p class="noresults">'+t('No set windows for that day. Ask your teacher.')+'</p>'; return; }
+    w.innerHTML=opts.map(function(o,i){ return '<button type="button" class="time-opt" data-i="'+i+'"><b>'+esc(t(o.label))+'</b><span>'+f12(o.s)+' '+t('to')+' '+f12(o.e)+'</span></button>'; }).join('') + (note?'<div class="plan-note">'+esc(t(note))+'</div>':'');
+    w.querySelectorAll('[data-i]').forEach(function(b){ b.onclick=function(){ pick(opts[+b.getAttribute('data-i')]); }; });
+  }
+  // Pickup step: the schedule windows PLUS "during your class period" (periods 1-7, default = the student's own period).
+  function renderPickup(day, pick){
+    var w=document.getElementById('planOpts');
+    var times=pickupOptions(day).slice();   // Nutrition, Lunch, After 6th period
+    var myPer=(USER && USER.period)?parseInt(String(USER.period).replace(/\D/g,''),10):0;
+    // "During class" = the student's OWN period window, listed like the other options (no P1-P7 chips).
+    var myBlk=null; periodOptions(day).forEach(function(o){ if(o.period===myPer) myBlk=o; });
+    if(myBlk) times.push({label:'Period '+myPer, s:myBlk.s, e:myBlk.e, during:true});
+    w.innerHTML=times.map(function(o,i){
+      var head=o.during?t('During class'):esc(t(o.label));
+      var sub=o.during?(tf('Period %s', myPer)+' &middot; '+f12(o.s)+' '+t('to')+' '+f12(o.e)):(f12(o.s)+' '+t('to')+' '+f12(o.e));
+      return '<button type="button" class="time-opt" data-t="'+i+'"><b>'+head+'</b><span>'+sub+'</span></button>';
+    }).join('');
+    w.querySelectorAll('[data-t]').forEach(function(b){ b.onclick=function(){ pick(times[+b.getAttribute('data-t')]); }; });
+  }
+  function drawCal(){
+    document.getElementById('calTitle').textContent=MON[calView.getMonth()]+' '+calView.getFullYear();
+    var first=new Date(calView.getFullYear(), calView.getMonth(), 1), start=first.getDay();
+    var dim=new Date(calView.getFullYear(), calView.getMonth()+1, 0).getDate();
+    var today=new Date(); today.setHours(0,0,0,0);
+    var html='';
+    for(var i=0;i<start;i++) html+='<span class="cal-cell blank"></span>';
+    for(var dnum=1;dnum<=dim;dnum++){
+      var d=new Date(calView.getFullYear(), calView.getMonth(), dnum);
+      var school=isSchoolDay(d), past=d<today;
+      var sel=(isoOf(d)===isoOf(checkout));
+      var cls='cal-cell'+(school&&!past?'':' off')+(sel?' sel':'');
+      html+=(school&&!past)
+        ? '<button type="button" class="'+cls+'" data-d="'+isoOf(d)+'">'+dnum+'</button>'
+        : '<span class="'+cls+'">'+dnum+'</span>';
+    }
+    document.getElementById('calGrid').innerHTML=html;
+    document.getElementById('calGrid').querySelectorAll('[data-d]').forEach(function(b){ b.onclick=function(){
+      var p=b.getAttribute('data-d').split('-'); checkout=new Date(+p[0],+p[1]-1,+p[2]); pickup=null; returnTime=null; renderDates(); rerender(); planStep=2; renderPlan(); }; });
+  }
+  document.getElementById('dcCheckout').addEventListener('click', function(){ openPlan(1); });   // always open at step 1 (the calendar); a bare openPlan ref passed the click event as atStep and jumped to the return-time step
+  document.getElementById('calPrev').addEventListener('click', function(){ calView.setMonth(calView.getMonth()-1); drawCal(); });
+  document.getElementById('calNext').addEventListener('click', function(){ calView.setMonth(calView.getMonth()+1); drawCal(); });
+  document.getElementById('planBack').addEventListener('click', function(){ if(planStep>1){ planStep--; renderPlan(); } });
+
+  // ===== Calendar view: a month with per-day free-camera counts; tap a day -> dates -> picker =====
+  var cvMonth=new Date(checkout.getFullYear(), checkout.getMonth(), 1);
+  function isBlackoutIso(iso){ return !!(CAL && CAL.blackouts && CAL.blackouts.indexOf(iso)>=0); }
+  // The cameras this student can actually reserve (course-scoped); everyone sees all before sign-in.
+  function studentCams(){ var set={}; (CATS.cameras.items||[]).forEach(function(it){ if(USER && itemLocked(it)) return; var cs=camsFor(it.name); if(cs) cs.forEach(function(c){ set[c]=1; }); }); return Object.keys(set); }
+  function freeCamsOnDay(iso){
+    if(!CAL) return null;
+    var cams=studentCams(), busy={};
+    (CAL.oos||[]).concat(CAL.no_card||[]).forEach(function(cm){ busy[cm]=1; });
+    (CAL.checkouts||[]).forEach(function(c){ if(!c.returned && cams.indexOf(c.camera)>=0 && c.out && c.due && c.out<=iso && c.due>=iso && !ownEditBooking(c,true)) busy[c.camera]=1; });
+    return cams.filter(function(cm){ return !busy[cm]; }).length;
+  }
+  function renderCalView(){
+    var grid=document.getElementById('cvGrid'); if(!grid) return;
+    document.getElementById('cvTitle').textContent=MON[cvMonth.getMonth()]+' '+cvMonth.getFullYear();
+    var start=new Date(cvMonth.getFullYear(), cvMonth.getMonth(), 1).getDay();
+    var dim=new Date(cvMonth.getFullYear(), cvMonth.getMonth()+1, 0).getDate();
+    var today=new Date(); today.setHours(0,0,0,0);
+    var html='';
+    for(var i=0;i<start;i++) html+='<span class="cv-cell blank"></span>';
+    for(var dn=1;dn<=dim;dn++){
+      var d=new Date(cvMonth.getFullYear(), cvMonth.getMonth(), dn), iso=isoOf(d);
+      var isOpen=isSchoolDay(d) && d>=today && !isBlackoutIso(iso);
+      if(isOpen){
+        var free=freeCamsOnDay(iso), full=(free===0);
+        html+='<button type="button" class="cv-day'+(full?' full':'')+(iso===CVSEL?' sel':'')+'" data-cvd="'+iso+'"><span class="cv-n">'+dn+'</span><span class="cv-free">'+(free==null?'&middot;':(free+' '+t('free')))+'</span></button>';
+      } else { html+='<span class="cv-cell off">'+dn+'</span>'; }
+    }
+    grid.innerHTML=html;
+    grid.querySelectorAll('[data-cvd]').forEach(function(b){ b.onclick=function(){ calSelectDay(b.getAttribute('data-cvd')); }; });
+    renderDayPanel();
+  }
+  function syncCalView(){ var cv=document.getElementById('calview'); if(cv && cv.open) renderCalView(); }
+  var pendingCalDay=null;   // a calendar day tapped before sign-in; resumed after the student confirms their ID
+  var CVSEL=null;           // the day currently open in the detail panel (no sign-in needed to browse it)
+
+  // Tap a day -> open the detail panel (what is reserved that day). Browsing only; no sign-in required.
+  function calSelectDay(iso){
+    CVSEL=(CVSEL===iso)?null:iso;   // tap the same day again to close
+    renderCalView();                // re-highlights + renders the panel
+    if(CVSEL && window.innerWidth<760){ var pnl=document.getElementById('cvDayPanel'); if(pnl) pnl.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  }
+  function perLabel(p){ p=String(p==null?'':p).replace(/\D/g,''); return p?('Per. '+p):''; }   // class period only, never a name
+  // Everything checked out (reserved or picked up) on one day, scoped to what this student can rent.
+  function dayItems(iso){
+    var cams=[], gear=[]; if(!CAL) return {cams:cams, gear:gear};
+    var mine=studentCams(), eu=CAL.equipment_units||{}, et=CAL.equipment_types||{};
+    (CAL.checkouts||[]).forEach(function(c){
+      if(c.returned || !c.out || !c.due || !(c.out<=iso && c.due>=iso)) return;
+      if(mine.indexOf(c.camera)<0) return;
+      cams.push({label:c.camera, out:(c.status==='out'), period:perLabel(c.period)});
+    });
+    (CAL.equipment||[]).forEach(function(c){
+      if(c.returned || !c.out || !c.due || !(c.out<=iso && c.due>=iso)) return;
+      var u=eu[c.item], type=u?u.type:(et[c.item]?c.item:null), label=u?u.label:((et[c.item]&&et[c.item].label)||c.item);
+      if(!type || !modelOfType(type)) return;   // only gear the store actually offers (skips other pools)
+      gear.push({label:label, out:(c.status==='out'), period:perLabel(c.period)});
+    });
+    cams.sort(function(a,b){ return a.label<b.label?-1:1; });
+    gear.sort(function(a,b){ return a.label<b.label?-1:1; });
+    return {cams:cams, gear:gear};
+  }
+  // Per-item free/total for a SINGLE day (closed overlap), matching the calendar's day count.
+  function dayStock(it, iso){
+    if(!CAL) return null;
+    var cams=camsFor(it.name);
+    if(cams){
+      var busy={}; (CAL.oos||[]).concat(CAL.no_card||[]).forEach(function(cm){ if(cams.indexOf(cm)>=0) busy[cm]=1; });
+      (CAL.checkouts||[]).forEach(function(c){ if(!c.returned && cams.indexOf(c.camera)>=0 && c.out && c.due && c.out<=iso && c.due>=iso && !ownEditBooking(c,true)) busy[c.camera]=1; });
+      return {free:cams.filter(function(cm){return !busy[cm];}).length, total:cams.length};
+    }
+    var type=EQTYPE[it.name], eu=CAL.equipment_units||{};
+    if(type){
+      var units=Object.keys(eu).filter(function(u){ return eu[u] && eu[u].type===type; });
+      var eb={}; (CAL.equipment_oos||[]).forEach(function(u){ if(eu[u] && eu[u].type===type) eb[u]=1; });
+      (CAL.equipment||[]).forEach(function(c){ if(!c.returned && eu[c.item] && eu[c.item].type===type && c.out && c.due && c.out<=iso && c.due>=iso) eb[c.item]=1; });
+      return {free:units.filter(function(u){return !eb[u];}).length, total:units.length};
+    }
+    return null;
+  }
+  // The rentable items with at least one unit free on the day, scoped to what this student can access.
+  function dayAvail(iso){
+    var out=[];
+    Object.keys(CATS).forEach(function(k){ CATS[k].items.forEach(function(it){
+      if(!it.img) return; if(USER && itemLocked(it)) return;
+      var st=dayStock(it, iso); if(st && st.free>0) out.push({name:it.name, free:st.free});
+    }); });
+    return out;
+  }
+  function renderDayPanel(){
+    var panel=document.getElementById('cvDayPanel'); if(!panel) return;
+    if(!CVSEL){ panel.hidden=true; panel.innerHTML=''; panel.style.maxHeight=''; return; }
+    panel.hidden=false;
+    var p=CVSEL.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]);
+    var free=freeCamsOnDay(CVSEL), total=studentCams().length;
+    var di=dayItems(CVSEL), reserved=di.cams.concat(di.gear), av=dayAvail(CVSEL);
+    // Available to reserve: clickable rows that open that item's detail (unit picker) for this day.
+    var availRows = av.length ? av.map(function(a){
+      return '<button type="button" class="cv-av-row" data-avail="'+encodeURIComponent(a.name)+'">'+
+        '<span class="cv-dp-nm">'+esc(a.name)+'</span>'+
+        '<span class="cv-av-free">'+a.free+' '+t('free')+'</span><span class="cv-av-go" aria-hidden="true">&rsaquo;</span></button>';
+    }).join('') : '<div class="cv-dp-empty">'+t('Every item is booked for this day.')+'</div>';
+    // Already reserved: who has what (period only, never a name).
+    var resRows = reserved.length ? reserved.map(function(r){
+      return '<div class="cv-dp-row"><span class="cv-dp-nm">'+esc(r.label)+'</span>'+
+        (r.period?'<span class="cv-dp-per">'+esc(r.period)+'</span>':'')+
+        '<span class="cv-tag'+(r.out?' out':'')+'">'+(r.out?t('Out'):t('Booked'))+'</span></div>'; }).join('')
+      : '<div class="cv-dp-empty">'+t('Nothing reserved yet. Everything is open.')+'</div>';
+    panel.innerHTML='<div class="cv-dp-head"><div><div class="cv-dp-date">'+DOW[d.getDay()]+' &middot; '+MON[d.getMonth()]+' '+d.getDate()+'</div>'+
+        '<div class="cv-dp-free'+(free===0?' none':'')+'">'+(free==null?'&middot;':tf('%s of %s cameras free', free, total))+'</div></div>'+
+        '<button type="button" class="cv-dp-x" id="cvDpX" aria-label="Close day">&times;</button></div>'+
+      '<div class="cv-dp-body silva-scroll">'+
+        '<div class="cv-dp-sect"><div class="cv-dp-sect-t">'+t('Available to reserve')+'</div>'+availRows+'</div>'+
+        '<div class="cv-dp-sect"><div class="cv-dp-sect-t">'+t('Reserved this day')+'</div>'+resRows+'</div>'+
+      '</div>'+
+      '<button type="button" class="btn block cv-dp-go" id="cvDpGo">'+t('Reserve for this day')+'</button>';
+    panel.querySelectorAll('[data-avail]').forEach(function(b){ b.onclick=function(){ calDayPick(CVSEL, decodeURIComponent(b.getAttribute('data-avail'))); }; });
+    document.getElementById('cvDpX').onclick=function(){ CVSEL=null; renderCalView(); };
+    document.getElementById('cvDpGo').onclick=function(){ calDayReserve(CVSEL); };
+    // Desktop (side-by-side): cap the panel to the calendar's height so a long list fills top-to-bottom, then scrolls.
+    if(window.matchMedia && window.matchMedia('(min-width:760px)').matches){ var cal=document.querySelector('.cv-calendar'); panel.style.maxHeight = cal ? Math.round(cal.getBoundingClientRect().height)+'px' : ''; }
+    else { panel.style.maxHeight=''; }
+  }
+  // Start a reservation for a chosen day: sign-in + hold gates, then jump to the pickup/return step.
+  function calDayReserve(iso){
+    if(!USER){ pendingCalDay=iso; openSignin(); return; }      // login box first
+    if(onHold() && !reqMode()){ openHold(); return; }          // missing-work hold still applies (they can choose "request anyway")
+    var p=iso.split('-'); checkout=new Date(+p[0],+p[1]-1,+p[2]); checkout.setHours(0,0,0,0);
+    pickup=null; returnTime=null; renderDates(); rerender();
+    planMode='calendar'; planStep=2; renderPlan(); open('planOv');   // skip the day picker (day already chosen); ask pickup -> return
+  }
+  // From the day panel: tap an AVAILABLE item -> reserve it for the selected day (opens its detail + unit picker).
+  // Browsing the detail needs no sign-in; Add to bag applies the usual sign-in/hold/time gates for the chosen day.
+  function calDayPick(iso, name){
+    var p=iso.split('-'); checkout=new Date(+p[0],+p[1]-1,+p[2]); checkout.setHours(0,0,0,0);
+    renderDates(); rerender();   // keeps any pickup/return times already set; returnDay recomputes from the new day
+    openDetail(name, false, true);   // day already chosen on the calendar -> Add skips the day picker
+  }
+  (function(){ var cv=document.getElementById('calview');
+    if(cv) cv.addEventListener('toggle', function(){ if(cv.open) renderCalView(); });
+    var pv=document.getElementById('cvPrev'), nx=document.getElementById('cvNext');
+    if(pv) pv.onclick=function(){ cvMonth.setMonth(cvMonth.getMonth()-1); CVSEL=null; renderCalView(); };
+    if(nx) nx.onclick=function(){ cvMonth.setMonth(cvMonth.getMonth()+1); CVSEL=null; renderCalView(); };
+  })();
+  // Keep the day panel's height (and so the Reserve button position) matched to the calendar as the window resizes.
+  var _dpResize; window.addEventListener('resize', function(){ clearTimeout(_dpResize); _dpResize=setTimeout(function(){ if(CVSEL) renderDayPanel(); }, 120); });
+
+  // ===== Calendar-view equipment picker: category -> items -> Add other / Done =====
+  var pickerCat=null, pickerItem=null, pickerOpen=false;
+  function catIcon(k){ var m={cameras:'camera',lenses:'lenses',lighting:'lighting',accessories:'accessories'}; return '/assets/Icons/store/'+(m[k]||k)+'-dock-v2.png'; }   // the small pure-white masks (picker box is dock-sized)
+  function openPicker(){ pickerCat=null; pickerItem=null; pickerOpen=true; renderPicker(); open('pickerOv'); }
+  function pickerDone(){ pickerOpen=false; pickerCat=null; pickerItem=null; close('pickerOv'); renderBag(); open('bagOv'); }
+  function renderPicker(){
+    var body=document.getElementById('pickerBody'), sub=document.getElementById('pickerSub'), title=document.getElementById('pickerTitle');
+    // 3) In-place DETAIL: the selected item takes over the card, with a back button to the grid.
+    if(pickerItem){
+      if(title) title.textContent=t('Equipment details');
+      if(sub) sub.style.display='none';
+      var dc=detailContentHtml(pickerItem);
+      body.innerHTML='<button type="button" class="pk-back" id="pkDBack">&lsaquo; '+tf('Back to %s', esc(t((CATS[pickerCat]&&CATS[pickerCat].label)||'list')))+'</button>'+dc.html+
+        (dc.free?'<button type="button" class="btn block" id="pkDAdd">'+t('Add to bag')+'</button>':'<button type="button" class="btn block" disabled>'+t('None free for your dates')+'</button>');
+      wireUnitWheel(body);
+      document.getElementById('pkDBack').onclick=function(){ pickerItem=null; renderPicker(); };
+      var pa=document.getElementById('pkDAdd'); if(pa) pa.onclick=function(){ var nm=pickerItem; if(detailUnit){ PICK[nm]=detailUnit; savePick(); } pickerItem=null; renderPicker(); addToBag(nm); };
+      return;
+    }
+    if(sub) sub.style.display='';
+    if(title) title.textContent=t('Add equipment');
+    if(!pickerCat){
+      if(sub) sub.textContent=t('Pick a category, then add what you need.');
+      body.innerHTML='<div class="pk-cats">'+Object.keys(CATS).map(function(k){ return '<button type="button" class="pk-cat" data-pcat="'+k+'"><span class="pk-cat-ic" style="--ic:url(\''+catIcon(k)+'\')"></span>'+esc(t(CATS[k].label))+'</button>'; }).join('')+'</div>'+
+        '<button type="button" class="btn block" id="pkDone0">'+t('Done')+'</button>';
+      body.querySelectorAll('[data-pcat]').forEach(function(b){ b.onclick=function(){ pickerCat=b.getAttribute('data-pcat'); renderPicker(); }; });
+      var d0=document.getElementById('pkDone0'); if(d0) d0.onclick=pickerDone;
+    } else {
+      var c=CATS[pickerCat];
+      if(sub) sub.textContent=t(c.label);
+      var grid=c.items.filter(function(it){ return it.img; }).map(cardHtml).join('');
+      body.innerHTML='<button type="button" class="pk-back" id="pkBack">&lsaquo; '+t('All categories')+'</button>'+
+        '<div class="prod-grid pk-grid">'+grid+'</div>'+
+        '<div class="pk-foot"><button type="button" class="btn ghost" id="pkMore">'+t('Add other equipment')+'</button><button type="button" class="btn" id="pkDone">'+t('Done')+'</button></div>';
+      wireCards(body);
+      // View details / tapping a card opens the in-place detail, not the hidden detail modal.
+      body.querySelectorAll('[data-detail]').forEach(function(b){ b.onclick=function(){ pickerItem=decodeURIComponent(b.getAttribute('data-detail')); renderPicker(); }; });
+      document.getElementById('pkBack').onclick=function(){ pickerCat=null; renderPicker(); };
+      document.getElementById('pkMore').onclick=function(){ pickerCat=null; renderPicker(); };
+      document.getElementById('pkDone').onclick=pickerDone;
+    }
+  }
+
+  // ----- inventory (static catalog; availability-by-date wired next increment) -----
+  var CATS={
+    cameras:{label:'Camera Kits', items:[
+      {name:'Canon EOS R50', img:'/assets/images/equipment/camera-r50-v2.png', tag:'Photo 1 / Photo 2', sub:'3-lens kit', added:'2024-08-01'},
+      {name:'Canon EOS RP', img:'/assets/images/equipment/camera-rp-v1.png', p2:true, tag:'Photo 2', added:'2024-08-01'},
+      {name:'Canon EOS R8', img:'/assets/images/equipment/camera-r8-v1.png', p2:true, tag:'Photo 2', added:'2025-01-15'},
+      {name:'Canon EOS R50 V', img:'/assets/images/equipment/camera-r50v-v2.png', tag:'Digital Arts', added:'2025-09-15'}
+    ]},
+    lenses:{label:'Lenses', items:[
+      {name:'Ultra-Wide 10-18mm', img:'/assets/images/equipment/ultrawide-v2.png', added:'2024-08-01'},
+      {name:'Ultra-Zoom 100-400mm', img:'/assets/images/equipment/ultrazoom-v2.png', added:'2024-08-15'}
+    ]},
+    lighting:{label:'Lighting', items:[
+      {name:'Speedlite EL-5', img:'/assets/images/equipment/speedlite-v2.png', added:'2024-09-01'},
+      {name:'Godox AD200 Pro II Kit', img:'/assets/images/equipment/godox-v1.png', p2:true, tag:'Photo 2', added:'2026-10-16'},
+      {name:'SmallRig RGB LED Panel', img:'/assets/images/equipment/smallrig-v1.png', added:'2026-10-20'}
+    ]},
+    accessories:{label:'Accessories', items:[
+      {name:'K&F Concept Tripod', img:'/assets/images/equipment/tripod-v3.png', added:'2024-08-01'},
+      {name:'Neewer Reflector', img:'/assets/images/equipment/reflector-v2.png', added:'2024-09-01'},
+      {name:'Bluetooth Remote', img:'/assets/images/equipment/bluetooth-v1.png', added:'2026-10-23'},
+      {name:'iPad Stylus', img:'/assets/images/equipment/ipad-stylus-v2.png', da:true, tag:'Digital Arts', added:'2026-10-23'}
+    ]}
+  };
+  function findItem(name){ var f=null; Object.keys(CATS).forEach(function(k){ CATS[k].items.forEach(function(it){ if(it.name===name) f=it; }); }); return f; }
+
+  // ----- item detail (short blurb + real key specs) -----
+  var SPECS={
+    'Canon EOS R50':{blurb:'A compact APS-C camera that is great for learning. Light, fast, and easy to carry.',specs:[['Kit lenses','18-45mm, 50mm, 55-210mm'],['Sensor','24.2MP APS-C (1.6x crop)'],['Autofocus','Dual Pixel CMOS AF II, 651 points, eye &#38; face detect'],['Video','4K UHD 30p (oversampled), Full HD 120p'],['Viewfinder','2.36M-dot EVF + vari-angle touchscreen'],['Weight','About 375 g']]},
+    'Canon EOS RP':{blurb:'A lightweight full-frame camera. The big sensor gives soft backgrounds and strong low-light photos.',specs:[['Sensor','26.2MP full-frame'],['Autofocus','Dual Pixel CMOS AF'],['Video','4K UHD 24p (1.7x crop)'],['Mount','Canon RF'],['Weight','About 485 g']]},
+    'Canon EOS R8':{blurb:'The lightest full-frame EOS R. Fast autofocus and clean 4K video.',specs:[['Sensor','24.2MP full-frame'],['Autofocus','Dual Pixel CMOS AF II, 1053 points'],['Video','4K UHD up to 60p (oversampled from 6K)'],['Burst','Up to 40 fps electronic'],['Weight','About 461 g']]},
+    'Canon EOS R50 V':{blurb:'Built for creators. Great for video, vlogging, and livestreams.',specs:[['Sensor','24.2MP APS-C, DIGIC X'],['Video','4K up to 60p (6K oversampled), Full HD 120p'],['Color','Canon Log 3, 4:2:2 10-bit internal'],['Creator','Mic + headphone jacks, UVC livestream, tally light'],['Weight','About 370 g']]},
+    'Ultra-Wide 10-18mm':{blurb:'Canon RF-S 10-18mm. An ultra-wide zoom for big rooms, landscapes, and tight spaces.',specs:[['Focal length','10-18mm (16-29mm equivalent)'],['Aperture','f/4.5-6.3'],['Stabilization','Optical IS, up to 4 stops'],['Filter','49mm'],['Weight','About 150 g']]},
+    'Ultra-Zoom 100-400mm':{blurb:'Canon RF 100-400mm. A long zoom for sports, wildlife, and far-away subjects.',specs:[['Focal length','100-400mm'],['Aperture','f/5.6-8'],['Stabilization','Optical IS, about 5.5 stops'],['Focus','Nano USM, min 0.88 m'],['Filter','67mm'],['Weight','About 635 g']]},
+    'Speedlite EL-5':{blurb:'Canon Speedlite EL-5. A strong flash for portraits and creative lighting.',specs:[['Guide number','60 (at 200mm, ISO 100)'],['Zoom','24-200mm, with wide panel'],['Control','E-TTL II, 2.4GHz radio, up to 15 units'],['Head','Tilts 120&#176; up, rotates 180&#176; each way'],['Extras','LED modeling lamp, weather-resistant']]},
+    'K&F Concept Tripod':{blurb:'A steady, lightweight tripod with a ball head. Keeps your photos sharp.',specs:[['Type','Aluminum travel tripod'],['Head','Ball head with quick-release plate'],['Good for','Long exposures, video, steady framing'],['Build','Folds compact for carrying']]},
+    'Neewer Reflector':{blurb:'A 5-in-1 reflector. Bounce and shape light for better portraits.',specs:[['Surfaces','Silver, gold, white, black, translucent'],['Good for','Filling shadows, softening or warming light'],['Size','About 43 in (110 cm)'],['Build','Collapsible, folds into a small case']]},
+    'Godox AD200 Pro II Kit':{blurb:'The Godox AD200 Pro II, a 200Ws pocket flash for studio-style light anywhere. Comes with the Canon trigger and a light stand. Photo 2 only.',specs:[['Flash','Godox AD200 Pro II, 200Ws pocket flash'],['Heads','Speedlite flash head + bare-bulb head'],['Trigger','Godox XProC wireless trigger (Canon)'],['Stand','Adjustable light stand'],['Good for','Portraits and creative off-camera lighting']]},
+    'SmallRig RGB LED Panel':{blurb:'A SmallRig RM 25C RGB LED panel with a Magic Arm clamp attached. Clamp the light to anything to light a scene or a product photo. Full RGB color, so you can add color too.',specs:[['Light','SmallRig RM 25C RGBWW LED panel'],['Color','Full RGB plus white (2500K to 10000K)'],['Mount','Magic Arm clamp, attached, clamps to anything'],['Power','Built-in battery, USB-C rechargeable'],['Good for','Lighting a scene, product photos, adding color']]},
+    'Bluetooth Remote':{blurb:'A Canon BR-E1 wireless remote. Fire the shutter from a distance for group photos, self-portraits, and sharp long exposures without touching the camera.',specs:[['Type','Bluetooth wireless remote, no line of sight needed'],['Range','About 5 m (16 ft)'],['Controls','Shutter now or 2-second delay, autofocus, start and stop video'],['Works with','Canon EOS cameras with Bluetooth (R50, RP, R8, R50 V)'],['Power','CR2032 coin battery, about 1 year']]},
+    'iPad Stylus':{blurb:'A stylus for the class iPads. Draw, sketch, and design right on the screen. For Digital Arts.',specs:[['Use','Drawing, sketching, and design on the iPad'],['For','Digital Arts students'],['Tip','Fine point for precise lines'],['Care','Return it undamaged so the next student can use it']]}
+  };
+
+  // ----- live stock levels (free / total of real units for the chosen checkout span) -----
+  var CAL=null;
+  function loadCal(){ fetch(API+'/api/camera/calendar').then(function(r){return r.json();}).then(function(j){ CAL=j; rerender(); }).catch(function(){}); }
+  function camsFor(name){ var r={'Canon EOS R50':[1,15],'Canon EOS R8':[16,16],'Canon EOS RP':[17,18],'Canon EOS R50 V':[19,21]}[name]; if(!r) return null; var a=[]; for(var i=r[0];i<=r[1];i++) a.push('Cam '+(i<10?'0':'')+i); return a; }
+  var EQTYPE={'Ultra-Wide 10-18mm':'wide','Ultra-Zoom 100-400mm':'zoom','Speedlite EL-5':'speedlite','K&F Concept Tripod':'tripod','Neewer Reflector':'reflector','Godox AD200 Pro II Kit':'godox','SmallRig RGB LED Panel':'smallrig','Bluetooth Remote':'bluetooth','iPad Stylus':'apple_pencil'};
+  // A reservation [out,due] blocks a new request [co,ret] only on a HALF-OPEN overlap (out<ret && due>co),
+  // matching the server: a same-day handoff is allowed, so an item reserved FROM the day you return it is
+  // still available to you. (Closed intervals wrongly flagged the return-day boundary as a conflict.)
+  function overlaps(out,due,co,ret){ return out && due && out<ret && due>co; }   // ISO date strings compare lexicographically
+  // While a student edits ONE of their own reservations, that reservation's OWN gear must read as FREE
+  // (so keeping your camera while you move the day is never flagged "taken"). The calendar feed carries
+  // no group id, so a booking is "the edited reservation's own" when its unit + original dates match.
+  var editResvOrig=null;   // {out, due, units:[...], map:{model:unit}} snapshot, set while modifying
+  function ownEditBooking(c, isCam){
+    if(!modifyMode || !editResvOrig) return false;
+    var u=isCam?c.camera:c.item;
+    return editResvOrig.units.indexOf(u)>=0 && c.out===editResvOrig.out && c.due===editResvOrig.due;
+  }
+  function stockFor(it){
+    if(!CAL) return null;
+    var co=isoOf(checkout), ret=isoOf(returnDay||nextSchoolDay(checkout));
+    var cams=camsFor(it.name);
+    if(cams){
+      var busy={}; (CAL.oos||[]).concat(CAL.no_card||[]).forEach(function(cm){ if(cams.indexOf(cm)>=0) busy[cm]=1; });
+      (CAL.checkouts||[]).forEach(function(c){ if(!c.returned && cams.indexOf(c.camera)>=0 && overlaps(c.out,c.due,co,ret) && !ownEditBooking(c,true)) busy[c.camera]=1; });
+      return {free:cams.filter(function(cm){return !busy[cm];}).length, total:cams.length};
+    }
+    var type=EQTYPE[it.name], eu=CAL.equipment_units||{};
+    if(type){
+      var units=Object.keys(eu).filter(function(u){ return eu[u] && eu[u].type===type; });
+      var eb={}; (CAL.equipment_oos||[]).forEach(function(u){ if(eu[u] && eu[u].type===type) eb[u]=1; });
+      (CAL.equipment||[]).forEach(function(c){ if(!c.returned && eu[c.item] && eu[c.item].type===type && overlaps(c.out,c.due,co,ret) && !ownEditBooking(c,false)) eb[c.item]=1; });
+      return {free:units.filter(function(u){return !eb[u];}).length, total:units.length};
+    }
+    return null;
+  }
+
+  // The actual free unit IDs (Cam NN for cameras, unit ids for gear) for the chosen span, to assign at reserve.
+  function freeUnitsFor(it){
+    if(!CAL) return null;
+    var co=isoOf(checkout), ret=isoOf(returnDay||nextSchoolDay(checkout));
+    var cams=camsFor(it.name);
+    if(cams){
+      var busy={}; (CAL.oos||[]).concat(CAL.no_card||[]).forEach(function(cm){ if(cams.indexOf(cm)>=0) busy[cm]=1; });
+      (CAL.checkouts||[]).forEach(function(c){ if(!c.returned && cams.indexOf(c.camera)>=0 && overlaps(c.out,c.due,co,ret) && !ownEditBooking(c,true)) busy[c.camera]=1; });
+      return cams.filter(function(cm){ return !busy[cm]; });
+    }
+    var type=EQTYPE[it.name], eu=CAL.equipment_units||{};
+    if(type){
+      var units=Object.keys(eu).filter(function(u){ return eu[u] && eu[u].type===type; });
+      var eb={}; (CAL.equipment_oos||[]).forEach(function(u){ if(eu[u] && eu[u].type===type) eb[u]=1; });
+      (CAL.equipment||[]).forEach(function(c){ if(!c.returned && eu[c.item] && eu[c.item].type===type && overlaps(c.out,c.due,co,ret) && !ownEditBooking(c,false)) eb[c.item]=1; });
+      return units.filter(function(u){ return !eb[u]; });
+    }
+    return null;
+  }
+  // ALL unit ids for an item's type (free + busy), for the per-unit picker on the detail screen.
+  function allUnitsFor(it){
+    if(!it) return [];
+    var cams=camsFor(it.name); if(cams) return cams.slice();
+    var type=EQTYPE[it.name], eu=(CAL&&CAL.equipment_units)||{};
+    if(type) return Object.keys(eu).filter(function(u){ return eu[u] && eu[u].type===type; }).sort();
+    return [];
+  }
+  function unitNum(it,u){   // short chip label: "Cam 17" -> "17"; "Speedlite 01" (gear label) -> "01"
+    if(it && camsFor(it.name)) return String(u).replace(/\D/g,'');
+    var eu=(CAL&&CAL.equipment_units)||{}; var l=(eu[u]&&eu[u].label)||u; var m=String(l).match(/(\d+)\s*$/); return m?m[1]:String(l);
+  }
+  function unitFull(name,u){   // full label for the bag/receipt: cameras "Cam 17"; gear "Speedlite 01"
+    if(!u) return ''; if(camsFor(name)) return u; var eu=(CAL&&CAL.equipment_units)||{}; return (eu[u]&&eu[u].label)||u;
+  }
+  // ----- Popular Rentals: most-reserved items -----
+  function modelOfCam(cam){ var n=parseInt(String(cam).replace(/\D/g,''),10); if(n>=1&&n<=15) return 'Canon EOS R50'; if(n===16) return 'Canon EOS R8'; if(n>=17&&n<=18) return 'Canon EOS RP'; if(n>=19&&n<=21) return 'Canon EOS R50 V'; return null; }
+  function modelOfType(t){ return {wide:'Ultra-Wide 10-18mm',zoom:'Ultra-Zoom 100-400mm',speedlite:'Speedlite EL-5',tripod:'K&F Concept Tripod',reflector:'Neewer Reflector',godox:'Godox AD200 Pro II Kit',smallrig:'SmallRig RGB LED Panel',bluetooth:'Bluetooth Remote',apple_pencil:'iPad Stylus'}[t]||null; }
+  // Popular Rentals (the default/home view): the 4 most-reserved items the student can actually rent.
+  function popularItems(){
+    var count={};
+    if(CAL){
+      (CAL.checkouts||[]).forEach(function(c){ var m=modelOfCam(c.camera); if(m) count[m]=(count[m]||0)+1; });
+      var eu=CAL.equipment_units||{};
+      (CAL.equipment||[]).forEach(function(c){ var u=eu[c.item]; var m=u?modelOfType(u.type):null; if(m) count[m]=(count[m]||0)+1; });
+    }
+    var all=[]; Object.keys(CATS).forEach(function(k){ CATS[k].items.forEach(function(it){ if(it.img && !itemLocked(it)) all.push(it); }); });
+    all.sort(function(a,b){ var ca=count[a.name]||0, cb=count[b.name]||0; if(cb!==ca) return cb-ca; return (b.added||'')<(a.added||'')?-1:1; });
+    return all.slice(0,4);
+  }
+  function renderPopular(){
+    CURVIEW='popular';
+    document.getElementById('prodHeadLabel').textContent=t('Popular Rentals');
+    var g=document.getElementById('prodGrid'); var items=popularItems();
+    g.innerHTML=items.length?items.map(cardHtml).join(''):'<p class="noresults">'+t('Loading popular rentals…')+'</p>';
+    wireCards(g);
+    document.querySelectorAll('.catn').forEach(function(x){ x.classList.remove('active'); });
+  }
+
+  // ===== signed-in student + equipment bag state =====
+  var USER=null, BAG=[];
+  try{ var _u=sessionStorage.getItem('pv_user'); if(_u) USER=JSON.parse(_u); }catch(e){}
+  try{ var _b=sessionStorage.getItem('pv_bag'); if(_b) BAG=JSON.parse(_b)||[]; }catch(e){}
+  function saveUser(){ try{ USER?sessionStorage.setItem('pv_user',JSON.stringify(USER)):sessionStorage.removeItem('pv_user'); }catch(e){} }
+  function saveBag(){ try{ sessionStorage.setItem('pv_bag',JSON.stringify(BAG)); }catch(e){} }
+  // Items the student asked for despite a course lock (name -> reason 'photo2'). These reserve as a
+  // PENDING request for the teacher to approve. USER.holdRequest makes the WHOLE reservation a request
+  // (a missing-work student who chose "request anyway").
+  var REQ={};
+  try{ var _r=sessionStorage.getItem('pv_req'); if(_r) REQ=JSON.parse(_r)||{}; }catch(e){}
+  function saveReq(){ try{ sessionStorage.setItem('pv_req',JSON.stringify(REQ)); }catch(e){} }
+  function reqMode(){ return !!(USER && USER.holdRequest); }
+  function itemNeedsApproval(name){ return reqMode() || !!REQ[name]; }
+  function onHold(){ return !!(USER && USER.hold); }
+  // The specific unit the student picked per model (name -> 'Cam 17' / 'speedlite-01'), chosen on the
+  // detail screen or auto-assigned (first free) on a quick add. Reserved exactly, falling back if taken.
+  var PICK={};
+  try{ var _pk=sessionStorage.getItem('pv_pick'); if(_pk) PICK=JSON.parse(_pk)||{}; }catch(e){}
+  function savePick(){ try{ sessionStorage.setItem('pv_pick',JSON.stringify(PICK)); }catch(e){} }
+  function itemDA(it){ return !!(it.da || it.tag==='Digital Arts'); }       // Mankin / Digital Arts gear
+  // The equipment pools the signed-in student may use. A dual-enrolled student (Photo with Mr. Silva or
+  // Ms. Garcia AND Digital Arts in Ms. Mankin's room) carries more than one; everyone else has the single
+  // pool the server resolved them to.
+  function userPools(){ if(!USER) return []; if(USER.pools&&USER.pools.length) return USER.pools; return USER.pool?[USER.pool]:[]; }
+  function hasPool(p){ return userPools().indexOf(p)>=0; }
+  function isMultiPool(){ return (hasPool('silva')||hasPool('garcia')) && hasPool('mankin'); }
+  // Pickup room(s). Photo gear is Room 322, Digital Arts gear is Room 331. A single-pool student always
+  // sees their one room; a dual-pool student sees only the room(s) the bagged gear needs (both until they
+  // bag anything), so a receipt never names a room they do not actually visit.
+  function pickupRoom(){
+    if(!USER) return '';
+    var R=function(n){ return t('Room')+' '+n; }, P=' ('+t('Photo')+')', D=' ('+t('Digital Arts')+')';
+    var photo=hasPool('silva')||hasPool('garcia'), da=hasPool('mankin');
+    if(!(photo&&da)) return da?R('331'):R('322');
+    var needPhoto=false, needDA=false;
+    (BAG||[]).forEach(function(nm){ var it=findItem(nm); if(!it) return; if(itemDA(it)) needDA=true; else needPhoto=true; });
+    if(!needPhoto && !needDA){ needPhoto=true; needDA=true; }
+    if(needPhoto && needDA) return R('322')+P+' '+t('and')+' '+R('331')+D;
+    return needDA?(R('331')+D):(R('322')+P);
+  }
+  // Gray out equipment that is not for the signed-in student's course(s) (teacher override lifts it).
+  function itemLocked(it){
+    if(!USER || USER.gearUnlocked) return false;                             // browsing (not signed in) or teacher-overridden
+    if(itemDA(it)) return !hasPool('mankin');                                // Digital Arts gear needs the Digital Arts (Mankin) pool
+    if(!(hasPool('silva')||hasPool('garcia'))) return true;                  // photo gear needs a photo pool
+    if(it.p2 && !USER.p2_ok) return true;                                    // Photo-2-only gear still needs a Photo 2 student
+    return false;                                                            // shared photo gear this student can access
+  }
+  function lockReason(it){ if(itemDA(it)) return 'Digital Arts only'; if(it.p2) return 'Photo 2 only'; return 'Ask teacher'; }
+
+  // ----- product cards (lock + add states depend on the signed-in student) -----
+  function cardHtml(it){
+    var inbag=BAG.indexOf(it.name)>=0;
+    var locked=itemLocked(it);
+    var showLocked=locked && !inbag;                 // an item already in the bag (e.g. requested) reads as in-bag, not locked
+    var enc=encodeURIComponent(it.name);
+    var st = (!locked) ? stockFor(it) : null;   // stock only on items this student can access
+    var soldOut = !!(st && st.free<=0);         // nothing free for the chosen dates -> cannot add
+    var btn = inbag
+      ? '<button type="button" class="btn sm block prod-inbag" data-remove="'+enc+'">'+t('In bag &middot; remove')+'</button>'
+      : (locked
+          ? '<button type="button" class="btn sm block prod-locked" data-unlock="'+enc+'">'+t('Locked &middot; ask teacher')+'</button>'
+          : (soldOut
+              ? '<button type="button" class="btn sm block" disabled>'+t('None free for your dates')+'</button>'
+              : '<button type="button" class="btn sm block prod-add" data-add="'+enc+'">'+t('Add to bag')+'</button>'));
+    // Availability colour (Chris's framework): GREEN = all free, YELLOW = some reserved, RED = none free.
+    var stock = st ? '<div class="prod-stock'+(st.free<=0?' out':(st.free<st.total?' low':''))+'">'+st.free+' / '+st.total+' '+t('available')+'</div>' : '';
+    var det=enc;
+    var more = SPECS[it.name] ? '<button type="button" class="prod-details" data-detail="'+det+'">'+t('View details')+'</button>' : '';
+    return '<div class="prod'+(showLocked?' locked':'')+'">'+
+      '<div class="prod-img" data-detail="'+det+'"><img src="'+it.img+'" alt="" loading="lazy" />'+(it.tag&&!showLocked?'<span class="prod-tag">'+esc(t(it.tag))+'</span>':'')+(showLocked?'<span class="prod-lockbadge">'+esc(t(lockReason(it)))+'</span>':'')+'</div>'+
+      '<div class="prod-titlewrap">'+
+        '<div class="prod-name" data-detail="'+det+'">'+esc(it.name).replace(/(\S*\d-\d\S*)/g,'<span class="nw">$1</span>')+'</div>'+
+        (it.sub?'<div class="prod-sub" data-detail="'+det+'">'+esc(t(it.sub))+'</div>':'')+
+      '</div>'+ stock + more + btn + '</div>';   // "10-18mm" never splits across lines; a short kit subtitle sits right under the name
+  }
+  function wireCards(g){
+    g.querySelectorAll('[data-add]').forEach(function(b){ b.onclick=function(){ addToBag(decodeURIComponent(b.getAttribute('data-add'))); }; });
+    g.querySelectorAll('[data-remove]').forEach(function(b){ b.onclick=function(){ removeFromBag(decodeURIComponent(b.getAttribute('data-remove'))); }; });
+    g.querySelectorAll('[data-unlock]').forEach(function(b){ b.onclick=function(){ openGear(decodeURIComponent(b.getAttribute('data-unlock'))); }; });
+    g.querySelectorAll('[data-detail]').forEach(function(b){ b.onclick=function(){ openDetail(decodeURIComponent(b.getAttribute('data-detail'))); }; });
+  }
+  var detailUnit=null, detailReturnToBag=false;   // the unit chosen on the open detail; whether Add returns to the bag
+  // Build the detail body (image, title, blurb, specs, per-unit picker). Shared by the detail modal AND
+  // the in-place picker detail. Sets detailUnit to the student's prior pick if still free, else first free.
+  function detailContentHtml(name){
+    var it=findItem(name), sp=SPECS[name];
+    var img = it && it.img ? '<div class="detail-img"><img src="'+it.img+'" alt="" />'+(it.tag?'<span class="prod-tag">'+esc(t(it.tag))+'</span>':'')+'</div>' : '';
+    var rows = sp ? sp.specs.map(function(r){ return '<div class="spec-row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'; }).join('') : '';
+    var all=allUnitsFor(it), free=freeUnitsFor(it)||[], freeSet={}; free.forEach(function(u){ freeSet[u]=1; });
+    detailUnit = (PICK[name] && freeSet[PICK[name]]) ? PICK[name] : (free[0]||null);
+    var selLab = camsFor(name) ? t('Pick your camera number') : t('Pick a unit number');
+    // iOS UIPickerView pattern: a vertical drum wheel of only the FREE numbers (no greyed clutter), selected one centered.
+    var items = free.map(function(u){ return '<div class="uw-item'+(u===detailUnit?' on':'')+'" data-u="'+esc(u)+'">'+esc(unitNum(it,u))+'</div>'; }).join('');
+    var wheel = free.length ? ('<div class="uw"><div class="uw-scroll" data-uw><div class="uw-pad"></div>'+items+'<div class="uw-pad"></div></div><div class="uw-sel" aria-hidden="true"></div></div>') : '';
+    var selector = all.length ? ('<div class="unit-pick"><div class="unit-pick-lab">'+selLab+(free.length?'':t(' &middot; none free for your dates'))+'</div>'+wheel+'</div>') : '';
+    // Specs live in a collapsed accordion (tap to expand) so the card stays compact and the picker + Add button show without scrolling.
+    var specAcc = (sp && rows) ? '<details class="spec-acc"><summary class="spec-sum"><span class="bar"></span><span>'+t('Specs')+'</span><span class="hiw-chev" aria-hidden="true"></span></summary><div class="spec-list">'+rows+'</div></details>' : '';
+    return { html: img+'<h2 class="detail-title">'+esc(name)+'</h2>'+(sp?'<p class="detail-blurb">'+t(sp.blurb)+'</p>':'')+specAcc+selector, free: free.length };
+  }
+  function wireUnitWheel(scope){
+    var sc=scope.querySelector('[data-uw]'); if(!sc) return;
+    function centered(){ var r=sc.getBoundingClientRect(), cy=r.top+r.height/2, best=null, bd=1e9;
+      sc.querySelectorAll('.uw-item').forEach(function(it){ var ir=it.getBoundingClientRect(), d=Math.abs((ir.top+ir.height/2)-cy); if(d<bd){ bd=d; best=it; } }); return best; }
+    function mark(){ var b=centered(); sc.querySelectorAll('.uw-item').forEach(function(it){ it.classList.toggle('on', it===b); }); if(b) detailUnit=b.getAttribute('data-u'); return b; }
+    var realign=false;
+    sc.querySelectorAll('.uw-item').forEach(function(it){ it.onclick=function(){ realign=true; it.scrollIntoView({block:'center',behavior:'smooth'}); clearTimeout(sc._t); sc._t=setTimeout(function(){ realign=false; mark(); },260); }; });
+    sc.onscroll=function(){ if(realign) return; clearTimeout(sc._t); sc._t=setTimeout(mark,80); };
+    var want=sc.querySelector('.uw-item[data-u="'+String(detailUnit||'').replace(/["\\]/g,'')+'"]')||sc.querySelector('.uw-item');
+    setTimeout(function(){ if(want) want.scrollIntoView({block:'center'}); setTimeout(mark,60); },20);
+  }
+  // fromBag: opened from the Equipment Bag to change a unit -> Save updates the unit and returns to the bag.
+  // fromCalDay: opened from the calendar day panel (day already chosen) -> Add skips the day-picker step.
+  function openDetail(name, fromBag, fromCalDay){
+    detailReturnToBag=!!fromBag;
+    var c=detailContentHtml(name);
+    var addBtn = c.free ? '<button type="button" class="btn block" id="detailAdd">'+(fromBag?t('Save this one'):t('Add to bag'))+'</button>'
+                        : '<button type="button" class="btn block" disabled>'+t('None free for your dates')+'</button>';
+    var bd=document.getElementById('detailBody'); bd.innerHTML=c.html+addBtn;
+    wireUnitWheel(bd);
+    var ab=document.getElementById('detailAdd'); if(ab) ab.onclick=function(){
+      if(detailUnit){ PICK[name]=detailUnit; savePick(); }
+      var rb=detailReturnToBag; detailReturnToBag=false; close('detailOv');
+      if(rb){ rerender(); renderBag(); open('bagOv'); } else { addToBag(name, fromCalDay); }
+    };
+    open('detailOv');
+  }
+  var CURVIEW='popular';   // which single section is showing: 'popular' (home) or a category key
+  function renderCat(cat){
+    CURVIEW=cat;
+    var c=CATS[cat]||CATS.cameras;
+    document.getElementById('prodHeadLabel').textContent=t(c.label);
+    var g=document.getElementById('prodGrid');
+    g.innerHTML=c.items.filter(function(it){ return it.img; }).map(cardHtml).join('');
+    wireCards(g);
+  }
+  // One section at a time: re-render whichever view is active (search > popular/category).
+  function renderView(){ var si=document.getElementById('searchIn');
+    if(si && si.value.trim()){ renderResults(si.value); return; }
+    if(CURVIEW==='popular'){ renderPopular(); } else { renderCat(CURVIEW); } }
+  function rerender(){ renderView(); syncCalView(); }
+  // After a dock category tap on a phone, snap the product section up under the sticky header so the date
+  // cards scroll out of the way and the category's items fill the screen. (Chris 2026-11-05.)
+  function scrollProdUnderHeader(){
+    if(window.innerWidth>720) return;
+    requestAnimationFrame(function(){
+      var ph=document.querySelector('.prod-head'), nav=document.querySelector('.store-nav');
+      if(!ph||!nav) return;
+      var y=ph.getBoundingClientRect().top + window.pageYOffset - nav.getBoundingClientRect().height - 4;
+      window.scrollTo({top:Math.max(0,y), behavior:'smooth'});
+    });
+  }
+  document.getElementById('catnav').addEventListener('click', function(e){
+    var t=e.target.closest('[data-cat]'); if(!t) return;
+    var si=document.getElementById('searchIn'); if(si) si.value='';
+    document.querySelectorAll('.catn').forEach(function(x){ x.classList.remove('active'); }); t.classList.add('active');
+    renderCat(t.getAttribute('data-cat'));
+    scrollProdUnderHeader();
+  });
+  // Home (the logo or the brand) returns to Popular Rentals in place, no reload.
+  (function(){ function goHome(e){ if(e) e.preventDefault(); var si=document.getElementById('searchIn'); if(si) si.value=''; renderPopular(); }
+    var lg=document.querySelector('.store-logo'); if(lg) lg.addEventListener('click', goHome);
+    var bd=document.querySelector('.store-brand'); if(bd){ bd.style.cursor='pointer'; bd.addEventListener('click', goHome); } })();
+
+  // ----- search across every category (matches name + category label) -----
+  var ALL=[]; Object.keys(CATS).forEach(function(k){ var lab=CATS[k].label; CATS[k].items.forEach(function(it){ if(it.img) ALL.push({it:it, hay:(it.name+' '+lab).toLowerCase()}); }); });
+  function renderResults(q){
+    var needle=q.trim().toLowerCase();
+    var hits=ALL.filter(function(r){ return r.hay.indexOf(needle)!==-1; }).map(function(r){ return r.it; });
+    document.querySelectorAll('.catn').forEach(function(x){ x.classList.remove('active'); });
+    document.getElementById('prodHeadLabel').textContent=t('Results:')+' “'+q.trim()+'”';
+    var g=document.getElementById('prodGrid');
+    if(!hits.length){ g.innerHTML='<p class="noresults">'+t('No equipment matches that. Try a category above.')+'</p>'; return; }
+    g.innerHTML=hits.map(cardHtml).join(''); wireCards(g);
+  }
+  var searchIn=document.getElementById('searchIn');
+  function doSearch(){
+    var q=searchIn.value;
+    if(q.trim()){ renderResults(q); }
+    else { renderView(); }   // cleared search: back to whichever section was active (popular or a category)
+  }
+  if(searchIn){
+    searchIn.addEventListener('input', doSearch);
+    document.getElementById('searchForm').addEventListener('submit', function(e){ e.preventDefault(); searchIn.blur(); doSearch(); });
+  }
+
+  // ===== equipment bag (gated: sign in + pickup/return times first) =====
+  function updateBag(){ var n=document.getElementById('cartN'); n.textContent=BAG.length; n.className='cart-n'+(BAG.length?'':' empty'); renderGuide(); }
+  function bagPulse(){ var b=document.getElementById('cartBtn'); b.classList.add('pulse'); setTimeout(function(){ b.classList.remove('pulse'); },320); }
+  // skipDay: the checkout day was already chosen (from the calendar view), so jump straight to the pickup-time step.
+  function addToBag(name, skipDay){
+    if(!USER){ pendingAdd=name; openSignin(); return; }                 // remember the tapped item, confirm student id first, then resume it
+    var it=findItem(name);
+    if(it && itemLocked(it) && !REQ[name]){ openGear(name); return; }   // off-course gear: unlock with the code OR request it anyway
+    if(onHold() && !reqMode()){ openHold(); return; }                   // missing-work hold: browse yes, add no (unless they chose to request)
+    if(!modifyMode && !datesReady()){ pendingAdd=name; openPlan(skipDay?2:1); return; } // no times yet: ask pickup/return (skip the day when already set; a modify keeps the reservation's dates)
+    var free=freeUnitsFor(it);
+    if(free && !free.length){ toast(name+' '+t('is not free for your dates.')); return; }   // every unit is booked for the chosen span: do not add
+    // One camera per day: block a second camera model in the bag (gear types are single catalog items; the backend enforces the rest).
+    if(camsFor(name) && BAG.some(function(b){ return b!==name && camsFor(b); })){ toast(t('You can only reserve one camera per day.')); return; }
+    if(EQTYPE[name]!=='apple_pencil' && STYLUS_DAYS>1){ STYLUS_DAYS=1; renderDates(); }   // adding anything but a stylus cancels the stylus self-service span, so this item is checked/booked for one day
+    doAddToBag(name);
+  }
+  function doAddToBag(name){
+    if(BAG.indexOf(name)<0){ BAG.push(name); saveBag(); updateBag(); bagPulse(); }
+    if(!PICK[name]){ var free=freeUnitsFor(findItem(name)); if(free && free.length){ PICK[name]=free[0]; savePick(); } }   // quick add: assign the first free unit
+    toast(itemNeedsApproval(name)?t('Added. This one needs Mr. Silva&#8217;s OK.'):t('Added to your bag.'));
+    rerender();
+    // Keep the workflow going: adding from the grid/detail pops the Equipment Bag open so the next move
+    // (reserve, or add more) is right there. Inside the picker we stay put (it has its own Done -> bag).
+    if(pickerOpen){ renderPicker(); }
+    else { renderBag(); open('bagOv'); }
+  }
+  function removeFromBag(name){ var i=BAG.indexOf(name); if(i>=0){ BAG.splice(i,1); if(REQ[name]){ delete REQ[name]; saveReq(); } if(PICK[name]){ delete PICK[name]; savePick(); } saveBag(); updateBag(); rerender(); renderBag(); if(pickerOpen) renderPicker(); } }
+  function setBagMsg(msg, err){ var n=document.getElementById('bagNote'); if(n){ n.className='sheet-msg'+(err?' err':''); n.innerHTML=msg||''; } }
+  // Bag button text: everything needs a teacher OK -> "Send request"; some do -> "Reserve + request"; none -> normal.
+  function reserveLabel(){
+    if(!BAG.length) return 'Reserve this gear';
+    if(MULTI) return 'Send request';   // a multi-day booking always goes to Mr. Silva as a request
+    var every=BAG.every(itemNeedsApproval), some=BAG.some(itemNeedsApproval);
+    return every?'Send request':(some?'Reserve + request':'Reserve this gear');
+  }
+  // ----- modify an existing reservation (edit dates / add / remove) -----
+  var modifyMode=false, editingResvId=null;
+  function exitModify(){ modifyMode=false; editingResvId=null; editResvOrig=null; MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1; }
+  // Load a reservation back into the bag as an edit session; Save writes it back via /api/camera/modify.
+  function modifyReservation(resv){
+    if(!resv) return;
+    MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1;   // editing an existing reservation is its own flow (uses /api/camera/modify), never the multi-day request path
+    BAG=[]; PICK={};
+    var origUnits=[], origMap={};
+    (resv.items||[]).forEach(function(it){
+      var unit=it.unit, model=null;
+      if(it.kind==='camera'){ model=modelOfCam(unit); }
+      else { var u=(CAL&&CAL.equipment_units&&CAL.equipment_units[unit]); model=u?modelOfType(u.type):null; }
+      if(model && findItem(model)){ if(BAG.indexOf(model)<0) BAG.push(model); PICK[model]=unit; origMap[model]=unit; if(unit) origUnits.push(unit); }
+    });
+    saveBag(); savePick();
+    // snapshot the original reservation: lets availability free its OWN gear, and feeds the "what changed" popup.
+    editResvOrig={ out:String(resv.out||''), due:String(resv.due||''), units:origUnits, map:origMap };
+    var p=String(resv.out).split('-'); checkout=new Date(+p[0],+p[1]-1,+p[2]); checkout.setHours(0,0,0,0);
+    pickup=null; returnTime=null; renderDates();   // returnDay = the next school day, as the store always books
+    modifyMode=true; editingResvId=resv.id;
+    updateBag(); rerender();
+    close('acctOv'); renderBag(); open('bagOv');
+  }
+  // ---- modify: live availability, change summary, confirmation popup ----
+  // Bag items with NO free unit for the chosen day (own reservation's gear excluded, de-duped within the bag).
+  // Drives the red/green line in the bag and gates Save, so a student can never overbook someone else.
+  function modifyConflicts(){
+    var used={}, bad=[];
+    BAG.forEach(function(nm){ var it=findItem(nm); if(!it) return;
+      var free=freeUnitsFor(it)||[], unit=PICK[nm];
+      if(unit){ if(free.indexOf(unit)<0 || used[unit]) bad.push(nm); else used[unit]=1; }
+      else { var av=free.filter(function(u){ return !used[u]; }); if(!av.length) bad.push(nm); else used[av[0]]=1; }
+    });
+    return bad;
+  }
+  function isoLabel(iso){ if(!iso) return ''; var p=String(iso).split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]); return DOW[d.getDay()]+' '+MON[d.getMonth()]+' '+d.getDate(); }
+  // Diff the edited bag against the original snapshot: day move, unit swaps, items added/removed.
+  function buildChangeSummary(newOut, newMap){
+    var o=editResvOrig||{map:{},out:''}, added=[], removed=[], swapped=[];
+    Object.keys(o.map).forEach(function(m){
+      if(newMap[m]==null) removed.push(unitFull(m,o.map[m])||m);
+      else if(newMap[m]!==o.map[m]) swapped.push({from:unitFull(m,o.map[m]), to:unitFull(m,newMap[m])});
+    });
+    Object.keys(newMap).forEach(function(m){ if(o.map[m]==null) added.push(unitFull(m,newMap[m])||m); });
+    return { dayChanged:!!(o.out && o.out!==newOut), fromOut:o.out, toOut:newOut, added:added, removed:removed, swapped:swapped };
+  }
+  function chgRow(k,v){ return '<div class="rcpt-row"><span class="rcpt-k">'+k+'</span><span class="rcpt-v">'+v+'</span></div>'; }
+  function showChangePopup(s){
+    var rows='';
+    if(s.dayChanged) rows+=chgRow(t('Day'), isoLabel(s.fromOut)+' &rarr; '+isoLabel(s.toOut));
+    s.swapped.forEach(function(sw){ rows+=chgRow(t('Swapped'), esc(sw.from)+' &rarr; '+esc(sw.to)); });
+    if(s.added.length) rows+=chgRow(t('Added'), esc(s.added.join(', ')));
+    if(s.removed.length) rows+=chgRow(t('Removed'), esc(s.removed.join(', ')));
+    document.getElementById('chgBody').innerHTML=
+      '<div class="rcpt-check">&#10003;</div>'+
+      '<h2 class="rcpt-h">'+t('Reservation updated')+'</h2>'+
+      '<p class="rcpt-sub">'+t('Here is what changed.')+'</p>'+
+      '<div class="rcpt-card">'+rows+'</div>'+
+      '<button type="button" class="btn block" id="chgDone">'+t('Done')+'</button>';
+    document.getElementById('chgDone').onclick=function(){ close('chgOv'); openAccount(); };
+    open('chgOv');
+  }
+  function cancelModify(){ close('bagOv'); openAccount(); }   // the bag's close handler reverts the edit (exitModify)
+  // Save the edited reservation: send the complete unit set + dates to the modify endpoint, then show what changed.
+  function saveModify(){
+    if(!BAG.length){ setBagMsg(t('Keep at least one item, or cancel the reservation instead.'), true); return; }
+    if(modifyConflicts().length){ setBagMsg(t('Some gear is taken for that day. Fix the items in red, then save.'), true); return; }
+    var co=isoOf(checkout), ret=isoOf(returnDay), units=[], seen={}, newMap={};
+    BAG.forEach(function(nm){ var it=findItem(nm); if(!it) return;
+      var unit=PICK[nm]; if(!unit){ var f=freeUnitsFor(it)||[]; unit=f[0]; }
+      if(!unit || seen[unit]) return; seen[unit]=1;
+      newMap[nm]=unit;
+      units.push({ kind: camsFor(nm)?'camera':'equipment', unit: unit }); });
+    if(!units.length){ setBagMsg(t('Could not read your items. Try again.'), true); return; }
+    var summary=buildChangeSummary(co, newMap);
+    if(!summary.dayChanged && !summary.added.length && !summary.removed.length && !summary.swapped.length){
+      setBagMsg(t('No changes to save.'), true); return;
+    }
+    api('/api/camera/modify',{student_id:USER.id, id:editingResvId, out:co, due:ret, units:units}).then(function(j){
+      if(j&&j.ok){ exitModify(); BAG=[]; PICK={}; saveBag(); savePick(); updateBag(); close('bagOv'); loadCal(); showChangePopup(summary); }
+      else { setBagMsg((j&&j.error)||t('Could not update. Try again.'), true); }
+    }).catch(function(){ setBagMsg(t('Could not update. Try again.'), true); });
+  }
+  function renderBag(){
+    var w=document.getElementById('bagList');
+    if(!BAG.length){ w.innerHTML='<p class="bag-empty">'+t('Your equipment bag is empty. Add gear to get started.')+'</p>'; setBagMsg(''); return; }
+    var teach=USER?(USER.teacher||TEACHER_NAME[USER.pool]||''):'', room=USER?pickupRoom():'';
+    var note = modifyMode
+      ? '<div class="bag-modnote">'+t('Changing your reservation. Edit the gear or the day, then <b>Save changes</b>. Close this to keep it as it was.')+'</div>'
+      : (reqMode() ? '<div class="bag-reqnote">'+t('Because of missing work, Mr. Silva must approve this reservation. Turn in your work to speed it up.')+'</div>' : '');
+    var dates;
+    if(modifyMode){
+      dates='<div class="bag-dates">'+
+        '<div class="bag-drow"><span class="bag-dk">'+t('Pick up')+'</span><span class="bag-dv">'+DOW[checkout.getDay()]+' '+MON[checkout.getMonth()]+' '+checkout.getDate()+'</span></div>'+
+        '<div class="bag-drow"><span class="bag-dk">'+t('Return')+'</span><span class="bag-dv">'+DOW[returnDay.getDay()]+' '+MON[returnDay.getMonth()]+' '+returnDay.getDate()+' &middot; '+t('next school day')+'</span></div>'+
+        '<div class="bag-drow"><span class="bag-dk">'+t('Where')+'</span><span class="bag-dv">'+t('Classroom pickup')+(teach?(' &middot; '+esc(teach)):'')+' &middot; '+esc(room)+'</span></div>'+
+        '<button type="button" class="bag-editdates" id="bagEditDates">'+t('Change the day')+'</button></div>';
+    } else if(datesReady()){
+      dates='<div class="bag-dates">'+
+        '<div class="bag-drow"><span class="bag-dk">'+t('Pick up')+'</span><span class="bag-dv">'+DOW[checkout.getDay()]+' '+MON[checkout.getMonth()]+' '+checkout.getDate()+' &middot; '+esc(t(pickup.label))+' ('+f12(pickup.s)+')</span></div>'+
+        '<div class="bag-drow"><span class="bag-dk">'+t('Return')+'</span><span class="bag-dv">'+DOW[returnDay.getDay()]+' '+MON[returnDay.getMonth()]+' '+returnDay.getDate()+' &middot; '+esc(t(returnTime.label))+' ('+f12(returnTime.s)+')</span></div>'+
+        '<div class="bag-drow"><span class="bag-dk">'+t('Where')+'</span><span class="bag-dv">'+t('Classroom pickup')+(teach?(' &middot; '+esc(teach)):'')+' &middot; '+esc(room)+'</span></div>'+
+        '<button type="button" class="bag-editdates" id="bagEditDates">'+t('Change dates')+'</button></div>';
+    } else { dates='<div class="bag-nodates">'+t('No dates yet. Pick when you need the gear, then reserve.')+'</div>'; }
+    // Modify: a live red/green line that reflects whether the current gear + day is free (own reservation excluded).
+    var modConf = modifyMode ? modifyConflicts() : [];
+    var confLine = modifyMode
+      ? (modConf.length
+          ? '<div class="bag-modconf">'+tf('%s is taken for that day. Pick a different number or day.', modConf.map(function(n){ return '<b>'+esc(PICK[n]?unitFull(n,PICK[n]):n)+'</b>'; }).join(', '))+'</div>'
+          : '<div class="bag-modok">'+t('Everything is free for your day.')+'</div>')
+      : '';
+    // Each item is tappable to change its unit (opens its detail), like clicking a cart item's options.
+    var items='<div class="bag-items">'+BAG.map(function(nm){ var it=findItem(nm);
+      var tag = (!reqMode() && REQ[nm]) ? '<span class="bag-reqtag">'+t('Needs OK')+'</span>' : '';
+      var unit = PICK[nm] ? '<span class="bag-unit">'+esc(unitFull(nm,PICK[nm]))+'</span>' : '';
+      return '<div class="bag-item">'+
+        '<button type="button" class="bag-edit" data-edit="'+encodeURIComponent(nm)+'" aria-label="'+esc(tf('Change %s', nm))+'">'+
+          (it&&it.img?'<img class="bag-thumb" src="'+it.img+'" alt="">':'')+
+          '<span class="bag-name">'+esc(nm)+unit+tag+'</span><span class="bag-go" aria-hidden="true">&rsaquo;</span>'+
+        '</button>'+
+        '<button type="button" class="bag-x" data-bx="'+encodeURIComponent(nm)+'">'+t('Remove')+'</button></div>'; }).join('')+'</div>';
+    var primary = modifyMode
+      ? '<button type="button" class="btn bag-reserve" id="bagSave"'+(modConf.length?' disabled':'')+'>'+t('Save changes')+'</button>'
+      : (datesReady()
+          ? '<button type="button" class="btn bag-reserve" id="bagReserve">'+t(reserveLabel())+'</button>'
+          : '<button type="button" class="btn" id="bagSetDates">'+t('Set checkout dates')+'</button>');
+    var action = '<div class="bag-actions"><button type="button" class="btn ghost bag-addmore" id="bagAddMore">'+t('Add equipment')+'</button>'+primary+'</div>'
+      + (modifyMode ? '<button type="button" class="btn ghost bag-cancelmod" id="bagCancelMod">'+t('Cancel')+'</button>' : '');
+    // Special request: a lowkey accordion (mostly hidden). Opening it reveals a note + a new return-day option.
+    var multi='';
+    if(!modifyMode && datesReady()){
+      if(stylusOnlyBag()){   // iPad stylus: self-service 1-3 school days, no teacher OK (replaces the Special-request accordion)
+        var sdopts=stylusDayOptions().map(function(o){
+          var un=(!o.free && o.n>1), cls='bsd-opt'+(o.n===STYLUS_DAYS?' on':'')+(un?' busy':'');
+          var sub=un?t('Taken'):(DOW[o.d.getDay()]+' '+MON[o.d.getMonth()]+' '+o.d.getDate());
+          return '<button type="button" class="'+cls+'" data-styday="'+o.n+'"'+(un?' disabled':'')+'><b>'+o.n+' '+t(o.n===1?'day':'days')+'</b><span>'+sub+'</span></button>';
+        }).join('');
+        multi='<div class="bag-stydays"><div class="bsd-lab">'+t('How long do you need it?')+'</div><div class="bsd-opts">'+sdopts+'</div></div>';
+      } else if(MULTI){
+        multi='<div class="bag-special done"><div class="bsp-chosen"><span class="bsp-ctext">'+t('Special request')+' &middot; '+t('return')+' <b>'+DOW[returnDay.getDay()]+' '+MON[returnDay.getMonth()]+' '+returnDay.getDate()+'</b> &middot; '+t('needs Mr. Silva&#8217;s OK')+(MULTI_REASON?('<br>&ldquo;'+esc(MULTI_REASON)+'&rdquo;'):'')+'</span><button type="button" class="bsp-clear" id="bagMultiClear">'+t('Remove')+'</button></div></div>';
+      } else {
+        var mbody='';
+        if(multiOpen){
+          var mchips=multiDayOptions().map(function(o){ return '<button type="button" class="bag-mchip" data-mday="'+o.iso+'"><b>'+DOW[o.d.getDay()]+' '+MON[o.d.getMonth()]+' '+o.d.getDate()+'</b><span>'+o.n+' '+t('days')+'</span></button>'; }).join('');
+          mbody='<div class="bsp-body"><div class="bsp-hint">'+t('Need something different, like keeping it longer for a project? Add a note and pick a new return day. Mr. Silva reviews it.')+'</div>'+
+            '<textarea class="bag-mreason" id="bagMultiReason" rows="2" placeholder="'+esc(t('What do you need, and why? (a few words)'))+'">'+esc(MULTI_REASON)+'</textarea>'+
+            '<div class="bsp-dayslab">'+t('New return day')+'</div><div class="bag-mdays">'+mchips+'</div></div>';
+        }
+        multi='<div class="bag-special'+(multiOpen?' open':'')+'"><button type="button" class="bsp-toggle" id="bagMultiOpen">'+t('Special request')+' <span class="bsp-chev">&rsaquo;</span></button>'+mbody+'</div>';
+      }
+    }
+    w.innerHTML=note+dates+confLine+multi+items+action;
+    w.querySelectorAll('[data-bx]').forEach(function(b){ b.onclick=function(){ removeFromBag(decodeURIComponent(b.getAttribute('data-bx'))); }; });
+    w.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick=function(){ openDetail(decodeURIComponent(b.getAttribute('data-edit')), true); }; });   // detail opens ON TOP of the bag
+    var ed=document.getElementById('bagEditDates'); if(ed) ed.onclick=function(){ pendingAdd=null; openPlan(); };
+    var sd=document.getElementById('bagSetDates'); if(sd) sd.onclick=function(){ pendingAdd=null; openPlan(); };
+    var am=document.getElementById('bagAddMore'); if(am) am.onclick=function(){ openPicker(); };   // continue shopping: the picker opens on top; Done returns here
+    var rv=document.getElementById('bagReserve'); if(rv) rv.onclick=submitReservation;
+    var sv=document.getElementById('bagSave'); if(sv) sv.onclick=saveModify;
+    var cmb=document.getElementById('bagCancelMod'); if(cmb) cmb.onclick=cancelModify;
+    var mOpen=document.getElementById('bagMultiOpen'); if(mOpen) mOpen.onclick=function(){ multiOpen=!multiOpen; renderBag(); };   // accordion toggle
+    var mClear=document.getElementById('bagMultiClear'); if(mClear) mClear.onclick=function(){ MULTI=null; MULTI_REASON=''; multiOpen=false; renderDates(); rerender(); renderBag(); };
+    var mReason=document.getElementById('bagMultiReason'); if(mReason) mReason.addEventListener('input',function(){ MULTI_REASON=mReason.value; });
+    w.querySelectorAll('[data-mday]').forEach(function(b){ b.onclick=function(){
+      var mr=document.getElementById('bagMultiReason'); if(mr) MULTI_REASON=mr.value;
+      if(!MULTI_REASON.trim()){ setBagMsg(t('Add a short note first so Mr. Silva knows what you need.'), true); if(mr) mr.focus(); return; }
+      var p=b.getAttribute('data-mday').split('-'); MULTI=new Date(+p[0],+p[1]-1,+p[2]); MULTI.setHours(0,0,0,0);
+      multiOpen=false; renderDates(); rerender(); renderBag();
+      var gone=BAG.filter(function(nm){ var it=findItem(nm); var fu=freeUnitsFor(it); return !(fu&&fu.length); });
+      if(gone.length) setBagMsg(t('Heads up:')+' <b>'+gone.map(esc).join(', ')+'</b> '+t('is not free for the whole time. Pick a shorter return or swap it out.'), true);
+    }; });
+    // iPad stylus self-service length: tap 1/2/3 days -> set the return span on the spot, no note, no approval.
+    w.querySelectorAll('[data-styday]').forEach(function(b){ b.onclick=function(){
+      var n=+b.getAttribute('data-styday'); if(n===STYLUS_DAYS) return;
+      STYLUS_DAYS=n; renderDates(); rerender(); renderBag();
+    }; });
+    setBagMsg('');
+  }
+  // Reserve: assign a free unit to each bag item for the chosen span, then POST to the teacher board.
+  // An item that needs a teacher OK (a locked item the student requested, or ANY item when the student
+  // is on a missing-work hold and chose to request) posts with request:true -> a PENDING reservation.
+  function submitReservation(){
+    if(!BAG.length || !datesReady()) return;
+    if(MULTI && !MULTI_REASON.trim()){ multiOpen=true; renderBag(); setBagMsg(t('Add a short note so Mr. Silva knows what you need.'), true); return; }
+    if(onHold() && !reqMode()){ openHold(); return; }
+    var co=isoOf(checkout), ret=isoOf(returnDay);
+    var used={}, resolved=[], failed=[];
+    BAG.forEach(function(nm){ var it=findItem(nm); if(!it) return;
+      var free=(freeUnitsFor(it)||[]).filter(function(u){ return !used[u]; });
+      if(!free.length){ failed.push(nm); return; }
+      var pick=(PICK[nm] && free.indexOf(PICK[nm])>=0) ? PICK[nm] : free[0];   // the student's chosen unit if still free, else the first free one
+      used[pick]=1;
+      resolved.push({ name:nm, unit:pick, isCam:!!camsFor(nm), req:itemNeedsApproval(nm), reason:(reqMode()?'missing':(REQ[nm]||'')) });
+    });
+    if(failed.length){ setBagMsg(t('No longer free for your dates:')+' <b>'+failed.map(esc).join(', ')+'</b>. '+t('Remove it or change your dates.'), true); return; }
+    // Normal (approved) items group like a kit; request items each post on their own, flagged.
+    var posts=[];
+    function kitPosts(list, req, reason, note){
+      var cams=list.filter(function(r){return r.isCam;}), gear=list.filter(function(r){return !r.isCam;}), base={student_id:USER.id, out:co, due:ret};
+      if(req){ base.request=true; base.request_reason=reason||'missing'; if(note) base.request_note=note; }
+      if(cams.length){
+        posts.push(Object.assign({}, base, {camera:cams[0].unit, extras:gear.map(function(g){return g.unit;})}));
+        cams.slice(1).forEach(function(c){ posts.push(Object.assign({}, base, {camera:c.unit})); });
+      } else { gear.forEach(function(g){ posts.push(Object.assign({}, base, {kind:'equipment', item:g.unit})); }); }
+    }
+    if(MULTI){ kitPosts(resolved, true, 'multiday', MULTI_REASON.trim()); }   // multi-day: the whole reservation is one pending request Mr. Silva approves
+    else if(reqMode()){ kitPosts(resolved, true, 'missing'); }
+    else {
+      kitPosts(resolved.filter(function(r){return !r.req;}), false);
+      resolved.filter(function(r){return r.req;}).forEach(function(r){
+        posts.push(r.isCam ? {student_id:USER.id, camera:r.unit, out:co, due:ret, request:true, request_reason:r.reason}
+                           : {student_id:USER.id, kind:'equipment', item:r.unit, out:co, due:ret, request:true, request_reason:r.reason});
+      });
+    }
+    // Carry the student's chosen pickup + return windows (label + start time) onto every record so the teacher board can show when they said they would come.
+    var win={}; if(pickup){ win.pickup_label=pickup.label; win.pickup_time=pickup.s; } if(returnTime){ win.return_label=returnTime.label; win.return_time=returnTime.s; }
+    // Also carry the confirmed contact so the server can enforce reachable contact even if the sign-in save was dropped (gear protection).
+    if(USER){ win.student_cell=USER.sc||''; win.parent_guardian=USER.pg||''; win.parent_cell=USER.pc||''; }
+    posts=posts.map(function(p){ return Object.assign(p, win); });
+    var lbl=reserveLabel(), sending=(lbl==='Send request')?t('Sending…'):t('Reserving…');
+    var rv=document.getElementById('bagReserve'); if(rv){ rv.disabled=true; rv.textContent=sending; }
+    Promise.all(posts.map(function(p){ return api('/api/camera/checkout', p); })).then(function(results){
+      var bad=null; for(var i=0;i<results.length;i++){ if(!results[i]||!results[i].ok){ bad=results[i]; break; } }
+      if(bad){ setBagMsg((bad&&bad.error)||t('Could not reserve. Please try again.'), true); if(rv){ rv.disabled=false; rv.textContent=t(lbl); } loadCal(); return; }
+      function disp(r){ return r.name + (r.unit?(' ('+unitFull(r.name,r.unit)+')'):''); }
+      var summary={ reserved:resolved.filter(function(r){return !r.req;}).map(disp),
+                    requested:resolved.filter(function(r){return r.req;}).map(disp),
+                    checkout:new Date(checkout), returnDay:new Date(returnDay), pickup:pickup, returnTime:returnTime };
+      BAG=[]; saveBag(); REQ={}; saveReq(); MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1; if(USER){ USER.holdRequest=false; saveUser(); }
+      updateBag(); refreshAccount(); close('bagOv'); showReceipt(summary); loadCal(); rerender();
+    }).catch(function(){ setBagMsg(t('Could not reach the server. Try again.'), true); if(rv){ rv.disabled=false; rv.textContent=t(lbl); } });
+  }
+  // ===== Reservation pass (save to Photos) =====
+  // Draws a branded, shareable "pass" to an off-screen canvas from an already-localized data object, so EN and
+  // ES both flow through unchanged. Pure vector + text (no external images), so the canvas is never tainted and
+  // toDataURL works on every device. Students save it to their camera roll and show it to their teacher at pickup.
+  function drawReservationPass(d){
+    var S=2, W=760, PX=52;                       // 2x retina; logical width; side padding
+    var cvs=document.createElement('canvas'), ctx=cvs.getContext('2d'), CT=W-PX*2;
+    function F(px,wt){ return (wt||'400')+' '+px+'px "Helvetica Neue",Helvetica,Arial,sans-serif'; }
+    function wrap(text,font,maxw){ ctx.font=font; var ws=String(text).split(' '),lines=[],cur='';
+      for(var i=0;i<ws.length;i++){ var tryl=cur?cur+' '+ws[i]:ws[i]; if(ctx.measureText(tryl).width>maxw && cur){ lines.push(cur); cur=ws[i]; } else cur=tryl; }
+      if(cur) lines.push(cur); return lines; }
+    // ---- measure pass: compute height from wrapped content ----
+    var y=0; y+=58; y+=30; y+=14;
+    var nameLines=wrap(d.name, F(46,'800'), CT); y+=nameLines.length*54;
+    if(d.period){ y+=10; y+=34; }
+    if(d.meta){ y+=6; y+=28; }
+    y+=30; var perf1=y; y+=42;
+    var rows=[];
+    function addRow(k,vLines){ rows.push({k:k,v:vLines}); }
+    (d.groups||[]).forEach(function(gp){
+      var itemLines=[]; (gp.items||[]).forEach(function(it){ wrap(it, F(29,'600'), CT-30).forEach(function(l,idx){ itemLines.push({t:l,first:idx===0}); }); });
+      if(itemLines.length) rows.push({k:gp.k, items:itemLines});
+    });
+    addRow(d.pickupK, wrap(d.pickupV, F(29,'600'), CT));
+    addRow(d.returnK, wrap(d.returnV, F(29,'600'), CT));
+    addRow(d.whereK, wrap(d.whereV, F(29,'600'), CT));
+    var ry=y; rows.forEach(function(r){ ry+=26; ry+=(r.items?r.items.length:r.v.length)*40; ry+=20; });
+    y=ry; y+=14; var perf2=y; y+=42; y+=d.footLead?60:0; y+=46; y+=40;
+    var H=Math.ceil(y);
+    // ---- draw ----
+    cvs.width=W*S; cvs.height=H*S; ctx.scale(S,S);
+    function rr(x,yy,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,yy); ctx.arcTo(x+w,yy,x+w,yy+h,r); ctx.arcTo(x+w,yy+h,x,yy+h,r); ctx.arcTo(x,yy+h,x,yy,r); ctx.arcTo(x,yy,x+w,yy,r); ctx.closePath(); }
+    var R=40;
+    var g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#071024'); g.addColorStop(.42,'#081a33'); g.addColorStop(1,'#0a2a3e');
+    rr(0,0,W,H,R); ctx.fillStyle=g; ctx.fill();
+    var gl=ctx.createRadialGradient(W*0.16,H*0.02,0,W*0.16,H*0.02,W*0.7); gl.addColorStop(0,'rgba(63,240,224,.22)'); gl.addColorStop(.5,'rgba(0,184,184,.07)'); gl.addColorStop(1,'rgba(0,0,0,0)');
+    rr(0,0,W,H,R); ctx.save(); ctx.clip(); ctx.fillStyle=gl; ctx.fillRect(0,0,W,H*0.6);
+    var gv=ctx.createRadialGradient(W*0.9,H*0.98,0,W*0.9,H*0.98,W*0.8); gv.addColorStop(0,'rgba(124,108,230,.20)'); gv.addColorStop(.55,'rgba(96,84,230,.06)'); gv.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=gv; ctx.fillRect(0,H*0.4,W,H*0.6); ctx.restore();
+    rr(1,1,W-2,H-2,R-1); ctx.lineWidth=1.5; ctx.strokeStyle='rgba(150,235,245,.30)'; ctx.stroke();
+    ctx.textBaseline='alphabetic';
+    var cy=58;
+    (function(){ var tx=PX, s=d.eyebrow; ctx.font=F(20,'800'); ctx.fillStyle='#5ff0f0'; for(var i=0;i<s.length;i++){ ctx.fillText(s[i],tx,cy+22); tx+=ctx.measureText(s[i]).width+3; } })();
+    cy+=30+14;
+    ctx.fillStyle='#f3fbff'; ctx.font=F(46,'800');
+    nameLines.forEach(function(l){ cy+=46; ctx.fillText(l,PX,cy); cy+=8; }); cy-=8;
+    if(d.period){ cy+=10; cy+=34; ctx.fillStyle='#5ff0f0'; ctx.font=F(32,'800'); ctx.fillText(d.period,PX,cy); }
+    if(d.meta){ cy+=6; cy+=28; ctx.fillStyle='rgba(222,240,250,.82)'; ctx.font=F(25,'500'); ctx.fillText(d.meta,PX,cy); }
+    cy+=30;
+    function perforation(py){
+      ctx.save(); ctx.setLineDash([3,9]); ctx.lineWidth=2; ctx.strokeStyle='rgba(150,225,245,.34)';
+      ctx.beginPath(); ctx.moveTo(PX,py); ctx.lineTo(W-PX,py); ctx.stroke(); ctx.restore();
+      ctx.fillStyle='#061024';                    // edge notches read like a torn ticket
+      ctx.beginPath(); ctx.arc(0,py,16,-Math.PI/2,Math.PI/2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W,py,16,Math.PI/2,Math.PI*1.5); ctx.fill();
+    }
+    perforation(perf1+21); cy=perf1+42;
+    rows.forEach(function(r){
+      cy+=26; ctx.font=F(18,'800'); ctx.fillStyle='rgba(205,226,240,.62)';
+      (function(){ var tx=PX, s=r.k.toUpperCase(); for(var i=0;i<s.length;i++){ ctx.fillText(s[i],tx,cy); tx+=ctx.measureText(s[i]).width+2; } })();
+      if(r.items){
+        r.items.forEach(function(ln){ cy+=40; if(ln.first){ ctx.fillStyle='#3ff0e0'; ctx.beginPath(); ctx.arc(PX+5,cy-9,5,0,Math.PI*2); ctx.fill(); }
+          ctx.fillStyle='#f3fbff'; ctx.font=F(29,'600'); ctx.fillText(ln.t,PX+30,cy); });
+      } else { ctx.fillStyle='#f3fbff'; ctx.font=F(29,'600'); r.v.forEach(function(l){ cy+=40; ctx.fillText(l,PX,cy); }); }
+      cy+=20;
+    });
+    cy+=14; perforation(perf2+21); cy=perf2+42;
+    ctx.textAlign='center';
+    if(d.footLead){ cy+=40; ctx.fillStyle='#5ff0f0'; ctx.font=F(26,'800'); ctx.fillText(d.footLead,W/2,cy); cy+=20; }
+    cy+=34; ctx.fillStyle='rgba(205,226,240,.6)'; ctx.font=F(21,'600'); ctx.fillText(d.code+'     '+d.stamp,W/2,cy);
+    ctx.textAlign='left';
+    return cvs;
+  }
+  function passCode(){ try{ return 'PV-'+(Date.now().toString(36).toUpperCase().slice(-4)); }catch(e){ return 'PV-0000'; } }
+  function passStamp(){ var n=new Date(), h=n.getHours(), m=n.getMinutes(), ap=h>=12?'PM':'AM', h12=h%12||12;
+    return MON[n.getMonth()]+' '+n.getDate()+', '+n.getFullYear()+'   '+h12+':'+('0'+m).slice(-2)+' '+ap; }
+  function buildPassData(s){
+    var hasReq=s.requested.length>0, hasRes=s.reserved.length>0, pureReq=hasReq && !hasRes;
+    var per=String(USER&&USER.period||'').replace(/\D/g,''); per=per?(t('Period')+' '+('0'+per).slice(-2)):'';
+    var crs=String(USER&&USER.course||''), room=USER?pickupRoom():'';
+    var meta=[crs, t('Student')+' #'+((USER&&USER.id)||'')].filter(Boolean).join(' · ');
+    function dstr(dt,win){ return DOW[dt.getDay()]+' '+MON[dt.getMonth()]+' '+dt.getDate()+' · '+t(win.label)+' ('+f12(win.s)+')'; }
+    var groups=[];
+    if(hasRes) groups.push({k:t('Reserved'), items:s.reserved});
+    if(hasReq) groups.push({k:t('Needs OK'), items:s.requested});
+    return { eyebrow: pureReq?t('REQUEST SENT'):t('RESERVATION CONFIRMED'),
+      name:(USER&&(USER.name||USER.label))||t('Student'), period:per, meta:meta, groups:groups,
+      pickupK:t('Pick up'), pickupV:dstr(s.checkout, s.pickup),
+      returnK:t('Return'), returnV:dstr(s.returnDay, s.returnTime),
+      whereK:t('Where'), whereV:t('Classroom pickup')+(room?(' · '+room):''),
+      footLead:t('Show this to your teacher at pickup'), code:passCode(), stamp:passStamp() };
+  }
+  function savePass(s){
+    var cvs; try{ cvs=drawReservationPass(buildPassData(s)); }catch(e){ try{console.error('pass draw',e);}catch(_){ } toast(t('Could not make the pass. Try again.')); return; }
+    var durl; try{ durl=cvs.toDataURL('image/png'); }catch(e){ toast(t('Could not make the pass. Try again.')); return; }
+    // Build the File synchronously (no async toBlob gap) so iOS keeps the tap gesture and lets us open the share sheet.
+    var file=null;
+    try{ var b=atob(durl.split(',')[1]), u8=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u8[i]=b.charCodeAt(i); file=new File([u8],'reservation-pass.png',{type:'image/png'}); }catch(e){ file=null; }
+    if(file && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+      try{ navigator.share({files:[file], title:t('Equipment Reservation')}).catch(function(err){ if(err && err.name==='AbortError') return; passFallback(durl); }); }
+      catch(e){ passFallback(durl); }
+    } else { passFallback(durl); }
+  }
+  function passFallback(durl){
+    document.getElementById('passBody').innerHTML=
+      '<h2 class="rcpt-h" style="margin-top:4px">'+t('Your reservation pass')+'</h2>'+
+      '<img class="pass-img" alt="'+esc(t('Your reservation pass'))+'" src="'+durl+'">'+
+      '<p class="pass-hint">'+t('Press and hold the pass, then tap Add to Photos.')+'</p>'+
+      '<a class="btn block" href="'+durl+'" download="reservation-pass.png">'+t('Save image')+'</a>'+
+      '<button type="button" class="btn block ghost" id="passClose" style="margin-top:10px">'+t('Done')+'</button>';
+    var db=document.getElementById('passClose'); if(db) db.onclick=function(){ close('passOv'); };
+    open('passOv');
+  }
+  function showReceipt(s){
+    var teach=USER?(USER.teacher||TEACHER_NAME[USER.pool]||''):'', room=USER?pickupRoom():'';
+    var hasReq=s.requested.length>0, hasRes=s.reserved.length>0, pureReq=hasReq && !hasRes;
+    var icon = pureReq ? '<div class="rcpt-check wait"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></div>' : '<div class="rcpt-check">&#10003;</div>';
+    var head = pureReq ? t('Request sent!') : (hasReq ? t('Almost there!') : t('You&#8217;re all set!'));
+    var sub = pureReq ? t('Mr. Silva needs to approve this. You&#8217;ll get your gear once he says yes.')
+            : (hasReq ? tf('Your gear is reserved. The %s that need Mr. Silva&#8217;s OK are waiting for him.', s.requested.length>1?t('items'):t('item'))
+            : tf('Your reservation is on its way to %s.', teach?esc(teach):(LANG==='es'?'el Sr. Silva':'Mr. Silva')));
+    var rows='';
+    if(hasRes) rows+='<div class="rcpt-row"><span class="rcpt-k">'+t('Reserved')+'</span><span class="rcpt-v">'+s.reserved.map(esc).join(', ')+'</span></div>';
+    if(hasReq) rows+='<div class="rcpt-row"><span class="rcpt-k">'+t('Needs OK')+'</span><span class="rcpt-v">'+s.requested.map(esc).join(', ')+'</span></div>';
+    document.getElementById('rcptBody').innerHTML=
+      icon+'<h2 class="rcpt-h">'+head+'</h2>'+
+      '<p class="rcpt-sub">'+sub+'</p>'+
+      '<div class="rcpt-card">'+ rows +
+        '<div class="rcpt-row"><span class="rcpt-k">'+t('Pick up')+'</span><span class="rcpt-v">'+DOW[s.checkout.getDay()]+' '+MON[s.checkout.getMonth()]+' '+s.checkout.getDate()+' &middot; '+esc(t(s.pickup.label))+' ('+f12(s.pickup.s)+')</span></div>'+
+        '<div class="rcpt-row"><span class="rcpt-k">'+t('Return')+'</span><span class="rcpt-v">'+DOW[s.returnDay.getDay()]+' '+MON[s.returnDay.getMonth()]+' '+s.returnDay.getDate()+' &middot; '+esc(t(s.returnTime.label))+' ('+f12(s.returnTime.s)+')</span></div>'+
+        '<div class="rcpt-row"><span class="rcpt-k">'+t('Where')+'</span><span class="rcpt-v">'+t('Classroom pickup')+(teach?(' &middot; '+esc(teach)):'')+' &middot; '+esc(room)+'</span></div></div>'+
+      '<div class="rcpt-actions">'+
+        '<button type="button" class="btn block" id="rcptSave">'+t('Save to Photos')+'</button>'+
+        '<button type="button" class="btn block ghost" id="rcptDone">'+t('Done')+'</button>'+
+      '</div>';
+    document.getElementById('rcptSave').onclick=function(){ savePass(s); };
+    document.getElementById('rcptDone').onclick=function(){ close('rcptOv'); renderPopular(); };
+    open('rcptOv');
+  }
+
+  // ===== overlays + toast helpers =====
+  // Lock the page behind an open dialog: the background never scrolls; only the card body scrolls when it
+  // is too tall. Uses position:fixed on <body> (robust on iOS), restoring the scroll position on close.
+  var _lockY=0;
+  function syncScrollLock(){
+    var anyOpen=!!document.querySelector('.sov.open'), locked=document.documentElement.classList.contains('modal-lock');
+    if(anyOpen && !locked){ _lockY=window.pageYOffset||document.documentElement.scrollTop||0; document.body.style.top=(-_lockY)+'px'; document.documentElement.classList.add('modal-lock'); }
+    else if(!anyOpen && locked){ document.documentElement.classList.remove('modal-lock'); document.body.style.top=''; window.scrollTo(0,_lockY); }
+  }
+  // Stacking: the most recently opened overlay sits on TOP. Every .sov shares z-index:200, so without this a
+  // dialog opened over another (e.g. "Change dates" from the bag -> the date picker) renders BEHIND it in DOM
+  // order and looks like nothing happened. Each open gets 200 + how many are now open (bounded, stays under the
+  // toast at 300); close clears it. (Chris 2026-10-28: fixes the modify-date picker hidden behind the bag.)
+  function open(id){ var el=document.getElementById(id); el.classList.add('open'); el.style.zIndex=(200+document.querySelectorAll('.sov.open').length); syncScrollLock(); }
+  function close(id){
+    // Closing the bag mid-edit abandons the modify (restores the reservation as it was).
+    if(id==='bagOv' && modifyMode){ exitModify(); BAG=[]; PICK={}; saveBag(); savePick(); updateBag(); rerender(); }
+    var el=document.getElementById(id); el.classList.remove('open'); el.style.zIndex=''; if(id==='planOv') pendingAdd=null; if(id==='pickerOv') pickerOpen=false; syncScrollLock();
+  }
+  document.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=function(){ close(b.getAttribute('data-close')); }; });
+  // Tapping the dimmed backdrop closes a sheet. Not the sign-in gate: signing in is required (Chris 2026-11-05).
+  ['holdOv','gearOv','bagOv','planOv','hoursOv','infoOv','detailOv','rcptOv','passOv','chgOv','pickerOv','acctOv'].forEach(function(id){ var o=document.getElementById(id); o.addEventListener('click', function(e){ if(e.target===o) close(id); }); });
+  function toast(msg){ var t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); },2800); }
+  function pulseDates(){ var d=document.querySelector('.datebar'); if(!d) return; d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash'); }
+
+  // ===== account chip + hold banner =====
+  // The line under "Pioneer Valley": the signed-in student's Period · Course (e.g. PERIOD 01 · PHOTO 01). The
+  // teacher is named once, in the date panel's pickup note, so it is not repeated here.
+  function brandStuLine(u){
+    var per=String(u.period||'').replace(/\D/g,''); per=per?(t('Period')+' '+('0'+per).slice(-2)):'';
+    var crs=String(u.course||''); var mp=crs.match(/photography\s*(\d)/i); if(mp) crs=t('Photo')+' '+('0'+mp[1]).slice(-2);
+    return [per, crs].filter(Boolean).map(esc).join('<i class="bs-sep">&middot;</i>');
+  }
+  // Digital Arts-only students (Mankin pool) get the stylus icon on the Accessories tile; photo students and
+  // dual-pool students (mixed accessories) keep the generic accessories icon. The icon files live in store-glass.css.
+  function applyCatIcons(){
+    var acc=document.querySelector('.catn[data-cat="accessories"]');
+    if(!acc) return;
+    acc.classList.toggle('is-stylus', !!(USER && hasPool('mankin') && !isMultiPool()));
+  }
+  function refreshAccount(){
+    var a=document.getElementById('acctBtn'), ax=document.getElementById('acctTx');   // the icon stays; only the label changes
+    if(USER){ a.classList.add('in'); ax.textContent=USER.label||t('My account'); }
+    else { a.classList.remove('in'); ax.textContent=t('My Account'); }
+    var bs=document.getElementById('brandStu');
+    if(bs){ if(USER && (USER.period||USER.teacher||USER.course)){ bs.innerHTML=brandStuLine(USER); bs.hidden=false; } else { bs.hidden=true; bs.innerHTML=''; } }
+    applyCatIcons();   // Accessories icon = stylus for Digital Arts students, tripod otherwise
+    updateBag(); refreshPickupInfo();
+    rerender();   // re-apply the course gray-out / in-bag state for the current student
+    var hb=document.getElementById('holdBanner');
+    if(USER && USER.hold){
+      var lim=(USER.missing_limit!=null?USER.missing_limit:6);
+      var more=(USER.missing!=null)?Math.max(1,USER.missing-lim):null;
+      hb.style.display='';
+      var midEN=(USER.missing!=null?('You have '+USER.missing+' missing assignments in Photography; turn in '+more+' more to check out equipment again.'):'You have too many missing assignments to check out equipment right now.');
+      var midES=(USER.missing!=null?('Tienes '+USER.missing+' tareas faltantes en Fotografía; entrega '+more+' más para sacar equipo otra vez.'):'Tienes demasiadas tareas faltantes para sacar equipo ahora.');
+      hb.innerHTML='<div class="wrap holdbar-row"><span><b>'+t('Equipment checkout is on hold.')+'</b> '+
+        (LANG==='es'?midES:midEN)+
+        ' '+t('You can still browse everything below.')+'</span>'+
+        '<button type="button" class="hb-link" id="hbWhy">'+t('Details')+'</button></div>';
+      var w=document.getElementById('hbWhy'); if(w) w.onclick=openHold;
+    } else { hb.style.display='none'; }
+    fitCards();   // the hold banner moves the grid down; re-fit the phone cards above the dock
+  }
+
+  // ===== phones: product cards fit ABOVE the bottom dock (Chris 2026-11-05: cards never tuck under it) =====
+  // Card height = screen - dock - the first row's top - 12px; the photo flexes to take the room. Row 2 begins
+  // just past the dock edge, so it is clearly "more below". Only while the dock is fixed (phone widths).
+  function fitCards(){
+    var g=document.getElementById('prodGrid'), dock=document.querySelector('.hero-top .catnav'); if(!g||!dock) return;
+    var first=g.querySelector('.prod');
+    if(!first || getComputedStyle(dock).position!=='fixed'){ g.style.removeProperty('--card-fit-h'); return; }
+    var lockedY=document.documentElement.classList.contains('modal-lock')?_lockY:0;   // a sheet is open: body is pinned at -scrollY
+    var top=first.getBoundingClientRect().top+(window.pageYOffset||0)+lockedY;          // the first row's page position
+    var h=window.innerHeight - dock.getBoundingClientRect().height - top - 12;
+    g.style.setProperty('--card-fit-h', Math.max(250, Math.min(520, Math.round(h)))+'px');
+  }
+  (function(){
+    var g=document.getElementById('prodGrid');
+    if(g && window.MutationObserver) new MutationObserver(function(){ fitCards(); }).observe(g, {childList:true});   // every render path (popular, category, search)
+    var lastW=window.innerWidth, rt;
+    window.addEventListener('resize', function(){ if(window.innerWidth===lastW) return; lastW=window.innerWidth; clearTimeout(rt); rt=setTimeout(fitCards,120); });   // width only: the iOS address bar must not resize cards mid-scroll
+    window.addEventListener('orientationchange', function(){ setTimeout(fitCards,250); });
+    window.addEventListener('load', fitCards);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitCards);
+  })();
+
+  // ===== live guide: the reactive 3-step spine (sign in -> pick dates -> add gear) =====
+  // It always shows where the student is and the ONE next action, so the page never looks "reset".
+  function renderGuide(){
+    var g=document.getElementById('guide'); if(!g) return;
+    var s1=!!USER, s2=s1&&datesReady(), s3=s2&&BAG.length>0;
+    var active=!s1?1:(!s2?2:(!s3?3:0));   // the first incomplete step (0 = all three done)
+    var inbag=BAG.length;
+    var sub3 = s3 ? (LANG==='es' ? (inbag+' '+(inbag>1?'artículos':'artículo')+' en tu bolsa. Ábrela para reservar.')
+                                 : (inbag+' item'+(inbag>1?'s':'')+' in your bag. Open it to reserve.'))
+                  : t('Tap a camera or item to put it in your bag.');
+    var steps=[
+      {n:1,done:s1,title:t('Sign in'),sub:t('Type your student number.'),cta:t('Sign in')},
+      {n:2,done:s2,title:t('Pick your dates'),sub:t('Choose the day you pick up and the day you bring it back.'),cta:t('Pick dates')},
+      {n:3,done:s3,title:t('Add your gear'),sub:sub3,cta:(s3?t('Open bag'):t('Add gear'))}
+    ];
+    g.innerHTML=steps.map(function(s){
+      var state=s.done?'done':(s.n===active?'active':'todo');
+      var badge=s.done?'<span class="guide-badge" aria-hidden="true">&#10003;</span>':('<span class="guide-badge">'+s.n+'</span>');
+      var showCta=(s.n===active)||(s.n===3&&s.done);
+      var cta=showCta?('<button type="button" class="guide-cta" data-gstep="'+s.n+'">'+s.cta+'</button>'):'';
+      return '<div class="guide-step '+state+'">'+badge+'<div class="guide-body"><b>'+s.title+'</b><span>'+s.sub+'</span>'+cta+'</div></div>';
+    }).join('');
+    g.querySelectorAll('[data-gstep]').forEach(function(b){ b.onclick=function(){
+      var k=b.getAttribute('data-gstep');
+      if(k==='1') openSignin();
+      else if(k==='2'){ if(!USER){ openSignin(); } else { openPlan(1); } }
+      else if(k==='3'){ if(!USER){ openSignin(); } else if(BAG.length){ renderBag(); open('bagOv'); } else { guideGoGear(); } }
+    }; });
+    var af=document.getElementById('guideAfter');
+    if(af) af.innerHTML='<b>'+t('After you reserve')+':</b> '+t('check the kit list at pickup, keep your gear safe and dry, and bring it all back in the same bag on your return day.');
+  }
+  // Dates are set: close any planner and point the student at the equipment grid (no blank "now what?" moment).
+  function guideGoGear(){
+    close('planOv');
+    var p=document.querySelector('.products'); if(p) p.scrollIntoView({behavior:'smooth',block:'start'});
+    toast(t('Dates set. Tap any camera or item to add it to your bag.'));
+  }
+  // After the student signs in (or a hold student chooses "request anyway"): continue whatever they were
+  // doing, or walk them straight to the date picker. The next sheet opens BEFORE the auth sheet closes so
+  // the screen never drops to an unlocked/blank state between steps.
+  function walkAfterAuth(fromSheet, dateToast){
+    if(pendingCalDay){ var d=pendingCalDay; pendingCalDay=null; calDayReserve(d); if(fromSheet) close(fromSheet); return; }
+    if(pendingAdd && datesReady()){ var a=pendingAdd; pendingAdd=null; if(fromSheet) close(fromSheet); addToBag(a); return; }
+    if(!datesReady()){ openPlan(1); if(fromSheet) close(fromSheet); if(dateToast) toast(t(dateToast)); return; }   // auto-open the date picker
+    if(fromSheet) close(fromSheet); guideGoGear();   // already have dates + nothing pending: send them to the gear
+  }
+
+  // ===== sign-in =====
+  function openSignin(){ showStep1(); open('signinOv'); var i=document.getElementById('sid'); if(i){ try{ i.focus(); }catch(e){} } }
+  function showStep1(){ document.getElementById('siStep1').style.display=''; document.getElementById('siStep2').style.display='none'; var _sb=document.getElementById('siBan'); if(_sb) _sb.style.display='none'; document.getElementById('signinMsg').textContent=''; }
+  // Reservation lockout (late-return penalty): the student signs in, sees why, and cannot go further.
+  function showBan(ban, pool){
+    ban=ban||{}; window._lastBan=ban; window._lastBanPool=pool;
+    document.getElementById('siStep1').style.display='none';
+    document.getElementById('siStep2').style.display='none';
+    document.getElementById('siBan').style.display='';
+    var tt=document.getElementById('siBanTitle'); if(tt) tt.textContent=t('Reservations on hold');
+    var tn=teacherNm(pool);
+    var parts=[t('You returned a camera very late, and other students were waiting to use it.')];
+    if(ban.permanent){ parts.push(tf('%s turned off your equipment reservations. Please see %s in class.', capFirst(tn), tn)); }
+    else {
+      parts.push(tf('%s put your equipment reservations on hold.', capFirst(tn)));
+      var n=(ban.days_left!=null?ban.days_left:0);
+      var daysTxt=n+' '+(n===1?t('day'):t('days'));
+      var dateTxt=''; if(ban.until){ var d=new Date(ban.until+'T00:00:00'); if(!isNaN(d.getTime())) dateTxt=(d.getMonth()+1)+'/'+d.getDate(); }
+      parts.push(tf('You can reserve again in %s%s.', daysTxt, (dateTxt?(' ('+dateTxt+')'):'')));
+    }
+    parts.push(tf('Talk to %s if you have a question.', tn));
+    document.getElementById('siBanMsg').innerHTML=parts.map(function(p){ return '<p>'+p+'</p>'; }).join('');
+  }
+  function showStep2(j){
+    document.getElementById('siStep1').style.display='none'; document.getElementById('siStep2').style.display='';
+    var per=String(j.period||'').replace(/^0+/,'');
+    document.getElementById('siWho').innerHTML='<b>'+esc(j.label||'')+'</b>'+(per?(' &middot; '+t('Period')+' '+esc(per)):'')+(j.course?('<br><span class="si-course">'+esc(j.course)+'</span>'):'');
+    document.getElementById('siSc').value=fmtPhone(j.student_cell||'');
+    document.getElementById('siPg').value=j.parent_guardian||'';
+    document.getElementById('siPc').value=fmtPhone(j.parent_cell||'');
+    document.getElementById('siMsg2').textContent='';
+  }
+  function doSignin(){
+    var raw=(document.getElementById('sid').value||'').trim();
+    var v=(raw.toLowerCase()==='teacher')?'teacher':raw.replace(/\D/g,'');
+    var m=document.getElementById('signinMsg');
+    if(v!=='teacher' && v.length<5){ m.className='sheet-msg err'; m.textContent=t('Enter your full student number.'); return; }
+    m.className='sheet-msg'; m.textContent=t('Checking…');
+    api('/api/camera/student_info',{student_id:v}).then(function(j){
+      if(!j||!j.found){ m.className='sheet-msg err'; m.textContent=t('We could not find that student number.'); return; }
+      if(j.banned){ m.textContent=''; showBan(j.ban||{}, j.pool); return; }
+      if(j.eligible===false){
+        USER={ id:v, label:j.label||'', name:j.name||'', period:String(j.period||''), course:j.course||'',
+               hold:true, missing:(j.missing_count!=null?j.missing_count:null),
+               missing_limit:(j.missing_limit!=null?j.missing_limit:6), p2_ok:false, gearUnlocked:false,
+               pool:(j.pool||TEACHER), pools:(j.pools||null), teacher:(j.teacher||''),
+               sc:(j.student_cell||''), pg:(j.parent_guardian||''), pc:(j.parent_cell||'') };
+        saveUser(); refreshAccount(); close('signinOv'); openHold(); return;
+      }
+      window._siLookup={ id:v, label:j.label||'', name:j.name||'', period:String(j.period||''), course:j.course||'',
+                         pool:j.pool||TEACHER, pools:(j.pools||null), teacher:j.teacher||'', p2_ok:!!j.p2_ok };
+      showStep2(j);
+    }).catch(function(){ m.className='sheet-msg err'; m.textContent=t('Could not reach the server. Try again.'); });
+  }
+  function siConfirm(){
+    var L=window._siLookup||{};
+    var sc=document.getElementById('siSc').value.trim(), pg=document.getElementById('siPg').value.trim(), pc=document.getElementById('siPc').value.trim();
+    var scD=sc.replace(/\D/g,''), pcD=pc.replace(/\D/g,'');
+    // HARD RULE: a student cannot continue without all three contacts (own cell, parent/guardian name, parent/guardian cell).
+    var m2=document.getElementById('siMsg2'), miss=[];
+    if(scD.length!==10) miss.push(t('your cell number'));
+    if(!pg) miss.push(t('a parent or guardian name'));
+    if(pcD.length!==10) miss.push(t('a parent or guardian cell number'));
+    if(miss.length){
+      var phrase=(miss.length===1)?miss[0]:(miss.slice(0,-1).join(', ')+' '+t('and')+' '+miss[miss.length-1]);
+      m2.className='sheet-msg err'; m2.textContent=tf('All three are required to continue. Please add %s.', phrase);
+      return;
+    }
+    m2.className='sheet-msg'; m2.textContent='';
+    USER={ id:L.id, label:L.label, name:L.name, period:L.period, course:L.course, pool:L.pool, pools:(L.pools||null), teacher:L.teacher,
+           p2_ok:!!L.p2_ok, hold:false, gearUnlocked:false,
+           sc:fmtPhone(scD), pg:pg, pc:fmtPhone(pcD) };
+    saveUser(); refreshAccount();
+    if(scD.length===10 || pg || pcD.length===10){
+      api('/api/camera/student_update',{student_id:L.id, student_cell:USER.sc, parent_guardian:pg, parent_cell:USER.pc}).catch(function(){});
+    }
+    walkAfterAuth('signinOv', 'You are signed in. Now pick your dates.');   // close the sheet + walk them to the next step (no blank screen)
+  }
+  document.getElementById('signinGo').addEventListener('click', doSignin);
+  document.getElementById('sid').addEventListener('keydown', function(e){ if(e.key==='Enter') doSignin(); });
+  document.getElementById('siConfirm').addEventListener('click', siConfirm);
+  document.getElementById('siBack').addEventListener('click', function(){ window._siLookup=null; showStep1(); var i=document.getElementById('sid'); if(i){ i.value=''; try{ i.focus(); }catch(e){} } });   // wrong person: the gate cannot be closed, so step back to the number
+  document.getElementById('siBanBack').addEventListener('click', function(){ showStep1(); var i=document.getElementById('sid'); if(i){ i.value=''; try{ i.focus(); }catch(e){} } });   // locked-out student: back to the number (in case of a typo)
+  document.getElementById('acctBtn').addEventListener('click', function(){ if(USER){ openAccount(); } else { openSignin(); } });
+  document.getElementById('cartBtn').addEventListener('click', function(){ if(!USER){ openSignin(); return; } renderBag(); open('bagOv'); });
+  // Quick-access dropdown nav (hamburger)
+  (function(){
+    var btn=document.getElementById('navBtn'), menu=document.getElementById('navMenu'), wrap=btn&&btn.closest('.navmenu-wrap');
+    if(!btn||!menu) return;
+    if(FROM_CONSOLE){ var _bk=document.getElementById('navBackEM'), _bs=document.getElementById('navBackSep'); if(_bk) _bk.hidden=false; if(_bs) _bs.hidden=false; }   // show "Back to Equipment Manager" only when opened from the console
+    function openMenu(){ menu.hidden=false; btn.setAttribute('aria-expanded','true'); btn.classList.add('on'); }
+    function closeMenu(){ menu.hidden=true; btn.setAttribute('aria-expanded','false'); btn.classList.remove('on'); }
+    btn.addEventListener('click', function(e){ e.stopPropagation(); if(menu.hidden) openMenu(); else closeMenu(); });
+    document.addEventListener('click', function(e){ if(!menu.hidden && wrap && !wrap.contains(e.target)) closeMenu(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeMenu(); });
+    function toProducts(){ var p=document.querySelector('.products'); if(p) p.scrollIntoView({behavior:'smooth',block:'start'}); }
+    menu.querySelectorAll('[data-nav]').forEach(function(b){ b.addEventListener('click', function(){
+      var a=b.getAttribute('data-nav');
+      if(a==='popular'){ renderPopular(); toProducts(); }
+      else if(a.indexOf('cat:')===0){ var c=a.slice(4); renderCat(c); document.querySelectorAll('.catn').forEach(function(x){ x.classList.toggle('active', x.getAttribute('data-cat')===c); }); toProducts(); }
+      else if(a==='calendar'){ var cv=document.getElementById('calview'); if(cv){ cv.open=true; renderCalView(); cv.scrollIntoView({behavior:'smooth',block:'start'}); } }
+      else if(a==='account'){ document.getElementById('acctBtn').click(); }
+      else if(a==='bag'){ document.getElementById('cartBtn').click(); }
+      closeMenu();
+    }); });
+    menu.querySelectorAll('.navmenu-link').forEach(function(l){ l.addEventListener('click', closeMenu); });
+  })();
+  // ===== student account: profile card -> my reservations -> Edit / Log out =====
+  var acctEdit=false, MYRESV=null, confirmingCancel=null;   // MYRESV={active,history} once loaded; confirmingCancel = the reservation id awaiting a cancel confirm
+  function openAccount(){ if(!USER){ openSignin(); return; } acctEdit=false; MYRESV=null; confirmingCancel=null; renderAccount(); open('acctOv'); loadMyReservations(); }
+  function acctRow(k,v){ return '<div class="acct-row"><span class="acct-k">'+esc(k)+'</span><span class="acct-v">'+(v?esc(v):'<em class="acct-empty">'+t('Not set')+'</em>')+'</span></div>'; }
+  function fmtResvDate(iso){ if(!iso) return ''; var p=iso.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]); return DOW[d.getDay()]+' '+MON[d.getMonth()]+' '+d.getDate(); }
+  function loadMyReservations(){
+    api('/api/camera/my_reservations',{student_id:USER.id})
+      .then(function(j){ MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[]}; if(!acctEdit && document.getElementById('acctOv').classList.contains('open')) renderAccount(); })
+      .catch(function(){ MYRESV={active:[], history:[], err:true}; if(!acctEdit && document.getElementById('acctOv').classList.contains('open')) renderAccount(); });
+  }
+  function resvItemsLabel(r){ return r.items.map(function(i){ return i.label; }).filter(Boolean).join(', '); }
+  // ===== memory card held in the wallet (set by Mr. Silva in the Camera Manager Card Wallet) =====
+  // The backend returns ONLY this student's own held cards: slot + when + camera. Shown first in My Account.
+  function fmtHeld(iso){ if(!iso) return ''; var d=new Date(iso); if(isNaN(d.getTime())) return ''; return DOW[d.getDay()]+' '+MON[d.getMonth()]+' '+d.getDate(); }
+  function cardSectionHtml(){
+    var cs=(MYRESV&&MYRESV.cards)||[]; if(!cs.length) return '';
+    return '<div class="acct-sec acct-card-sec"><div class="acct-sec-t">'+t('Your memory card')+'</div>'+cs.map(function(c){
+      var since=fmtHeld(c.held_at), cam=String(c.from_camera||'').replace(/^cam\s*/i,'');
+      var meta=[since?tf('Held since %s', since):'', cam?tf('From camera %s', cam):''].filter(Boolean).map(esc).join(' &middot; ');
+      return '<div class="card-hold"><div class="card-slot" aria-hidden="true"><span class="card-slot-k">'+t('Slot')+'</span><span class="card-slot-n">'+esc(String(c.slot))+'</span></div>'+
+        '<div class="card-hold-tx"><div class="card-hold-h">'+esc(tf('Your memory card is safe in wallet slot %s.', c.slot))+'</div>'+
+        (meta?'<div class="card-hold-m">'+meta+'</div>':'')+
+        '<div class="card-hold-n">'+t('Ask Mr. Silva for it when you are ready to download your photos.')+'</div></div></div>';
+    }).join('')+'</div>';
+  }
+  function resvSectionHtml(){
+    if(MYRESV===null) return '<div class="acct-sec"><div class="acct-sec-t">'+t('My reservations')+'</div><div class="acct-resv-load">'+t('Loading…')+'</div></div>';
+    var a=MYRESV.active||[], h=MYRESV.history||[];
+    var rows = a.length ? a.map(function(r){
+      var pending=(r.approved===false), pickedUp=(r.status==='out');
+      var pill = pending?'<span class="resv-pill pend">'+t('Waiting for OK')+'</span>':(pickedUp?'<span class="resv-pill out">'+t('Picked up')+'</span>':'<span class="resv-pill ok">'+t('Reserved')+'</span>');
+      var action='';
+      if(!pickedUp){
+        action = (confirmingCancel===r.id)
+          ? '<div class="resv-confirm"><span>'+t('Cancel this reservation?')+'</span><div class="resv-confirm-btns"><button type="button" class="btn sm" data-cxyes="'+esc(r.id)+'">'+t('Yes, cancel')+'</button><button type="button" class="btn sm ghost" data-cxno="1">'+t('Keep it')+'</button></div></div>'
+          : '<div class="resv-btns"><button type="button" class="btn sm resv-mod" data-mod="'+esc(r.id)+'">'+t('Modify')+'</button><button type="button" class="btn sm ghost resv-cancel" data-cx="'+esc(r.id)+'">'+t('Cancel')+'</button></div>';
+      } else { action='<div class="resv-note">'+t('Picked up. Return it to Mr. Silva when you are done.')+'</div>'; }
+      return '<div class="resv-card"><div class="resv-top"><span class="resv-dates">'+fmtResvDate(r.out)+' &rarr; '+fmtResvDate(r.due)+'</span>'+pill+'</div>'+
+        '<div class="resv-items">'+esc(resvItemsLabel(r))+'</div>'+action+'</div>';
+    }).join('') : '<div class="acct-resv-empty">'+(MYRESV.err?t('Could not load your reservations. Try again.'):t('You have no reservations right now.'))+'</div>';
+    var histBlock = h.length ? ('<details class="resv-hist"><summary class="resv-hsum">'+tf('Past reservations (%s)', h.length)+'</summary>'+
+      h.map(function(r){ return '<div class="resv-hline"><span class="resv-hdate">'+fmtResvDate(r.out)+' &rarr; '+fmtResvDate(r.due)+'</span><span class="resv-hitems">'+esc(resvItemsLabel(r))+'</span></div>'; }).join('')+'</details>') : '';
+    return '<div class="acct-sec"><div class="acct-sec-t">'+t('My reservations')+'</div>'+rows+histBlock+'</div>';
+  }
+  function doCancelResv(id){
+    confirmingCancel=null;
+    api('/api/camera/cancel',{student_id:USER.id, id:id}).then(function(j){
+      if(j&&j.ok){ toast(t('Reservation canceled.')); MYRESV=null; renderAccount(); loadMyReservations(); loadCal(); }
+      else { toast((j&&j.error)||t('Could not cancel. Try again.')); }
+    }).catch(function(){ toast(t('Could not cancel. Try again.')); });
+  }
+  function renderAccount(){
+    var b=document.getElementById('acctBody'); if(!b||!USER) return;
+    var per=String(USER.period||'').replace(/\D/g,''), teach=USER.teacher||TEACHER_NAME[USER.pool]||'';
+    var meta=[(per?(t('Period')+' '+per):''), (USER.course||''), teach].filter(Boolean).map(esc).join(' &middot; ');
+    if(!acctEdit){
+      b.innerHTML='<h2 id="acctTitle">'+t('My account')+'</h2>'+
+        '<div class="acct-name">'+esc(USER.name||USER.label||t('Student'))+'</div>'+
+        (meta?'<div class="acct-meta">'+meta+'</div>':'')+
+        cardSectionHtml()+
+        '<div class="acct-rows">'+
+          acctRow(t('Student number'), USER.id)+
+          acctRow(t('Your cell'), USER.sc)+
+          acctRow(t('Parent or guardian'), USER.pg)+
+          acctRow(t('Parent or guardian cell'), USER.pc)+
+        '</div>'+
+        resvSectionHtml()+
+        '<div class="sheet-actions"><button type="button" class="btn ghost" id="acctEditBtn">'+t('Edit my info')+'</button><button type="button" class="btn" id="acctLogout">'+t('Log out')+'</button></div>';
+      document.getElementById('acctEditBtn').onclick=function(){ acctEdit=true; renderAccount(); };
+      document.getElementById('acctLogout').onclick=function(){ USER=null; saveUser(); refreshAccount(); close('acctOv'); rerender(); toast(t('Logged out.')); openSignin(); };   // back to the required sign-in gate
+      b.querySelectorAll('[data-cx]').forEach(function(x){ x.onclick=function(){ confirmingCancel=x.getAttribute('data-cx'); renderAccount(); }; });
+      b.querySelectorAll('[data-cxno]').forEach(function(x){ x.onclick=function(){ confirmingCancel=null; renderAccount(); }; });
+      b.querySelectorAll('[data-cxyes]').forEach(function(x){ x.onclick=function(){ doCancelResv(x.getAttribute('data-cxyes')); }; });
+      b.querySelectorAll('[data-mod]').forEach(function(x){ x.onclick=function(){ var id=x.getAttribute('data-mod'); var r=((MYRESV&&MYRESV.active)||[]).filter(function(z){return z.id===id;})[0]; if(r) modifyReservation(r); }; });
+    } else {
+      b.innerHTML='<h2 id="acctTitle">'+t('Edit my info')+'</h2>'+
+        '<p>'+t('Fix anything that is wrong. This updates what is on file for you.')+'</p>'+
+        '<div class="field"><label for="acSc">'+t('Your cell')+'</label><input type="tel" id="acSc" inputmode="numeric" autocomplete="off" value="'+esc(USER.sc||'')+'" placeholder="805-555-1234"></div>'+
+        '<div class="field"><label for="acPg">'+t('Parent or guardian name')+'</label><input type="text" id="acPg" autocomplete="off" value="'+esc(USER.pg||'')+'" placeholder="'+esc(t('First and last name'))+'"></div>'+
+        '<div class="field"><label for="acPc">'+t('Parent or guardian cell')+'</label><input type="tel" id="acPc" inputmode="numeric" autocomplete="off" value="'+esc(USER.pc||'')+'" placeholder="805-555-1234"></div>'+
+        '<div class="sheet-msg" id="acMsg"></div>'+
+        '<div class="sheet-actions"><button type="button" class="btn ghost" id="acCancel">'+t('Cancel')+'</button><button type="button" class="btn" id="acSave">'+t('Save changes')+'</button></div>';
+      document.getElementById('acCancel').onclick=function(){ acctEdit=false; renderAccount(); };
+      document.getElementById('acSave').onclick=saveAccountEdit;
+    }
+  }
+  function saveAccountEdit(){
+    var sc=document.getElementById('acSc').value.trim(), pg=document.getElementById('acPg').value.trim(), pc=document.getElementById('acPc').value.trim();
+    var scD=sc.replace(/\D/g,''), pcD=pc.replace(/\D/g,''), m=document.getElementById('acMsg');
+    USER.sc=(scD.length===10?fmtPhone(scD):sc); USER.pg=pg; USER.pc=(pcD.length===10?fmtPhone(pcD):pc);
+    saveUser();
+    api('/api/camera/student_update',{student_id:USER.id, student_cell:USER.sc, parent_guardian:pg, parent_cell:USER.pc}).catch(function(){});
+    if(m){ m.className='sheet-msg ok'; m.textContent=t('Saved.'); }
+    setTimeout(function(){ acctEdit=false; renderAccount(); }, 500);
+  }
+
+  // ===== missing-work hold dialog =====
+  function openHold(){
+    var lim=(USER&&USER.missing_limit!=null?USER.missing_limit:6);
+    var body=document.getElementById('holdBody');
+    if(USER && USER.missing!=null){
+      var more=Math.max(1,USER.missing-lim);
+      body.innerHTML=(LANG==='es')
+        ? '<b>El préstamo de equipo está en pausa para tu cuenta.</b>Ahora tienes <b>'+USER.missing+'</b> tareas faltantes en Fotografía. Para recuperar tu acceso, entrega <b>'+more+'</b> más para que tu total sea <b>'+lim+'</b> o menos. Aún puedes ver todo el equipo abajo. Si necesitas equipo para una tarea de clase, habla con el Sr. Silva.'
+        : '<b>Equipment checkout is on hold for your account.</b>You currently have <b>'+USER.missing+'</b> missing assignments in Photography. To restore your checkout access, please turn in <b>'+more+'</b> more so your total is <b>'+lim+'</b> or fewer. You can still browse all the equipment below. If you need gear for a class assignment, please see Mr. Silva.';
+    } else {
+      body.innerHTML=(LANG==='es')
+        ? '<b>El préstamo de equipo está en pausa para tu cuenta.</b>Tienes más de <b>'+lim+'</b> tareas faltantes en Fotografía. Entrega tu trabajo faltante para que tu total sea <b>'+lim+'</b> o menos y recuperes tu acceso. Aún puedes ver todo el equipo abajo. Si necesitas equipo para una tarea de clase, habla con el Sr. Silva.'
+        : '<b>Equipment checkout is on hold for your account.</b>You currently have more than <b>'+lim+'</b> missing assignments in Photography. Please turn in your missing work so your total is <b>'+lim+'</b> or fewer to restore your checkout access. You can still browse all the equipment below. If you need gear for a class assignment, please see Mr. Silva.';
+    }
+    document.getElementById('holdOvRow').style.display='none';
+    document.getElementById('holdOvc').value=''; document.getElementById('holdMsg').textContent='';
+    open('holdOv');
+  }
+  document.getElementById('holdOvToggle').addEventListener('click', function(){
+    var r=document.getElementById('holdOvRow'); r.style.display=(r.style.display==='none'?'':'none');
+    if(r.style.display===''){ var i=document.getElementById('holdOvc'); if(i){ try{ i.focus(); }catch(e){} } }
+  });
+  document.getElementById('holdReq').addEventListener('click', function(){
+    if(USER){ USER.holdRequest=true; saveUser(); }   // whole reservation becomes a pending request
+    refreshAccount(); rerender();
+    walkAfterAuth('holdOv', 'OK. Pick your dates and gear, then send the request to Mr. Silva.');   // same guided walk
+  });
+  document.getElementById('holdOvGo').addEventListener('click', function(){
+    var code=(document.getElementById('holdOvc').value||'').trim(), m=document.getElementById('holdMsg');
+    if(!code){ m.className='sheet-msg err'; m.textContent=t('Enter the teacher code.'); return; }
+    m.className='sheet-msg'; m.textContent=t('Checking…');
+    api('/api/camera/override',{code:code, kind:'missing'}).then(function(j){
+      if(j && j.ok){ USER.hold=false; saveUser(); refreshAccount(); m.className='sheet-msg ok'; m.textContent=t('Unlocked by teacher.'); setTimeout(function(){ close('holdOv'); },600); }
+      else { m.className='sheet-msg err'; m.textContent=t('That code is not recognized.'); }
+    }).catch(function(){ m.className='sheet-msg err'; m.textContent=t('Could not reach the server. Try again.'); });
+  });
+
+  // ===== gear-unlock dialog (course-mismatch item) =====
+  var pendingGearItem=null;   // the locked item whose unlock/approval sheet is open
+  function openGear(name){
+    pendingGearItem=name||null;
+    var it=pendingGearItem?findItem(pendingGearItem):null;
+    var intro=document.getElementById('gearIntro');
+    if(intro) intro.innerHTML = it ? (tf('%s is %s. ', '<b>'+esc(it.name)+'</b>', (itemDA(it)?t('for Digital Arts'):t('for Photo 2')))+t('A teacher can unlock it with the code, or you can ask Mr. Silva to approve it.')) : t('A teacher can unlock this with the code, or you can ask Mr. Silva to approve it.');
+    var rq=document.getElementById('gearReq'); if(rq) rq.style.display = pendingGearItem ? '' : 'none';   // no item (global unlock) -> code only
+    document.getElementById('gearOvc').value=''; document.getElementById('gearMsg').textContent='';
+    open('gearOv'); var i=document.getElementById('gearOvc'); if(i){ try{ i.focus(); }catch(e){} }
+  }
+  document.getElementById('gearReq').addEventListener('click', function(){
+    if(!pendingGearItem){ close('gearOv'); return; }
+    REQ[pendingGearItem]=(findItem(pendingGearItem)&&itemDA(findItem(pendingGearItem)))?'digital_arts':'photo2';
+    saveReq(); var nm=pendingGearItem; pendingGearItem=null; close('gearOv'); addToBag(nm);
+  });
+  document.getElementById('gearGo').addEventListener('click', function(){
+    var code=(document.getElementById('gearOvc').value||'').trim(), m=document.getElementById('gearMsg');
+    if(!code){ m.className='sheet-msg err'; m.textContent=t('Enter the teacher code.'); return; }
+    m.className='sheet-msg'; m.textContent=t('Checking…');
+    api('/api/camera/override',{code:code, kind:'gear'}).then(function(j){
+      if(j && j.ok){ if(USER){ USER.gearUnlocked=true; saveUser(); } m.className='sheet-msg ok'; m.textContent=t('Photo 2 gear unlocked.'); rerender(); setTimeout(function(){ close('gearOv'); },600); }
+      else { m.className='sheet-msg err'; m.textContent=t('That code is not recognized.'); }
+    }).catch(function(){ m.className='sheet-msg err'; m.textContent=t('Could not reach the server. Try again.'); });
+  });
+
+  // ===== footer interactions =====
+  function openInfo(title, body){ document.getElementById('infoTitle').textContent=title; document.getElementById('infoBody').innerHTML=body; open('infoOv'); }
+  function openHours(){
+    var d=new Date(); d.setHours(0,0,0,0); if(!isSchoolDay(d)) d=nextSchoolDay(d);
+    var blocks=sched(d);
+    var rows = blocks.length
+      ? blocks.map(function(b){ return '<div class="sched-row"><span>'+esc(b.l)+'</span><span>'+f12(b.s)+' '+t('to')+' '+f12(b.e)+'</span></div>'; }).join('')
+      : '<p class="noresults">'+t('Schedule unavailable right now.')+'</p>';
+    document.getElementById('hoursBody').innerHTML=
+      '<p class="hours-sub">'+t('Bell schedule')+' &middot; '+DOW[d.getDay()]+' '+MON[d.getMonth()]+' '+d.getDate()+'</p>'+
+      '<div class="sched">'+rows+'</div>'+
+      '<p class="hours-note">'+t('Equipment pickup and return happen during the school day. Closed on holidays. Rally, minimum, and finals days run a different schedule.')+'</p>';
+    open('hoursOv');
+  }
+  document.getElementById('footHours').onclick=openHours;
+  document.getElementById('footJobs').onclick=function(){ openInfo(t('Jobs'), '<p>'+t('Want to be an equipment manager? Ask your teacher. It may count for extra credit.')+'</p>'); };
+  document.getElementById('footRental').onclick=function(){ openInfo(t('Rental agreement'), '<p>'+t('The equipment rental agreement will be posted here soon. Ask your teacher for a copy in the meantime.')+'</p>'); };
+  document.getElementById('footProgram').onclick=function(){ openInfo(t('Digital Arts program'), '<p>'+t('Our Digital Arts program website is coming soon.')+'</p>'); };
+
+  // Holiday / maintenance closure banner (Chris 2026-11-19): shown by default, auto-hides on/after this date so it
+  // clears itself the morning reservations resume. To take it down sooner, delete the #holidayNotice markup.
+  var HOLIDAY_NOTICE_UNTIL='2026-11-30';
+  function applyHolidayNotice(){ var el=document.getElementById('holidayNotice'); if(!el) return;
+    el.style.display=(isoOf(new Date())<HOLIDAY_NOTICE_UNTIL)?'':'none'; }
+
+  // ===== init =====
+  // Language: wire the EN/ES toggle, then skin the page (static text + dates) for the stored choice.
+  document.querySelectorAll('.lang-toggle [data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); }); });
+  document.querySelectorAll('.lang-globe').forEach(function(g){ g.addEventListener('click', function(){ setLang(LANG==='en'?'es':'en'); }); });   // every round globe (header + sign-in card) flips the language
+  if(LANG==='es') applyDateLang();
+  applyI18nStatic(); updateLangToggle();
+  applyHolidayNotice();
+  renderDates();
+  renderPopular();   // home view = Popular Rentals (not a category)
+  refreshAccount();
+  loadCal();
+  // Signing in is REQUIRED (Chris 2026-11-05): the gate opens right away and stays until a student signs in.
+  if(!USER) openSignin();
+})();
+</script>
+</body>
+</html>
