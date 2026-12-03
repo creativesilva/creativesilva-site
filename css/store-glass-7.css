@@ -53,3 +53,19 @@ body:has(.sov.open) > :is(header,.store-notice,.store-hero,.holdbar,main,footer)
   backdrop-filter:blur(22px) saturate(165%) brightness(1.06);-webkit-backdrop-filter:blur(22px) saturate(165%) brightness(1.06);
   border-color:var(--g7-edge);box-shadow:var(--g-shadow-lg), var(--g7-bevel), var(--g7-lift), var(--g7-under);}
 .detail-img{background:radial-gradient(circle at 50% 46%, rgba(255,255,255,.10), transparent 64%), rgba(4,10,26,.16);}
+
+/* ---------- Tile 7 v2: STRONGER, matching the winning test tile (Chris 2026-12-02: "I hardly notice it") ----------
+   1. The real tile 7 edge: a bright 2.5px beveled ring, brightest top-left and bottom-right.
+   2. A clear light lift inside the lower half, and a visible soft light spill below the big pieces. */
+:root{
+  --g7-lift:inset 0 -38px 38px -24px rgba(255,255,255,.22);
+  --g7-under:0 -6px 18px -8px rgba(0,0,0,.40), 0 30px 52px -20px rgba(255,255,255,.20);
+}
+.prod,.catn,.hero-top .datebar,.sheet{position:relative;}
+.prod::after,.catn::after,.hero-top .datebar::after,.sheet::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2.5px;pointer-events:none;z-index:3;
+  background:linear-gradient(145deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.30) 26%,rgba(255,255,255,.07) 52%,rgba(255,255,255,.18) 76%,rgba(255,255,255,.62) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);}
+/* pop-ups: lower half glows, lit from below */
+.sheet{background:linear-gradient(to top,rgba(255,255,255,.15) 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,0) 50%), var(--sheet-glass), linear-gradient(rgba(8,16,36,.30),rgba(8,16,36,.30));}
+/* product cards: a gentle lift too (still no extra blur layers) */
+.prod{box-shadow:var(--g-shadow-sm), var(--g7-bevel), inset 0 -30px 32px -24px rgba(255,255,255,.14);}
