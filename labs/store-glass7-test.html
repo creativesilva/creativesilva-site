@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=24" />
+<link rel="stylesheet" href="/css/store-glass.css?v=25" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=2" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -342,6 +342,14 @@
   </div>
 </div>
 
+<!-- Medal viewer (rewards, Chris 2026-12-02): drag to spin the medal; back shows the level + earned date -->
+<div class="sov" id="medalOv" aria-hidden="true">
+  <div class="sheet md-sheet" role="dialog" aria-modal="true" aria-labelledby="medalTitle">
+    <button type="button" class="sheet-x" data-close="medalOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd" id="medalBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" aria-live="polite"></div>
 
 <script>
@@ -522,6 +530,19 @@
     'A Canon BR-E1 wireless remote. Fire the shutter from a distance for group photos, self-portraits, and sharp long exposures without touching the camera.':'Un control remoto inalámbrico Canon BR-E1. Dispara el obturador a distancia para fotos de grupo, autorretratos y exposiciones largas nítidas sin tocar la cámara.',
     'A stylus for the class iPads. Draw, sketch, and design right on the screen. For Digital Arts.':'Un lápiz para los iPads de la clase. Dibuja, boceta y diseña directo en la pantalla. Para Arte Digital.',
     // Holiday / maintenance closure banner (Chris 2026-11-19). Short custom keys; the English lives in the markup (data-i18n-en).
+    // --- rewards / medals (Chris 2026-12-02). Level names stay in English, like brand tiers. ---
+    'Rewards':'Recompensas','Loading your rewards…':'Cargando tus recompensas…','points':'puntos','rentals':'rentas','rental':'renta',
+    '%s points to %s':'%s puntos para %s','Top level reached':'Llegaste al nivel más alto',
+    'Two-night passes earned: %s. Ask Mr. Silva to use one.':'Pases de dos noches ganados: %s. Pídele al Sr. Silva para usar uno.',
+    'Your medals':'Tus medallas','Tap a medal to spin it.':'Toca una medalla para girarla.',
+    'Earned %s':'Ganada el %s','Your first medal':'Tu primera medalla','Locked':'Bloqueada','Reach %s points':'Llega a %s puntos',
+    'Drag to spin':'Arrastra para girar','New level!':'¡Nuevo nivel!','You are a %s!':'¡Eres %s!','Close':'Cerrar',
+    'Rent your first kit to start earning points.':'Renta tu primer kit para empezar a ganar puntos.',
+    'You are really putting clicks on the shutter: %s camera kits in the last 60 days.':'¡De verdad estás usando el obturador! %s kits de cámara en los últimos 60 días.',
+    'Just 1 more rental to %s.':'Solo 1 renta más para %s.','%s more rentals to %s.':'%s rentas más para %s.',
+    'Every on-time return keeps you climbing.':'Cada entrega a tiempo te ayuda a subir.',
+    'Bring the full kit back on time to keep leveling up.':'Regresa el kit completo y a tiempo para seguir subiendo.',
+    'Light Writer! Every 10 more rentals earns another two-night pass.':'¡Light Writer! Cada 10 rentas más ganas otro pase de dos noches.',
     'holidayBreakEyebrow':'Sala de equipo cerrada por las vacaciones de Thanksgiving',
     'holidayBreakBody':'Todas las reservaciones del <b>viernes 20 de noviembre</b> están canceladas. Durante las vacaciones, el Sr. Silva va a revisar con cuidado cada cámara y kit: limpiando los lentes y los sensores y actualizando el inventario para que tu equipo esté limpio, funcional y contado. Lamentamos las molestias. Las reservaciones vuelven cuando regresemos el <b>lunes 30 de noviembre</b>. Gracias por tu comprensión. Todavía puedes reservar cámaras para fechas futuras ahora mismo.'
   };
@@ -1854,7 +1875,8 @@
     if(scD.length===10 || pg || pcD.length===10){
       api('/api/camera/student_update',{student_id:L.id, student_cell:USER.sc, parent_guardian:pg, parent_cell:USER.pc}).catch(function(){});
     }
-    walkAfterAuth('signinOv', 'You are signed in. Now pick your dates.');   // close the sheet + walk them to the next step (no blank screen)
+    walkAfterAuth('signinOv', 'You are signed in. Now pick your dates.');
+    setTimeout(rwCheck, 1200);   // rewards: show a new (or backdated) medal once the next sheet closes   // close the sheet + walk them to the next step (no blank screen)
   }
   document.getElementById('signinGo').addEventListener('click', doSignin);
   document.getElementById('sid').addEventListener('keydown', function(e){ if(e.key==='Enter') doSignin(); });
@@ -1894,6 +1916,87 @@
     api('/api/camera/my_reservations',{student_id:USER.id})
       .then(function(j){ MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[]}; if(!acctEdit && document.getElementById('acctOv').classList.contains('open')) renderAccount(); })
       .catch(function(){ MYRESV={active:[], history:[], err:true}; if(!acctEdit && document.getElementById('acctOv').classList.contains('open')) renderAccount(); });
+  }
+  // ===== REWARDS (Chris 2026-12-02): levels + medals, computed from THIS student's own rental history =====
+  // Backdated automatically: every past rental counts as a full good rental (25) until the server also sends
+  // on-time + full-kit info; a kit that is out right now counts its pickup (10). Nothing leaves the browser.
+  var RW_LEVELS=[{k:'rookie',n:'Rookie',min:0},{k:'shutterbug',n:'Shutterbug',min:100},{k:'storyteller',n:'Storyteller',min:250},{k:'imagemaker',n:'Image Maker',min:450},{k:'lightwriter',n:'Light Writer',min:700}];
+  var RW_GOOD=25, RW_PICKUP=10, RW_IMG='/assets/images/store/medals/medal-', RW=null;
+  function rwImg(k){ return RW_IMG+k+'-v1.webp'; }
+  function rwCompute(res){
+    var bad=/cancel|denied|declin|reject/i;
+    var hist=((res&&res.history)||[]).filter(function(r){ return !bad.test(String(r.status||'')); }).slice().sort(function(a,b){ return String(a.out||'').localeCompare(String(b.out||'')); });
+    var act=((res&&res.active)||[]).filter(function(r){ return r.status==='out'; });
+    var pts=0, earned=[null], lvl=0;
+    function bump(n, when){ pts+=n; for(var i=1;i<RW_LEVELS.length;i++){ if(earned[i]===undefined && pts>=RW_LEVELS[i].min) earned[i]=when||''; } }
+    hist.forEach(function(r){ bump(RW_GOOD, r.due||r.out); });
+    act.forEach(function(r){ bump(RW_PICKUP, r.out); });
+    for(var i=0;i<RW_LEVELS.length;i++){ if(pts>=RW_LEVELS[i].min) lvl=i; }
+    var passes=(lvl>=2?1:0)+(lvl>=3?1:0)+(lvl>=4?1:0)+(pts>700?Math.floor((pts-700)/250):0);
+    var cut=new Date(); cut.setDate(cut.getDate()-60); var cutIso=cut.toISOString().slice(0,10);
+    var isCam=function(r){ return (r.items||[]).some(function(it){ return /eos|camera|cámara|cam\b/i.test(String(it.label||'')); }); };
+    var cams60=hist.concat(act).filter(function(r){ return String(r.out||'')>=cutIso && isCam(r); }).length;
+    return {pts:pts, lvl:lvl, earned:earned, passes:passes, rentals:hist.length+act.length, cams60:cams60};
+  }
+  function rwMessage(R){
+    if(!R.rentals) return t('Rent your first kit to start earning points.');
+    if(R.lvl>=4) return t('Light Writer! Every 10 more rentals earns another two-night pass.');
+    if(R.cams60>=3) return tf('You are really putting clicks on the shutter: %s camera kits in the last 60 days.', R.cams60);
+    var nx=RW_LEVELS[R.lvl+1], need=Math.ceil((nx.min-R.pts)/RW_GOOD);
+    if(need<=1) return tf('Just 1 more rental to %s.', nx.n);
+    if(need<=3) return tf('%s more rentals to %s.', need, nx.n);
+    return (new Date().getDate()%2) ? t('Every on-time return keeps you climbing.') : t('Bring the full kit back on time to keep leveling up.');
+  }
+  function rwSectionHtml(){
+    if(MYRESV===null) return '<div class="acct-sec rw-sec"><div class="acct-sec-t">'+t('Rewards')+'</div><div class="acct-resv-load">'+t('Loading your rewards…')+'</div></div>';
+    var R=RW=rwCompute(MYRESV), L=RW_LEVELS[R.lvl], nx=RW_LEVELS[R.lvl+1];
+    var pct= nx ? Math.max(4, Math.round((R.pts-L.min)/(nx.min-L.min)*100)) : 100;
+    var shelf=RW_LEVELS.map(function(x,i){ var got=i<=R.lvl;
+      return '<button type="button" class="rw-shelf-m'+(got?'':' locked')+(i===R.lvl?' cur':'')+'" data-medal="'+i+'" aria-label="'+esc(x.n)+'"><img src="'+rwImg(x.k)+'" alt="" loading="lazy"><span class="rw-shelf-n">'+esc(x.n)+'</span>'+(got?'':'<span class="rw-shelf-p">'+x.min+' '+t('points')+'</span>')+'</button>'; }).join('');
+    return '<div class="acct-sec rw-sec"><div class="acct-sec-t">'+t('Rewards')+'</div>'+
+      '<div class="rw-top"><button type="button" class="rw-medal" data-medal="'+R.lvl+'" aria-label="'+esc(L.n)+'"><img src="'+rwImg(L.k)+'" alt=""></button>'+
+        '<div class="rw-info"><div class="rw-lvl">'+esc(L.n)+'</div>'+
+        '<div class="rw-pts">'+R.pts+' '+t('points')+' &middot; '+R.rentals+' '+(R.rentals===1?t('rental'):t('rentals'))+'</div>'+
+        '<div class="rw-bar"><span style="width:'+pct+'%"></span></div>'+
+        '<div class="rw-next">'+(nx?esc(tf('%s points to %s', nx.min-R.pts, nx.n)):t('Top level reached'))+'</div></div></div>'+
+      '<div class="rw-msg">'+esc(rwMessage(R))+'</div>'+
+      (R.passes?'<div class="rw-pass">'+esc(tf('Two-night passes earned: %s. Ask Mr. Silva to use one.', R.passes))+'</div>':'')+
+      '<div class="rw-shelf-t">'+t('Your medals')+' <span>'+t('Tap a medal to spin it.')+'</span></div><div class="rw-shelf">'+shelf+'</div></div>';
+  }
+  function rwWire(scope){ scope.querySelectorAll('[data-medal]').forEach(function(b){ b.onclick=function(){ openMedal(+b.getAttribute('data-medal'), false); }; }); }
+  function fmtEarned(iso){ if(!iso) return ''; var p=String(iso).slice(0,10).split('-'); if(p.length<3) return ''; var d=new Date(+p[0],+p[1]-1,+p[2]); return MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear(); }
+  // Spinning medal viewer: front + back faces in 3D; drag (mouse or finger) to spin, settles face-on.
+  function openMedal(i, isNew){
+    var L=RW_LEVELS[i], R=RW||{lvl:0,earned:[null]}, got=i<=R.lvl, when=R.earned&&R.earned[i];
+    var backLine = !got ? tf('Reach %s points', L.min) : (i===0 ? t('Your first medal') : (fmtEarned(when) ? tf('Earned %s', fmtEarned(when)) : ''));
+    var b=document.getElementById('medalBody');
+    b.innerHTML=(isNew?'<div class="md-new">'+t('New level!')+'</div><h2 class="md-title" id="medalTitle">'+esc(tf('You are a %s!', L.n))+'</h2>':'<h2 class="md-title" id="medalTitle">'+esc(L.n)+'</h2>')+
+      '<div class="md-stage"><div class="md-card'+(got?'':' locked')+'" id="mdCard">'+
+        '<div class="md-face md-front"><img src="'+rwImg(L.k)+'" alt="'+esc(L.n)+'" draggable="false"></div>'+
+        '<div class="md-face md-back"><img src="'+rwImg('back')+'" alt="" draggable="false"><div class="md-back-tx"><span class="md-back-n">'+esc(L.n)+'</span><span class="md-back-d">'+esc(got?backLine:t('Locked'))+'</span></div></div>'+
+      '</div></div>'+
+      '<div class="md-hint">'+(got?t('Drag to spin'):esc(tf('Reach %s points', L.min)))+'</div>';
+    open('medalOv');
+    var card=document.getElementById('mdCard'), rot=isNew?-540:0, start=0, base=0, dragging=false, lastX=0, vel=0, lastT=0;
+    function set(a, anim){ card.style.transition=anim?'transform .9s cubic-bezier(.2,.8,.2,1)':'none'; card.style.transform='rotateY('+a+'deg)'; card.style.setProperty('--shine', (((a%360)+360)%360/360*200-50)+'%'); }
+    set(rot,false); requestAnimationFrame(function(){ requestAnimationFrame(function(){ rot=0; set(rot,true); }); });
+    var stage=b.querySelector('.md-stage');
+    stage.onpointerdown=function(e){ dragging=true; stage.setPointerCapture(e.pointerId); start=e.clientX; base=rot; lastX=e.clientX; lastT=e.timeStamp; vel=0; };
+    stage.onpointermove=function(e){ if(!dragging) return; var dt=Math.max(1,e.timeStamp-lastT); vel=(e.clientX-lastX)/dt; lastX=e.clientX; lastT=e.timeStamp; rot=base+(e.clientX-start)*0.7; set(rot,false); };
+    stage.onpointerup=stage.onpointercancel=function(){ if(!dragging) return; dragging=false; rot+=Math.max(-540,Math.min(540,vel*260)); rot=Math.round(rot/180)*180; set(rot,true); };
+  }
+  // On sign-in / page load: quietly load this student's history; if their level went up since this device last
+  // showed it (or this is the first look, backdated), pop the new medal once no other sheet is open.
+  function rwCheck(){
+    if(!USER) return; var id=USER.id;
+    api('/api/camera/my_reservations',{student_id:id}).then(function(j){
+      if(!USER||USER.id!==id) return;
+      MYRESV={active:(j&&j.active)||[], history:(j&&j.history)||[], cards:(j&&j.held_cards)||[]};
+      var R=RW=rwCompute(MYRESV), key='pv_lvl_'+id, seen=-1; try{ var v=localStorage.getItem(key); if(v!=null) seen=+v; }catch(e){}
+      if(R.lvl>Math.max(seen,0) || (seen<0 && R.lvl>0)){
+        var tries=0; (function wait(){ if(document.querySelector('.sov.open')){ if(++tries<90) setTimeout(wait,1000); return; } openMedal(R.lvl, true); try{ localStorage.setItem(key, String(R.lvl)); }catch(e){} })();
+      } else { try{ localStorage.setItem(key, String(R.lvl)); }catch(e){} }
+    }).catch(function(){});
   }
   function resvItemsLabel(r){ return r.items.map(function(i){ return i.label; }).filter(Boolean).join(', '); }
   // ===== memory card held in the wallet (set by Mr. Silva in the Camera Manager Card Wallet) =====
@@ -1944,6 +2047,7 @@
       b.innerHTML='<h2 id="acctTitle">'+t('My account')+'</h2>'+
         '<div class="acct-name">'+esc(USER.name||USER.label||t('Student'))+'</div>'+
         (meta?'<div class="acct-meta">'+meta+'</div>':'')+
+        rwSectionHtml()+
         cardSectionHtml()+
         '<div class="acct-rows">'+
           acctRow(t('Student number'), USER.id)+
@@ -1954,6 +2058,7 @@
         resvSectionHtml()+
         '<div class="sheet-actions"><button type="button" class="btn ghost" id="acctEditBtn">'+t('Edit my info')+'</button><button type="button" class="btn" id="acctLogout">'+t('Log out')+'</button></div>';
       document.getElementById('acctEditBtn').onclick=function(){ acctEdit=true; renderAccount(); };
+      rwWire(b);
       document.getElementById('acctLogout').onclick=function(){ USER=null; saveUser(); refreshAccount(); close('acctOv'); rerender(); toast(t('Logged out.')); openSignin(); };   // back to the required sign-in gate
       b.querySelectorAll('[data-cx]').forEach(function(x){ x.onclick=function(){ confirmingCancel=x.getAttribute('data-cx'); renderAccount(); }; });
       b.querySelectorAll('[data-cxno]').forEach(function(x){ x.onclick=function(){ confirmingCancel=null; renderAccount(); }; });
@@ -2079,6 +2184,7 @@
   renderDates();
   renderPopular();   // home view = Popular Rentals (not a category)
   refreshAccount();
+  if(USER) setTimeout(rwCheck, 1500);   // rewards check for a returning signed-in student
   loadCal();
   // Signing in is REQUIRED (Chris 2026-11-05): the gate opens right away and stays until a student signs in.
   if(!USER) openSignin();

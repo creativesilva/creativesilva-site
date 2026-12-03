@@ -471,3 +471,49 @@ html::-webkit-scrollbar{width:10px;background:transparent;}
 html::-webkit-scrollbar-track{background:transparent;}
 html::-webkit-scrollbar-thumb{background:rgba(150,235,245,.26);border-radius:10px;border:3px solid transparent;background-clip:padding-box;}
 html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px solid transparent;background-clip:padding-box;}
+
+/* ---------- Rewards + medals (Chris 2026-12-02) ----------
+   Level card (current medal, points, progress bar), a 5-medal shelf (locked medals are gray),
+   and a spinning medal viewer: two faces in 3D, drag to spin, a soft shine that slides as it turns. */
+.rw-sec{margin-top:4px;}
+.rw-top{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;}
+.rw-medal{width:96px;height:96px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45));transition:transform .2s;}
+.rw-medal img{width:100%;height:100%;display:block;}
+@media (hover:hover){ .rw-medal:hover{transform:scale(1.04) rotate(-3deg);} }
+.rw-lvl{font-family:var(--font-head);font-weight:700;font-size:1.35rem;letter-spacing:.03em;text-transform:uppercase;color:#fff;line-height:1.05;}
+.rw-pts{margin-top:3px;font-size:.84rem;color:var(--g-muted);font-variant-numeric:tabular-nums;}
+.rw-bar{margin-top:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.10);box-shadow:inset 0 1px 2px rgba(0,0,0,.4);overflow:hidden;}
+.rw-bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#00b8b8,#7b5cff 60%,#e58ff5);box-shadow:0 0 10px rgba(123,92,255,.55);}
+.rw-next{margin-top:6px;font-size:.78rem;color:var(--g-teal-lt);font-weight:600;}
+.rw-msg{margin-top:12px;padding:10px 12px;border-radius:var(--g-r-md);background:rgba(255,255,255,.06);border:1px solid var(--g7-edge,rgba(255,255,255,.18));font-size:.86rem;line-height:1.4;color:#fff;text-wrap:balance;}
+.rw-pass{margin-top:8px;padding:9px 12px;border-radius:var(--g-r-md);background:rgba(245,179,1,.12);border:1px solid rgba(245,179,1,.35);color:#ffd166;font-size:.82rem;font-weight:600;}
+.rw-shelf-t{margin-top:14px;font-family:var(--font-head);font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#fff;}
+.rw-shelf-t span{font-family:inherit;font-weight:500;letter-spacing:0;text-transform:none;color:var(--g-faint);margin-left:6px;}
+.rw-shelf{margin-top:8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+.rw-shelf-m{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px 8px;border-radius:var(--g-r-md);border:1px solid transparent;background:none;cursor:pointer;color:#fff;}
+.rw-shelf-m img{width:100%;max-width:64px;aspect-ratio:1/1;display:block;filter:drop-shadow(0 5px 10px rgba(0,0,0,.4));}
+.rw-shelf-m.cur{background:rgba(255,255,255,.06);border-color:var(--g7-edge,rgba(255,255,255,.18));}
+.rw-shelf-m.locked img{filter:grayscale(1) brightness(.55) contrast(.9);opacity:.75;}
+.rw-shelf-n{font-size:.62rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1.1;text-align:center;min-height:2.2em;display:flex;align-items:center;}
+.rw-shelf-p{font-size:.6rem;color:var(--g-faint);font-variant-numeric:tabular-nums;margin-top:-2px;}
+@media (hover:hover){ .rw-shelf-m:hover{background:rgba(255,255,255,.06);} }
+
+/* Medal viewer */
+.md-sheet{max-width:420px;}
+#medalBody{text-align:center;}
+.md-new{font-family:var(--font-head);font-weight:700;font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:#ffd166;}
+.md-title{margin:4px 0 6px;font-size:1.6rem;}
+.md-stage{perspective:1100px;width:min(72vw,300px);aspect-ratio:1/1;margin:8px auto 4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;}
+.md-stage:active{cursor:grabbing;}
+.md-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;--shine:50%;}
+.md-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:50%;}
+.md-face img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5));}
+.md-face::after{content:"";position:absolute;inset:6%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.28) 46%,rgba(255,255,255,.05) 54%,transparent 70%);background-size:220% 100%;background-position:var(--shine) 0;}
+.md-back{transform:rotateY(180deg);}
+.md-back-tx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none;}
+.md-back-n{font-family:var(--font-head);font-weight:700;font-size:clamp(1rem,5vw,1.35rem);letter-spacing:.06em;text-transform:uppercase;color:#2b3445;text-shadow:0 1px 0 rgba(255,255,255,.7);}
+.md-back-d{font-size:.78rem;font-weight:600;color:#3b4558;text-shadow:0 1px 0 rgba(255,255,255,.6);}
+.md-card.locked .md-face img{filter:grayscale(1) brightness(.55) drop-shadow(0 18px 30px rgba(0,0,0,.5));}
+.md-hint{font-size:.8rem;color:var(--g-faint);margin-bottom:4px;}
+@media (max-width:480px){ .rw-shelf{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 4px;} .rw-shelf-m{flex:0 0 31%;} .rw-shelf-m img{max-width:60px;} }   /* phones: 3 on top, 2 centered below, names fit */
