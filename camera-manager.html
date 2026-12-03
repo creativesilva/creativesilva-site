@@ -472,6 +472,12 @@
   /* ---- Special Requests: notification banner (clickable) + approve/deny cards ---- */
   .digest-open{display:block;width:100%;text-align:left;background:transparent;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;}
   .digest-open .digest-h{color:#c9b8ff;} .digest-open:hover .digest-h{color:#e4dcff;}
+.eds-fix{margin-top:10px;padding:12px;border-radius:var(--g-r-md);background:rgba(255,122,69,.10);border:1px solid rgba(255,122,69,.38);}
+  .eds-fix-h{font-size:.8rem;color:#ffc7a6;line-height:1.4;margin-bottom:8px;}
+  .eds-fix-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;}
+  .eds-fix-row input{height:42px;border-radius:var(--g-r-sm);border:1px solid var(--g-edge-soft);background:rgba(4,10,26,.5);color:#fff;padding:0 12px;font-size:1rem;}
+  .eds-fix-row .eds-prim{height:42px;padding:0 22px;}
+  .eds-fix-who{font-size:.78rem;margin-top:6px;color:var(--muted);} .eds-fix-who.ok{color:#62e6a0;} .eds-fix-who.warn{color:#ff9d62;}
   .vip-chip{display:inline-block;vertical-align:middle;margin-left:4px;padding:2px 8px;border-radius:999px;font-family:var(--font);font-weight:800;font-size:.58rem;letter-spacing:.12em;color:#1a1200;background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#b8860b);box-shadow:0 0 10px rgba(245,197,66,.45);}
   .req-chip{display:inline-block;font-family:var(--font);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.56rem;padding:2px 7px;vertical-align:middle;color:#04110f;}
   .req-chip.req-missing{background:var(--gold);} .req-chip.req-photo2{background:#8b5cf6;color:#fff;} .req-chip.req-digital_arts{background:var(--teal);} .req-chip.req-other{background:var(--faint);color:#04110f;} .req-chip.req-multiday{background:var(--orange);color:#231200;}
@@ -5940,8 +5946,30 @@
     // (no tel: auto-dial) (Chris 2026-11-13).
     var _phoneIc='<span class="eds-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>';
     var call='<div class="eds-row eds-call">'+_phoneIc+'<span class="eds-rlab">Student Cellphone</span><span class="eds-tel'+(cellDigits?'':' none')+'">'+(cellDigits?esc(fmtPhone(parent.student_cell)):'No cell on file')+'</span></div>';
+    // Bad ID fix (Chris 2026-12-03): a name typed into the Student ID box saved as the ID, so the student showed up twice.
+    // When the saved ID is not a real student number, offer to link EVERY reservation under it to the right student
+    // (history kept; the server re-reads the roster name, period, and contacts for the new number).
+    var badId=parent.student_id && !/^\d{5,}$/.test(String(parent.student_id).trim());
+    var fix=badId?('<div class="eds-fix"><div class="eds-fix-h">This Student ID is not a student number, so these reservations are not on the student&#8217;s profile.</div>'+
+      '<div class="eds-fix-row"><input type="text" id="edFixId" inputmode="numeric" autocomplete="off" placeholder="Real student number"><button type="button" class="eds-prim" id="edFixGo" disabled>Link</button></div>'+
+      '<div class="eds-fix-who" id="edFixWho"></div></div>'):'';
     cEl.innerHTML='<div class="eds-name-row">'+nm+clsChip+per+'<span class="eds-chip st-'+stCls+'">'+esc(stLbl)+'</span></div>'+
-      sid+'<div class="eds-grp mt">'+call+'</div>';
+      sid+fix+'<div class="eds-grp mt">'+call+'</div>';
+    if(badId){
+      var fIn=document.getElementById('edFixId'), fGo=document.getElementById('edFixGo'), fWho=document.getElementById('edFixWho'), fT=null, fLabel='';
+      fIn.oninput=function(){ var v=fIn.value.replace(/\D/g,''); fGo.disabled=true; fLabel=''; fWho.textContent=''; if(fT) clearTimeout(fT); if(v.length<5) return;
+        fT=setTimeout(function(){ camAPI('/api/camera/lookup',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({student_id:v})})
+          .then(function(r){return r.json();}).then(function(j){ if(fIn.value.replace(/\D/g,'')!==v) return;
+            if(j&&j.found){ fLabel=j.label||''; fWho.textContent='Link to '+fLabel; fWho.className='eds-fix-who ok'; fGo.disabled=false; }
+            else { fWho.textContent='No student found for that number.'; fWho.className='eds-fix-who warn'; } }).catch(function(){}); },300); };
+      fGo.onclick=function(){ var v=fIn.value.replace(/\D/g,''), bad=String(parent.student_id);
+        var recs=(DATA.checkouts||[]).filter(function(x){ return String(x.student_id||'')===bad; });
+        silvaConfirm('Link '+recs.length+' reservation'+(recs.length===1?'':'s')+' to '+fLabel+' ('+v+')? History stays.', {okLabel:'Link'}).then(function(yes){ if(!yes) return;
+          fGo.disabled=true; fGo.textContent='Linking…';
+          Promise.all(recs.map(function(x){ return camAPI('/api/camera/update',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:x.id, student_id:v})}); }))
+            .then(function(){ silvaToast('Linked to '+fLabel+'.'); return loadBoard(); }).then(function(){ try{ renderEdHeader(findRec(edId)); }catch(e){} })
+            .catch(function(){ fGo.disabled=false; fGo.textContent='Link'; silvaToast('Could not link. Try again.'); }); }); };
+    }
     // Status-smart actions (no dropdown): show only the buttons that match the current status. The
     // primary (teal) flips Hand out -> Check in once it is out; the status-appropriate correction is a
     // glass button (Undo pickup when out, Undo return when returned, Cancel when reserved). Receipt + History
