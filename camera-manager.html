@@ -6464,7 +6464,7 @@
   document.getElementById('resx').onclick=closeReserve;
   resmodal.addEventListener('click',function(e){ if(e.target===resmodal) closeReserve(); });
 
-  var lookupT=null, lastLookup='', lastLabel='';
+  var lookupT=null, lastLookup='', lastLabel='', lastFound='';   // lastFound = the digits the roster confirmed (Chris 2026-12-03: only a real student number may be saved)
   function doLookup(){
     var v=rsid.value.replace(/\D/g,'');
     if(v.length<5){ rwho.className='who-line'; rwho.textContent=''; lastLookup=''; return; }
@@ -6473,8 +6473,8 @@
     fetch(API+'/api/camera/lookup',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({student_id:v})})
       .then(function(r){return r.json();}).then(function(j){
         if(rsid.value.replace(/\D/g,'')!==v) return;
-        if(j&&j.found){ rwho.className='who-line ok'; rwho.textContent='Checking out to '+j.label; lastLabel=j.label||''; }
-        else { rwho.className='who-line no'; rwho.textContent='Not in the roster (you can still check it out; it will flag).'; lastLabel=''; }
+        if(j&&j.found){ rwho.className='who-line ok'; rwho.textContent='Checking out to '+j.label; lastLabel=j.label||''; lastFound=v; }
+        else { rwho.className='who-line no'; rwho.textContent='No student with that number. Check the number.'; lastLabel=''; lastFound=''; }
       }).catch(function(){ rwho.className='who-line'; rwho.textContent=''; });
   }
   rsid.addEventListener('input',function(){ clearTimeout(lookupT); lookupT=setTimeout(doLookup,350); });
@@ -6496,6 +6496,11 @@
   }
   rgo.onclick=function(){
     var gearMode=(resMode==='gear');
+    // LOCKED (Chris 2026-12-03): save ONLY a real student number the roster confirmed. A typed name once saved as an ID.
+    var _digits=rsid.value.replace(/\D/g,'');
+    if(!_digits || _digits!==lastFound || /[^\d\s-]/.test(rsid.value)){
+      resmsg.className='mmsg show err'; resmsg.textContent='Enter the student number (numbers only). The student\u2019s name has to show before you can save.'; rsid.focus(); return; }
+    rsid.value=_digits;
     var payload=gearMode
       ? { student_id:rsid.value.trim(), kind:'equipment', item:resGearId, out:rout.value, due:rdue.value }
       : { student_id:rsid.value.trim(), camera:(rcamDD?rcamDD.value():''), out:rout.value, due:rdue.value };
