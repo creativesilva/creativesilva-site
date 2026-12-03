@@ -112,6 +112,7 @@ Session storage: `pv_user` (the signed-in student), `pv_bag` (model names), `pv_
 ---
 
 ## 9. Hard rules
+- **Student info cards, NON-NEGOTIABLE (Chris 2026-12-03).** Every Equipment Manager card about a student (quick reservation card, reservation editor, student profile) shows, in this order: **name** (title); **Student # · Period · Teacher · Course**; then **Student cell, Parent, Parent cell** (phones formatted, missing = NOT ON FILE). One shared helper, `stuFactsHtml()`, renders it so the cards never drift. Reservations save ONLY under a roster-confirmed, numbers-only student number (Reserve window + server).
 
 - Student-facing assets on `www.creativesilva.com` only. No em dashes. No "shoot/shot/screenshot". 5th-grade reading level.
 - Mobile-first: the store is built for student iPads and phones. **Every dialog caps to the live viewport (`100dvh`) and scrolls its body** so the action button is always reachable on a short phone screen; verify at a short height, not just the emulator (which scales height and hides overflow).

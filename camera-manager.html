@@ -478,6 +478,11 @@
   .eds-fix-row input{height:42px;border-radius:var(--g-r-sm);border:1px solid var(--g-edge-soft);background:rgba(4,10,26,.5);color:#fff;padding:0 12px;font-size:1rem;}
   .eds-fix-row .eds-prim{height:42px;padding:0 22px;}
   .eds-fix-who{font-size:.78rem;margin-top:6px;color:var(--muted);} .eds-fix-who.ok{color:#62e6a0;} .eds-fix-who.warn{color:#ff9d62;}
+  .stf{margin-top:8px;}
+  .stf-id{font-size:.82rem;color:var(--muted);letter-spacing:.01em;line-height:1.45;}
+  .stf-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;margin-top:10px;padding:12px 14px;border-radius:var(--g-r-md);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);font-size:.92rem;}
+  .stf-kv .k{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);align-self:center;}
+  .stf-kv .miss{color:#ff9d62;font-size:.72rem;letter-spacing:.08em;}
   .vip-chip{display:inline-block;vertical-align:middle;margin-left:4px;padding:2px 8px;border-radius:999px;font-family:var(--font);font-weight:800;font-size:.58rem;letter-spacing:.12em;color:#1a1200;background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#b8860b);box-shadow:0 0 10px rgba(245,197,66,.45);}
   .req-chip{display:inline-block;font-family:var(--font);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.56rem;padding:2px 7px;vertical-align:middle;color:#04110f;}
   .req-chip.req-missing{background:var(--gold);} .req-chip.req-photo2{background:#8b5cf6;color:#fff;} .req-chip.req-digital_arts{background:var(--teal);} .req-chip.req-other{background:var(--faint);color:#04110f;} .req-chip.req-multiday{background:var(--orange);color:#231200;}
@@ -3676,11 +3681,10 @@
     // Gear lists in the hero only when there are no reserved pickup rows below (which would already show it), so it never doubles up.
     var gearList = (gearItems.length && !showRows) ? '<div class="resv-gear"><span class="resv-gear-k">With</span>'+gearItems.map(function(g){ return '<button type="button" class="resv-gear-i" data-geardetail="'+esc(g.item)+'">'+esc(gearLabel(g.item))+'</button>'; }).join('<i>&middot;</i>')+'</div>' : '';
     var hero='<div class="resv-hero"><div class="resv-hero-line">'+
-        (parent.period?('<span class="resv-hero-per">Period '+esc(parent.period)+'</span>'):'')+
         (hsid?('<button type="button" class="resv-hero-name" data-stu="'+esc(hsid)+'">'+esc(nameOf(parent))+'</button>'):('<span class="resv-hero-name">'+esc(nameOf(parent))+'</span>'))+
       '</div>'+gearList+'</div>';
-    var head='<div class="resv-meta"><span class="co">'+esc(parent.course||'')+'</span>'+
-      '<div class="resv-dates">Out '+fmt(parent.out)+' → due '+fmt(parent.due)+'</div>'+winHtml+contactLine(parent)+'</div>';
+    var head='<div class="resv-meta">'+stuFactsHtml(parent)+
+      '<div class="resv-dates">Out '+fmt(parent.out)+' → due '+fmt(parent.due)+'</div>'+winHtml+'</div>';
     var prog=(anyOut||rc.done>0)?'<div class="resv-prog"><b>'+rc.done+'</b> of <b>'+rc.total+'</b> returned</div>':'';
     // Per-item hand-out rows for a multi-camera / mixed reservation (each unit picked up or swapped on its own).
     // A simple one-camera kit skips these: it hands out from the footer and shows the camera once, in the title.
@@ -3795,8 +3799,8 @@
     document.getElementById('stuTitle').textContent=nameOf(ref);
     var activeOut=orders.filter(function(o){ var s=resvStatusGroup(o); return s==='out'||s==='reserved'; }).length;
     var missed=stuMissingCount(sid);
-    function cc(v){ return v?esc(v):'<span class="miss">NOT ON FILE</span>'; }
-    var sub=['ID '+esc(sid)]; if(ref.period) sub.push('Per '+esc(ref.period)); if(ref.teacher) sub.push(esc(ref.teacher)); if(ref.course) sub.push(esc(ref.course));
+    function cc(v){ return v?esc(fmtPhone(v)):'<span class="miss">NOT ON FILE</span>'; }
+    var sub=['Student # '+esc(sid)]; if(ref.period) sub.push('Period '+esc(ref.period)); if(ref.teacher) sub.push(esc(ref.teacher)); if(ref.course) sub.push(esc(ref.course));
     var h='<div class="stu-sub">'+sub.join(' &middot; ')+'</div>';
     var _lb=leadsById()[sid]; if(_lb){ h+='<div class="stu-leadbadge">Class Lead &middot; '+esc(_lb.role)+' (Per '+esc(_lb.period)+')</div>'; }
     // Effective contact = the newest record's fields, overlaid with any just-saved edit (STU_CONTACT),
@@ -3818,7 +3822,7 @@
       h+='<div class="stu-sec"><div class="stu-sec-h stu-sec-hrow"><span>Contact on file</span>'+
          '<button type="button" class="stu-edit" id="stuEditBtn">'+_pencil+'Edit</button></div><div class="stu-kv">'+
          '<span class="k">Student cell</span><span>'+cc(ccSc)+'</span>'+
-         '<span class="k">Parent</span><span>'+cc(ccPg)+'</span>'+
+         '<span class="k">Parent</span><span>'+(ccPg?esc(ccPg):'<span class="miss">NOT ON FILE</span>')+'</span>'+
          '<span class="k">Parent cell</span><span>'+cc(ccPc)+'</span></div></div>';
     }
     // Photo-2 access: Mr. Silva can grant this student the Photo-2 cameras (16-18) from here. Not shown
@@ -4601,6 +4605,26 @@
       if((a.out||'')!==(b.out||'')) return (a.out||'')<(b.out||'')?-1:1;  // soonest first
       return (a.created||'')>(b.created||'')?-1:1; });
     return recs[0];
+  }
+  // ONE student facts block, used on every student info card (Chris 2026-12-03, non-negotiable): name is the card
+  // title; then Student # · Period · Teacher · Course; then Student cell, Parent, Parent cell. Missing fields say
+  // NOT ON FILE. Values come from this record, else the student's newest other record, plus any just-saved edit.
+  function stuBest(rec){
+    var sid=String((rec&&rec.student_id)||''), all=(DATA.checkouts||[]).filter(function(x){ return String(x.student_id||'')===sid; })
+      .sort(function(a,b){ return String(b.created||b.out||'')<String(a.created||a.out||'')?-1:1; });
+    function pick(k){ if(rec&&rec[k]) return rec[k]; for(var i=0;i<all.length;i++){ if(all[i][k]) return all[i][k]; } return ''; }
+    var ov=(typeof STU_CONTACT!=='undefined'&&STU_CONTACT[sid])||{};
+    return { sid:sid, period:pick('period'), teacher:pick('teacher'), course:pick('course'),
+             sc:('student_cell' in ov)?ov.student_cell:pick('student_cell'), pg:('parent_guardian' in ov)?ov.parent_guardian:pick('parent_guardian'), pc:('parent_cell' in ov)?ov.parent_cell:pick('parent_cell') };
+  }
+  function stuFactsHtml(rec){
+    var f=stuBest(rec||{}); function v(x,ph){ return x?esc(ph?fmtPhone(x):x):'<span class="miss">NOT ON FILE</span>'; }
+    var tch=String(f.teacher||''); if(tch && !/^(mr|mrs|ms)\.?\s/i.test(tch)) tch=({silva:'Mr. Silva',garcia:'Ms. Garcia',mankin:'Ms. Mankin'})[tch.toLowerCase()]||tch;
+    var idl=[f.sid?('Student # '+esc(f.sid)):'', f.period?('Period '+esc(f.period)):'', tch?esc(tch):'', f.course?esc(f.course):''].filter(Boolean).join(' &middot; ');
+    return '<div class="stf"><div class="stf-id">'+idl+'</div><div class="stf-kv">'+
+      '<span class="k">Student cell</span><span>'+v(f.sc,1)+'</span>'+
+      '<span class="k">Parent</span><span>'+v(f.pg)+'</span>'+
+      '<span class="k">Parent cell</span><span>'+v(f.pc,1)+'</span></div></div>';
   }
   function contactLine(c){
     var bits=[];
@@ -5953,8 +5977,8 @@
     var fix=badId?('<div class="eds-fix"><div class="eds-fix-h">This Student ID is not a student number, so these reservations are not on the student&#8217;s profile.</div>'+
       '<div class="eds-fix-row"><input type="text" id="edFixId" inputmode="numeric" autocomplete="off" placeholder="Real student number"><button type="button" class="eds-prim" id="edFixGo" disabled>Link</button></div>'+
       '<div class="eds-fix-who" id="edFixWho"></div></div>'):'';
-    cEl.innerHTML='<div class="eds-name-row">'+nm+clsChip+per+'<span class="eds-chip st-'+stCls+'">'+esc(stLbl)+'</span></div>'+
-      sid+fix+'<div class="eds-grp mt">'+call+'</div>';
+    cEl.innerHTML='<div class="eds-name-row">'+nm+'<span class="eds-chip st-'+stCls+'">'+esc(stLbl)+'</span></div>'+
+      stuFactsHtml(parent)+fix;
     if(badId){
       var fIn=document.getElementById('edFixId'), fGo=document.getElementById('edFixGo'), fWho=document.getElementById('edFixWho'), fT=null, fLabel='';
       fIn.oninput=function(){ var v=fIn.value.replace(/\D/g,''); fGo.disabled=true; fLabel=''; fWho.textContent=''; if(fT) clearTimeout(fT); if(v.length<5) return;
