@@ -2246,6 +2246,14 @@
   /* On scroll the header takes a SOLID (never blurred) dark fill so the chart can't ghost through behind the
      tabs; at the very top it stays transparent, floating on the galaxy. No frosted blur at any point. */
   .attend-hub.att-fs.att-scrolled .att-head{background:linear-gradient(180deg,rgba(7,16,30,.99),rgba(7,16,30,.95));box-shadow:0 1px 0 var(--g-edge-soft);}
+  /* iPad home-screen app (black-translucent status bar): keep the whole full-screen card BELOW the status bar
+     (Chris 2026-12-03). Content under the clock was blurred by iOS and the exit button sat in the status-bar
+     strip, where iPad swallows taps, so it could not be reached in landscape. --att-sat = the status-bar height. */
+  .attend-hub.att-fs{ --att-sat: env(safe-area-inset-top, 0px); padding-top:var(--att-sat); padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
+  .attend-hub.att-fs{ --att-tileh: clamp(120px, calc((100vh - 196px - var(--att-sat)) / 6), 150px); }
+  @supports (height:100dvh){ .attend-hub.att-fs{ --att-tileh: clamp(120px, calc((100dvh - 196px - var(--att-sat)) / 6), 150px); } }
+  /* a solid strip behind the status bar so the seating chart never shows (or blurs) under the clock */
+  body.att-fs-on::before{ content:""; position:fixed; left:0; right:0; top:0; height:env(safe-area-inset-top,0px); z-index:126; background:rgba(5,10,24,.96); pointer-events:none; }
   /* While an attendance card is full screen, lift the galaxy backdrop above the rest of the page so it
      (not the other hubs) is what shows through the card, identical to the normal view. */
   body.att-fs-on .galaxy{z-index:122;}
