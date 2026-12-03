@@ -597,3 +597,4 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 .acct-lang{display:grid;grid-template-columns:auto minmax(0,220px);justify-content:space-between;align-items:center;gap:12px;margin:12px 0 4px;padding:10px 12px;border-radius:var(--g-r-md);border:1px solid var(--g-edge-soft);background:rgba(4,10,26,.30);}
 /* course tag + lock tag centered over the product photo (Chris 2026-12-02) */
 .prod-img .prod-tag,.prod-img .prod-lockbadge{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;}
+.pt-g{text-align:center;}   /* PVHS / RENTALS: the two stacked words centered on each other (Chris 2026-12-02) */
