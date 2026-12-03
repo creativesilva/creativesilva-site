@@ -411,7 +411,11 @@ body{overflow-x:clip;}
    html keeps its own background so the body background is NOT propagated to the canvas, letting
    background-blend-mode:screen apply. */
 .galaxy{display:none !important;}
-body{background-image:radial-gradient(30% 22% at 29% 29%, rgba(0,184,184,.85), transparent 68%),
+/* iPhone fix (2026-12-02): iOS Safari ignores background-attachment:fixed, so the galaxy painted on <body>
+   only covered the first screen and the rest turned black. It now lives on a pinned layer behind everything. */
+body{background:transparent !important;}
+html::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(30% 22% at 29% 29%, rgba(0,184,184,.85), transparent 68%),
     radial-gradient(18% 13% at 72% 24%, rgba(229,143,245,.46), transparent 72%),
     radial-gradient(24% 18% at 75% 25%, rgba(78,84,214,.70), transparent 70%),
     radial-gradient(20% 18% at 81% 45%, rgba(123,92,255,.60), transparent 72%),
@@ -437,7 +441,7 @@ body{background-image:radial-gradient(30% 22% at 29% 29%, rgba(0,184,184,.85), t
     radial-gradient(3px 3px at 33% 40%, rgba(255,255,255,.9), transparent 64%),
     radial-gradient(3px 3px at 77% 33%, rgba(255,255,255,.86), transparent 64%),
     radial-gradient(2px 2px at 52% 52%, rgba(255,255,255,.8), transparent 64%),
-    radial-gradient(3px 3px at 8% 34%, rgba(255,255,255,.82), transparent 64%), linear-gradient(180deg,#050816 0%,#07122a 36%,#0a1d36 68%,#0b2a3c 100%) !important;background-blend-mode:screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,normal !important;background-attachment:fixed !important;background-size:100% 100vh !important;background-position:center top !important;background-repeat:no-repeat !important;}
+    radial-gradient(3px 3px at 8% 34%, rgba(255,255,255,.82), transparent 64%), linear-gradient(180deg,#050816 0%,#07122a 36%,#0a1d36 68%,#0b2a3c 100%) !important;background-blend-mode:screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,screen,normal !important;background-size:100% 100% !important;background-position:center top !important;background-repeat:no-repeat !important;}
 
 .store-hero::after{display:none !important;}  /* no header image on the student store (Chris 2026-11-09) */
 
@@ -517,3 +521,22 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 .md-card.locked .md-face img{filter:grayscale(1) brightness(.55) drop-shadow(0 18px 30px rgba(0,0,0,.5));}
 .md-hint{font-size:.8rem;color:var(--g-faint);margin-bottom:4px;}
 @media (max-width:480px){ .rw-shelf{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 4px;} .rw-shelf-m{flex:0 0 31%;} .rw-shelf-m img{max-width:60px;} }   /* phones: 3 on top, 2 centered below, names fit */
+
+/* ---------- Detail pop-up on phones (Chris 2026-12-02): the number wheel and Add button were pushed
+   below the screen. The Add button now stays pinned at the bottom of the card, and on short screens
+   the photo and wheel shrink so everything fits. ---------- */
+.sheet.detail .sheet-bd > .btn.block{position:sticky;bottom:0;z-index:2;margin-top:10px;box-shadow:0 -12px 22px 10px rgba(8,16,36,.55), 0 6px 18px rgba(0,0,0,.35);}
+/* wheel + button row: label across the top, slim 2-digit wheel on the left, Add button fills the rest */
+.pick-row{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-areas:"lab lab" "wheel btn";column-gap:16px;row-gap:6px;align-items:center;margin-top:4px;}
+.pick-row .unit-pick-lab{grid-area:lab;margin-bottom:0;}
+.pick-row .unit-pick{grid-area:wheel;margin:0;}
+.pick-row .uw{width:96px;max-width:96px;margin:0;}
+.pick-row > .btn{grid-area:btn;margin:0;}
+@media (max-height:760px){
+  .sheet.detail .detail-img{padding:12px 14px;margin-bottom:10px;}
+  .sheet.detail .detail-img img{max-height:min(200px,24vh);}
+  .sheet.detail .detail-title{margin-bottom:4px;}
+  .sheet.detail .uw{height:132px;}
+  .sheet.detail .uw-pad{height:44px;}
+}
+@media (max-height:760px){ .sheet.detail .pick-row{position:sticky;bottom:0;z-index:2;padding-top:6px;background:linear-gradient(rgba(8,16,36,0),rgba(8,16,36,.55) 30%);} }

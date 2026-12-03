@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=25" />
+<link rel="stylesheet" href="/css/store-glass.css?v=27" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=2" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -1189,6 +1189,12 @@
     var addBtn = c.free ? '<button type="button" class="btn block" id="detailAdd">'+(fromBag?t('Save this one'):t('Add to bag'))+'</button>'
                         : '<button type="button" class="btn block" disabled>'+t('None free for your dates')+'</button>';
     var bd=document.getElementById('detailBody'); bd.innerHTML=c.html+addBtn;
+    // Number wheel + Add button side by side (Chris 2026-12-02): numbers are 2 digits, so a slim wheel sits
+    // left of the button with the label across the top. Saves height so everything fits on a phone.
+    (function(){ var up=bd.querySelector('.unit-pick'), btn=bd.lastElementChild, lab=up&&up.querySelector('.unit-pick-lab');
+      if(!up||!btn||btn.tagName!=='BUTTON'||!up.querySelector('.uw')) return;
+      var row=document.createElement('div'); row.className='pick-row'; up.parentNode.insertBefore(row, up);
+      if(lab) row.appendChild(lab); row.appendChild(up); row.appendChild(btn); })();
     wireUnitWheel(bd);
     var ab=document.getElementById('detailAdd'); if(ab) ab.onclick=function(){
       if(detailUnit){ PICK[name]=detailUnit; savePick(); }
@@ -1686,7 +1692,7 @@
   }
   document.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=function(){ close(b.getAttribute('data-close')); }; });
   // Tapping the dimmed backdrop closes a sheet. Not the sign-in gate: signing in is required (Chris 2026-11-05).
-  ['holdOv','gearOv','bagOv','planOv','hoursOv','infoOv','detailOv','rcptOv','passOv','chgOv','pickerOv','acctOv'].forEach(function(id){ var o=document.getElementById(id); o.addEventListener('click', function(e){ if(e.target===o) close(id); }); });
+  ['holdOv','gearOv','bagOv','planOv','hoursOv','infoOv','detailOv','rcptOv','passOv','chgOv','pickerOv','acctOv','medalOv'].forEach(function(id){ var o=document.getElementById(id); o.addEventListener('click', function(e){ if(e.target===o) close(id); }); });
   function toast(msg){ var t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); },2800); }
   function pulseDates(){ var d=document.querySelector('.datebar'); if(!d) return; d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash'); }
 
