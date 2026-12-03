@@ -395,6 +395,7 @@ body{overflow-x:clip;}
 .prod-img{width:100%;align-self:stretch;flex:0 0 auto;}
 .prod-img img{width:88%;height:88%;max-width:88%;max-height:88%;object-fit:contain;}
 .prod-name{text-align:center;}
+.prod-name .kit{display:block;margin-top:4px;}   /* kit line: same type as the name, a little air above it */
 .detail-title{text-align:center;}   /* bigger pop-up card: one-line title, centered (Chris 2026-12-02) */
 .prod-details{align-self:center;}
 
@@ -460,3 +461,13 @@ body{background-image:radial-gradient(30% 22% at 29% 29%, rgba(0,184,184,.85), t
   .store-notice .sn-eyebrow{font-size:.92rem;}
   .store-notice .sn-body{font-size:.85rem;}
 }
+
+/* ---------- Page scrollbar (Chris 2026-12-02) ----------
+   1. scrollbar-gutter keeps the scrollbar's space reserved, so when a pop-up locks the page
+      and the scrollbar hides, nothing shifts sideways (no "glitch" jump).
+   2. A slim, glassy scrollbar that matches the galaxy look instead of the default gray one. */
+html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(150,235,245,.30) transparent;}
+html::-webkit-scrollbar{width:10px;background:transparent;}
+html::-webkit-scrollbar-track{background:transparent;}
+html::-webkit-scrollbar-thumb{background:rgba(150,235,245,.26);border-radius:10px;border:3px solid transparent;background-clip:padding-box;}
+html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px solid transparent;background-clip:padding-box;}
