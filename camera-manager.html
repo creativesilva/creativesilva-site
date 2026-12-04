@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Equipment" />
 <!-- Galaxy chrome: tint the Safari toolbar/tab bar to the galaxy's top color so it reads as one field, and declare the page dark so native controls follow. -->
-<meta name="theme-color" content="#0a6a72" />
+<meta name="theme-color" content="#050816" />
 <meta name="color-scheme" content="dark" />
 <script>window.SILVA_HIDE_CATALOG=true;window.SILVA_CATALOG_RETURN='/curriculum.html';/* teacher tool: no catalog dropdown, but a plain Return-to-catalog link (curriculum.html prompts for its PIN). Public calendar.html does NOT set this. */</script>
 <meta name="description" content="Teacher back-end for the Pioneer Valley camera checkout: reserve, mark picked up, mark returned." />
@@ -1814,6 +1814,28 @@
   @media (prefers-reduced-motion:reduce){.til.til-notifyp::after{animation:none;opacity:.8;}}
   .stf-txt{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:var(--g-r-pill);font-family:var(--font);font-weight:700;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#04110f;background:var(--g-primary,var(--teal));text-decoration:none;vertical-align:middle;}
   @media (min-width:641px) and (max-width:1100px){ .tb-tg{flex-wrap:nowrap;white-space:nowrap;gap:5px;font-size:.74rem;letter-spacing:.03em;padding:11px 4px;} .tb-tg .tb-tgn{font-size:.62rem;padding:1px 6px;} }   /* six tabs on one line on an iPad (Chris 2026-12-04) */
+  /* ===== To-Do banner (Chris 2026-12-04) ===== */
+  .todo-bn{position:relative;margin:0 0 14px;border-radius:var(--g-r-lg);background:var(--g-glass);border:1px solid var(--g-edge);box-shadow:var(--g-spec);overflow:hidden;}
+  .todo-bn[hidden]{display:none;}
+  .todo-track{position:relative;min-height:60px;}
+  .todo-slide{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 18px;opacity:0;transform:translateX(40px);transition:opacity .35s,transform .35s;pointer-events:none;border-left:5px solid var(--todo-c,#00b8b8);}
+  .todo-slide.on{position:relative;opacity:1;transform:none;pointer-events:auto;}
+  .todo-slide.tone-late{--todo-c:#e5484d;background:linear-gradient(90deg,rgba(229,72,77,.22),transparent 70%);}
+  .todo-slide.tone-recon{--todo-c:#ff8c42;background:linear-gradient(90deg,rgba(255,140,66,.20),transparent 70%);}
+  .todo-slide.tone-req{--todo-c:#8b5cf6;background:linear-gradient(90deg,rgba(139,92,246,.22),transparent 70%);}
+  .todo-slide.tone-wait{--todo-c:#4eca82;background:linear-gradient(90deg,rgba(78,202,130,.20),transparent 70%);}
+  .todo-slide.tone-info{--todo-c:#f5b301;background:linear-gradient(90deg,rgba(245,179,1,.18),transparent 70%);}
+  .todo-tag{flex:0 0 auto;min-width:92px;text-align:center;font-family:var(--font);font-weight:700;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:var(--g-r-pill);background:var(--todo-c);color:#08111a;}
+  .todo-text{flex:1 1 auto;min-width:0;color:#fff;font-size:.95rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .todo-acts{flex:0 0 auto;display:flex;align-items:center;gap:8px;}
+  .todo-act{min-height:40px;min-width:96px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--g-r-pill);font-family:var(--font);font-weight:700;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid var(--g-edge);color:#e8ecf5;}
+  .todo-act.go{background:var(--g-primary,var(--teal));border-color:var(--g-teal-lt,var(--teal));color:#04110f;}
+  .todo-act:disabled{opacity:.6;}
+  .todo-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--g-edge);background:rgba(255,255,255,.06);color:#e8ecf5;font-size:20px;line-height:1;cursor:pointer;}
+  .todo-dots{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:6px;}
+  .todo-dot{width:6px;height:6px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.3);cursor:pointer;}
+  .todo-dot.on{background:#fff;width:16px;border-radius:3px;}
+  @media (max-width:900px){ .todo-text{white-space:normal;font-size:.88rem;} .todo-tag{min-width:0;} }
   .tb-tg.recon{color:#ffb38a;}
   .tb-tg.recon.on{background:linear-gradient(160deg,rgba(255,140,66,.30),rgba(255,140,66,.10));color:#ffc9a8;}
   .tb-tgn.tb-tgn-rc{background:#ff8c42;color:#1a0b00;}
@@ -2328,6 +2350,8 @@
   .attend-hub.att-fs{ --att-tileh: clamp(120px, calc((100vh - 196px - var(--att-sat)) / 6), 150px); }
   @supports (height:100dvh){ .attend-hub.att-fs{ --att-tileh: clamp(120px, calc((100dvh - 196px - var(--att-sat)) / 6), 150px); } }
   /* a solid strip behind the status bar so the seating chart never shows (or blurs) under the clock */
+  /* No frosted band under the iPad status bar (Chris 2026-12-04): a solid strip the color of the page top covers it, always. */
+  body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:125;background:#050816;pointer-events:none;}
   body.att-fs-on::before{ content:""; position:fixed; left:0; right:0; top:0; height:env(safe-area-inset-top,0px); z-index:126; background:rgba(5,10,24,.96); pointer-events:none; }
   /* While an attendance card is full screen, lift the galaxy backdrop above the rest of the page so it
      (not the other hubs) is what shows through the card, identical to the normal view. */
@@ -2428,6 +2452,7 @@
     </div>
   </div>
   <div class="notif-banners" id="notifBanners" aria-live="polite"></div>
+  <div class="todo-bn" id="todoBanner" hidden aria-live="polite"></div>
   <div class="intro"><p class="sub">Mark gear With Student when the student takes it, and Checked In when it comes back. Changes sync to the calendar and the Command Center in real time.</p></div>
 
   <div class="status-strip">
@@ -4390,6 +4415,78 @@
       .then(function(){ return loadBoard(); }).then(function(){ if(resvId) renderResvModal(); }).catch(function(){ if(resvId) renderResvModal(); });
   }
   // Hand out a whole kit from the Outgoing row: mark every id (camera + its gear) picked up in one go.
+  // ===== To-Do banner (Chris 2026-12-04): one strip between the header and the controls that rotates through
+  // what needs doing. ACTION slides (late kits, requests, reconcile, wait list) have no X: each leaves only when the
+  // work is done and the server reflects it. INFO slides (the last rental day) carry an X, hidden for the day. =====
+  var TODO_IDX=0, TODO_TIMER=null, TODO_SIG='';
+  var STORE_CLOSINGS=[{last:'2026-12-15', reopen:'2027-01-14'}, {last:'2027-06-04', reopen:'2027-08-12'}];   // matches server STORE_CLOSED_RANGES
+  function todoDismissed(k){ try{ return localStorage.getItem('todo-x-'+k)===todayISO(); }catch(e){ return false; } }
+  function todoItems(){
+    var t=todayISO(), out=[];
+    // late kits, one slide each, until the student is marked contacted (or it is Checked In)
+    overdueCallResvs().forEach(function(c){
+      var late=resvItems(c).filter(liveOverdue); if(!late.length) return;
+      var contacted=late.every(function(it){ return it.contacted_at && String(it.contacted_at).slice(0,10)>=String(it.due||''); });
+      if(contacted) return;
+      var lead=late.filter(function(it){ return it.kind!=='equipment'; })[0]||late[0], f=stuBest(c)||{};
+      var what=late.map(function(it){ return itemBig(it); }).join(' + ');
+      var due=(lead.due<t)?('due '+fmtDoWMD(lead.due)):('due '+(fmtTime12(govTime(lead,'return_time'))||'today'));
+      out.push({k:'late-'+c.id, tone:'late', tag:'Late', text:what+' · '+nameOf(c)+(c.period?(' P'+c.period):'')+' · '+due,
+        acts:[gvLink(f.sc)?['text',f.sc]:null, ['contacted', late.map(function(it){ return it.id; }).join(',')]].filter(Boolean)});
+    });
+    // camera handed to a wait-list student, not texted yet
+    (DATA.checkouts||[]).forEach(function(c){ if(!isNotify(c) || !resvInScope(c)) return;
+      out.push({k:'notify-'+c.id, tone:'wait', tag:'Wait list', text:'Tell '+nameOf(c).split(',').pop().trim().split(' ')[0]+': '+itemBig(c)+' is theirs '+fmtDoWMD(c.out)+'.', acts:[['notify', c.id+'|'+(c.student_id||'')]]}); });
+    var rc=reconResvs().length+reconClashes().length;
+    if(rc) out.push({k:'recon', tone:'recon', tag:'Reconcile', text:rc+' loose end'+(rc>1?'s':'')+' from earlier days to settle.', acts:[['tab','recon']]});
+    var rq=pendingGroups().length;
+    if(rq) out.push({k:'req', tone:'req', tag:'Requests', text:rq+' request'+(rq>1?'s':'')+' waiting for your OK.', acts:[['tab','requests']]});
+    var wl=waitlistFor(t), fc=freeCamsOn(t);
+    if(wl.length && fc.length) out.push({k:'wl', tone:'wait', tag:'Wait list', text:wl.length+' on the wait list and '+fc[0]+(fc.length>1?(' + '+(fc.length-1)+' more'):'')+' free.', acts:[['tab','avail']]});
+    // info: last rental day coming up (two weeks out), dismissible for the day
+    STORE_CLOSINGS.forEach(function(sc){ var days=Math.round((new Date(sc.last+'T00:00:00')-new Date(t+'T00:00:00'))/86400000);
+      if(days>=0 && days<=14 && !todoDismissed('close-'+sc.last)) out.push({k:'close-'+sc.last, tone:'info', tag:'Reminder', info:true,
+        text:'Remind students: the last day to rent is '+fmtDoWMD(sc.last)+(days===0?' (today)':'')+'. The store reopens '+fmtDoWMD(sc.reopen)+'.', acts:[]}); });
+    return out;
+  }
+  function renderTodoBanner(){
+    var el=document.getElementById('todoBanner'); if(!el) return;
+    var items=todoItems(), sig=items.map(function(i){ return i.k+i.text; }).join('|');
+    if(!items.length){ el.hidden=true; el.innerHTML=''; TODO_SIG=''; if(TODO_TIMER){ clearInterval(TODO_TIMER); TODO_TIMER=null; } return; }
+    el.hidden=false;
+    if(sig===TODO_SIG && el.innerHTML) return; TODO_SIG=sig;
+    if(TODO_IDX>=items.length) TODO_IDX=0;
+    function btn(a){
+      if(a[0]==='text'){ var d=String(a[1]).replace(/\D/g,''); if(d.length===11) d=d.slice(1);
+        return '<a class="todo-act" href="https://voice.google.com/u/0/messages?itemId=t.%2B1'+d+'" target="_blank" rel="noopener">Text</a>'; }
+      if(a[0]==='contacted') return '<button type="button" class="todo-act go" data-todo="contacted" data-v="'+esc(a[1])+'">Student contacted</button>';
+      if(a[0]==='notify') return '<button type="button" class="todo-act go" data-todo="notify" data-v="'+esc(a[1])+'">Notify student</button>';
+      if(a[0]==='tab') return '<button type="button" class="todo-act go" data-todo="tab" data-v="'+esc(a[1])+'">'+({recon:'Reconcile',requests:'Review',avail:'Wait List'}[a[1]]||'Open')+'</button>';
+      return ''; }
+    el.innerHTML='<div class="todo-track">'+items.map(function(it,i){
+        return '<div class="todo-slide tone-'+it.tone+(i===TODO_IDX?' on':'')+'" data-i="'+i+'"><span class="todo-tag">'+esc(it.tag)+'</span><span class="todo-text">'+esc(it.text)+'</span>'+
+          '<span class="todo-acts">'+it.acts.map(btn).join('')+(it.info?'<button type="button" class="todo-x" data-todox="'+esc(it.k)+'" aria-label="Dismiss for today">&times;</button>':'')+'</span></div>'; }).join('')+'</div>'+
+      (items.length>1?'<div class="todo-dots">'+items.map(function(it,i){ return '<button type="button" class="todo-dot'+(i===TODO_IDX?' on':'')+'" data-todoi="'+i+'" aria-label="Item '+(i+1)+'"></button>'; }).join('')+'</div>':'');
+    function show(i){ TODO_IDX=(i+items.length)%items.length;
+      el.querySelectorAll('.todo-slide').forEach(function(sl,j){ sl.classList.toggle('on', j===TODO_IDX); });
+      el.querySelectorAll('.todo-dot').forEach(function(d,j){ d.classList.toggle('on', j===TODO_IDX); }); }
+    if(TODO_TIMER){ clearInterval(TODO_TIMER); TODO_TIMER=null; }
+    var paused=false;
+    if(items.length>1) TODO_TIMER=setInterval(function(){ if(!paused && !document.hidden) show(TODO_IDX+1); }, 6000);   // slides left on its own
+    el.onmouseenter=function(){ paused=true; }; el.onmouseleave=function(){ paused=false; };
+    var x0=null; el.ontouchstart=function(e){ paused=true; x0=e.touches[0].clientX; };
+    el.ontouchend=function(e){ paused=false; if(x0==null) return; var dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>40) show(TODO_IDX+(dx<0?1:-1)); };
+    el.querySelectorAll('[data-todoi]').forEach(function(b){ b.onclick=function(){ show(+b.getAttribute('data-todoi')); }; });
+    el.querySelectorAll('[data-todox]').forEach(function(b){ b.onclick=function(){ try{ localStorage.setItem('todo-x-'+b.getAttribute('data-todox'), todayISO()); }catch(e){} TODO_SIG=''; renderTodoBanner(); }; });
+    el.querySelectorAll('[data-todo]').forEach(function(b){ b.onclick=function(){ var a=b.getAttribute('data-todo'), v=b.getAttribute('data-v')||'';
+      if(a==='tab'){ TBVIEW=v; SELDAY=todayISO(); _lastTBSig=null; renderTodayBoard(); var tb=document.getElementById('todayBoard'); if(tb) tb.scrollIntoView({behavior:'smooth',block:'start'}); return; }
+      if(a==='notify'){ var p2=v.split('|'); notifyStudent(p2[0], p2[1]); return; }
+      if(a==='contacted'){ b.disabled=true; b.textContent='Saving…';
+        camAPI('/api/camera/notified',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ids:v.split(','), kind:'contacted'})})
+          .then(function(r){ if(!r.ok) throw new Error('x'); return loadBoard(); }).then(function(){ silvaToast('Marked contacted. It stays in Overdue until it is Checked In.'); })
+          .catch(function(){ b.disabled=false; b.textContent='Student contacted'; silvaToast('Could not save. Try again.'); }); }
+    }; });
+  }
   // ===== Reconcile tab body + actions (Chris 2026-12-04) =====
   var RC_INFO={
     pickup:{t:'Never marked With Student', q:'What happened?', a:[['noshow','No-Show','ghost'],['picked_up','With Student','ghost'],['returned_pk','Checked In','go']]},
@@ -5167,6 +5264,7 @@
   function renderBoard(){
     var host=document.getElementById('board'); if(!host) return;
     renderPoolBar();
+    try{ renderTodoBanner(); }catch(e){ console.warn('todo banner', e); }
     var _w=mainWrap(); if(_w){ _w.classList.remove('pool-silva','pool-garcia','pool-mankin','pool-all'); _w.classList.add('pool-'+SELECTED_POOL); }   // gates the Silva-only inline Manage Equipment bar (below the wallet in the board view)
     // ===== MANAGE EQUIPMENT (buried catalog): every camera + gear unit as a CONDITION tile, with NO
     // checkout/checkin status (Chris 2026-10-04). Cameras grid first, then Additional equipment
