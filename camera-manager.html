@@ -957,6 +957,7 @@
   /* While any card/modal is open (blurred backdrop), lock the page behind it so it cannot scroll or be
      swiped through (iOS-safe: position:fixed, scroll restored on close). Chris 2026-11-03. */
   html.modal-lock{overflow:hidden;}
+  html{overflow-y:scroll;scrollbar-gutter:stable;}   /* the scrollbar's space is always reserved, so nothing shifts sideways when the page grows or a window opens (Chris 2026-12-04) */
   html.modal-lock body{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none;}
   /* The return checklist can open on top of the reservation card (footer Check in), so it must out-rank it. */
   #retmodal{z-index:141;}
