@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=42" />
+<link rel="stylesheet" href="/css/store-glass.css?v=43" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -2266,14 +2266,34 @@
       else { toast((j&&j.error)||t('Could not cancel. Try again.')); }
     }).catch(function(){ toast(t('Could not cancel. Try again.')); });
   }
+  // Profile photo: the student's own headshot when one is on file, else first + last initials.
+  // Fetched once per sign-in by POST (the ID never goes in a URL); the server caps how many different
+  // students one device can pull, so the ID-only store cannot be used to collect photos.
+  var MYHS={sid:null,url:null,tried:false};
+  function myInitials(){
+    var n=String(USER.name||USER.label||'').trim(), f='', l='';
+    if(n.indexOf(',')>=0){ l=n.split(',')[0].trim(); f=n.split(',')[1].trim(); } else { var q=n.split(/\s+/); f=q[0]||''; l=q.length>1?q[q.length-1]:''; }
+    f=f.replace(/^\([^)]*\)\s*/,''); return ((f.charAt(0)||'')+(l.charAt(0)||'')).toUpperCase()||'?';
+  }
+  function myAvatarHtml(){
+    if(MYHS.sid!==USER.id){ MYHS={sid:USER.id,url:null,tried:false}; }
+    if(MYHS.url) return '<img class="acct-av" src="'+MYHS.url+'" alt="">';
+    if(!MYHS.tried){ MYHS.tried=true; var want=USER.id;
+      fetch(API+'/api/camera/my_headshot',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({student_id:want})})
+        .then(function(r){ return (r.ok && /image/.test(r.headers.get('Content-Type')||''))?r.blob():null; })
+        .then(function(bl){ if(!bl || !USER || USER.id!==want) return; MYHS.url=URL.createObjectURL(bl);
+          var el=document.querySelector('#acctBody .acct-av'); if(el) el.outerHTML='<img class="acct-av" src="'+MYHS.url+'" alt="">'; })
+        .catch(function(){}); }
+    return '<span class="acct-av acct-avi">'+esc(myInitials())+'</span>';
+  }
   function renderAccount(){
     var b=document.getElementById('acctBody'); if(!b||!USER) return;
     var per=String(USER.period||'').replace(/\D/g,''), teach=USER.teacher||TEACHER_NAME[USER.pool]||'';
     var meta=[(per?(t('Period')+' '+per):''), (USER.course||''), teach].filter(Boolean).map(esc).join(' &middot; ');
     if(!acctEdit){
       b.innerHTML='<h2 id="acctTitle">'+t('My account')+'</h2>'+
-        '<div class="acct-name">'+esc(USER.name||USER.label||t('Student'))+'</div>'+
-        (meta?'<div class="acct-meta">'+meta+'</div>':'')+
+        '<div class="acct-hero">'+myAvatarHtml()+'<div class="acct-hero-txt"><div class="acct-name">'+esc(USER.name||USER.label||t('Student'))+'</div>'+
+        (meta?'<div class="acct-meta">'+meta+'</div>':'')+'</div></div>'+
         rwSectionHtml()+
         cardSectionHtml()+
         '<div class="acct-rows">'+
