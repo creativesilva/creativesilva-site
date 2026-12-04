@@ -435,7 +435,7 @@
     'Due back %s (the next school day). When will you return it?':'Se regresa el %s (el siguiente día de clases). ¿A qué hora lo regresarás?',
     'No set windows for that day. Ask your teacher.':'No hay horarios para ese día. Pregúntale al Sr. Silva.','to':'a',
     'These are the only return times. If you return late, you may lose the chance to check out cameras next time.':'Estas son las únicas horas para regresar. Si lo regresas tarde, puedes perder la oportunidad de sacar cámaras la próxima vez.',
-    'Nutrition':'Nutrición','Lunch':'Almuerzo','After 6th period':'Después del período 6','Before 1st period':'Antes del período 1','Between 1st & 2nd':'Entre período 1 y 2',
+    'Nutrition':'Nutrición','Lunch':'Almuerzo','After 6th period':'Después del período 6','Between 6th & 7th':'Entre período 6 y 7','Before 1st period':'Antes del período 1','Between 1st & 2nd':'Entre período 1 y 2',
     // --- product cards / detail ---
     'Add to bag':'Agregar a la bolsa','In bag &middot; remove':'En la bolsa &middot; quitar','Locked &middot; ask teacher':'Bloqueado &middot; pídelo',
     '3-lens kit':'Kit de 3 lentes',
@@ -654,11 +654,11 @@
   function nextAfter(b,x){ var i=b.indexOf(x); return (i>=0 && i+1<b.length)?b[i+1]:null; }
   function minus15(t){ var p=t.split(':'); var m=(+p[0])*60+(+p[1])-15; if(m<0)m=0; return pad(Math.floor(m/60))+':'+pad(m%60); }
   function f12(t){ try{ return (typeof fmt12!=='undefined')?fmt12(t):t; }catch(e){ return t; } }
-  // Pickup windows: Nutrition, Lunch (everyone), After 6th period (Periods 1-5 only; filtered in renderPickup).
+  // Pickup windows (everyone): Nutrition, Lunch, and the passing period between 6th & 7th (Chris 2026-12-04).
   function pickupOptions(d){ var b=sched(d), out=[];
     var n=fb(b,/NUTRITION/); if(n) out.push({label:'Nutrition',s:n.s,e:n.e});
     var l=fb(b,/LUNCH/); if(l) out.push({label:'Lunch',s:l.s,e:l.e});
-    var six=fb(b,/6TH PERIOD/); if(six){ var nx=nextAfter(b,six); out.push({label:'After 6th period',s:six.e,e:(nx?nx.e:six.e)}); }
+    var six=fb(b,/6TH PERIOD/); if(six){ var nx=nextAfter(b,six); if(nx&&/PASSING/.test(nx.l)) out.push({label:'Between 6th & 7th',s:nx.s,e:nx.e}); else out.push({label:'Between 6th & 7th',s:six.e,e:(nx?nx.e:six.e)}); }
     return out; }
   // Return windows: Before 1st period, Between 1st & 2nd (passing), Nutrition (morning returns).
   function returnOptions(d){ var b=sched(d), out=[];
@@ -753,18 +753,17 @@
     w.innerHTML=opts.map(function(o,i){ return '<button type="button" class="time-opt" data-i="'+i+'"><b>'+esc(t(o.label))+'</b><span>'+f12(o.s)+' '+t('to')+' '+f12(o.e)+'</span></button>'; }).join('') + (note?'<div class="plan-note">'+esc(t(note))+'</div>':'');
     w.querySelectorAll('[data-i]').forEach(function(b){ b.onclick=function(){ pick(opts[+b.getAttribute('data-i')]); }; });
   }
-  // Pickup step: the schedule windows PLUS "during your class period" (periods 1-7, default = the student's own period).
+  // Pickup step: "During class" (the student's own period only) first, then Nutrition, Lunch, Between 6th & 7th.
   function renderPickup(day, pick){
     var w=document.getElementById('planOpts');
-    var times=pickupOptions(day).slice();   // Nutrition, Lunch, After 6th period (class period is added first, below)
+    var times=pickupOptions(day).slice();   // Nutrition, Lunch, Between 6th & 7th (own class period is added first, below)
     var myPer=(USER && USER.period)?parseInt(String(USER.period).replace(/\D/g,''),10):0;
-    // "During class" = the student's OWN period window, listed like the other options (no P1-P7 chips).
-    // ALWAYS offered, listed FIRST: pick up during your own class period, any period 1-7, 6th and 7th included
-    // (Chris 2026-12-03). If the period is not known yet, every class period on that day is offered.
-    var during=[]; periodOptions(day).forEach(function(o){ if(!myPer || o.period===myPer) during.push({label:'Period '+o.period, per:o.period, s:o.s, e:o.e, during:true}); });
-    // "After 6th period" only for students whose class is Period 1-5, so an early-day student can skip
-    // carrying the camera around all day (Chris 2026-12-04). Nutrition and Lunch stay open to everyone.
-    if(myPer>=6) times=times.filter(function(o){ return o.label!=='After 6th period'; });
+    // "During class" = ONLY the student's OWN class period (from the roster), listed FIRST, every period 1-7.
+    // Never any other period (Chris 2026-12-04). If the period is not known yet, re-check the roster and
+    // redraw; until then only Nutrition, Lunch, and the 6th-to-7th passing period are offered.
+    var during=[]; if(myPer){ periodOptions(day).forEach(function(o){ if(o.period===myPer) during.push({label:'Period '+o.period, per:o.period, s:o.s, e:o.e, during:true}); }); }
+    else if(USER && USER.id && USER.id!=='teacher' && !renderPickup._asked){ renderPickup._asked=true;
+      api('/api/camera/student_info',{student_id:USER.id}).then(function(j){ var p=j&&j.found?String(j.period||''):''; if(p && USER){ USER.period=p; saveUser(); if(planStep===2) renderPickup(day, pick); } }).catch(function(){}); }
     times=during.concat(times);
     w.innerHTML=times.map(function(o,i){
       var head=o.during?t('During class'):esc(t(o.label));
