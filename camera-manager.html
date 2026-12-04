@@ -3978,6 +3978,12 @@
   // Teacher contact edit on the profile card: a session overlay of saved contact (so the card reflects a save
   // instantly, even for a student with no reservation records to carry it), plus the open/closed edit flag.
   var stuEditContact=false, STU_CONTACT={};
+  // On-time cutoff for a due-day return = that day's lunch bell (Mondays, minimum and rally days differ).
+  // Same rule the server uses for reward points (vip_on_time_by).
+  function lunchEndOn(iso){
+    try{ if(typeof getScheduleBlocks==='function'){ var b=getScheduleBlocks(String(iso||'')); for(var i=0;i<b.length;i++){ if(/LUNCH/i.test(b[i].l)) return b[i].e; } } }catch(e){}
+    try{ return (new Date(String(iso)+'T12:00:00').getDay()===1)?'12:25':'13:05'; }catch(e){ return '13:05'; }
+  }
   function openStudentProfile(sid){ if(!sid) return; closeResv(); closeCamDetail(); closeReceipt(); if(typeof closeLeads==='function') closeLeads(); stuId=sid; stuEditContact=false;
     // Always open the card, even if one piece of the render trips on odd data, so a click never silently does nothing.
     try{ renderStudentProfile(); }catch(e){ try{ console.error('student profile render', e); document.getElementById('stuTitle').textContent='Student '+sid; document.getElementById('stuBody').innerHTML='<div class="cd-empty">Could not load the full profile for this student.</div>'; }catch(_){} }
@@ -4087,7 +4093,7 @@
       var extra=items.length>1?(' <span class="muted">+'+(items.length-1)+'</span>'):'';
       var _mn=(o.note&&/missing|not returned|damage|lost/i.test(o.note))?o.note:'';
       var _mline=_mn?('<div class="stu-hmiss"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:5px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>'+esc(_mn)+'</div>'):'';
-      return '<div class="stu-hentry'+(_mn?' flagged':'')+'"><div class="stu-hrow"><span class="d">'+fmt(o.out)+' &rarr; '+fmt(o.due)+'</span><span>'+nm+extra+(o.vip?' <span class="vip-chip">VIP</span>':'')+'</span><span class="st '+st+'">'+({reserved:'On Cart',out:'With Student',returned:'Checked In'}[st]||st)+(st==='returned'&&o.returned_date?((String(o.returned_date)>String(o.due) || (String(o.returned_date)===String(o.due) && String(o.returned_at||'')>'13:05'))?'<span class="late">Late</span>':'<span class="ontime">On time</span>'):'')+'</span></div>'+_mline+'</div>';
+      return '<div class="stu-hentry'+(_mn?' flagged':'')+'"><div class="stu-hrow"><span class="d">'+fmt(o.out)+' &rarr; '+fmt(o.due)+'</span><span>'+nm+extra+(o.vip?' <span class="vip-chip">VIP</span>':'')+'</span><span class="st '+st+'">'+({reserved:'On Cart',out:'With Student',returned:'Checked In'}[st]||st)+(st==='returned'&&o.returned_date?((String(o.returned_date)>String(o.due) || (String(o.returned_date)===String(o.due) && String(o.returned_at||'')>lunchEndOn(o.due)))?'<span class="late">Late</span>':'<span class="ontime">On time</span>'):'')+'</span></div>'+_mline+'</div>';
     }).join('');
     h+='<div class="stu-sec"><div class="stu-sec-h">Reservation history ('+orders.length+')</div><div class="stu-hist">'+(rows||'<div class="cd-empty">No reservations on record yet.</div>')+'</div></div>';
     var b=document.getElementById('stuBody'); b.innerHTML=h;
