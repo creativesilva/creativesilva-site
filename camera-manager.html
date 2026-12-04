@@ -1674,6 +1674,12 @@
   .stulink{position:relative;z-index:2;pointer-events:auto;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;border-bottom:1px dotted var(--teal);transition:color .12s,border-color .12s;}
   .stulink:hover{color:var(--teal-lt);border-bottom-color:var(--teal-lt);}
   #stumodal .stu-sub{color:var(--muted);font-size:.74rem;letter-spacing:.02em;margin:-2px 0 2px;}
+  #stumodal .stu-hero{display:flex;align-items:center;gap:16px;margin:2px 0 4px;}
+  #stumodal .stu-hero .stu-sub{margin:0;}
+  .stu-av{width:96px;height:96px;border-radius:50%;flex:0 0 auto;object-fit:cover;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 14px rgba(0,0,0,.35),0 0 0 2px rgba(0,184,184,.45);}
+  .stu-avi{display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;font-size:1.9rem;letter-spacing:.03em;color:#fff;background:hsl(var(--ah,200),42%,42%);}
+  .att-seat[data-attseat]{cursor:pointer;}
+  .att-seat[data-attseat] .att-hs{cursor:pointer;}
   .stu-sec{margin-top:15px;}
   .stu-sec-h{font-family:var(--font);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.58rem;color:var(--teal-lt);margin-bottom:8px;}
   .stu-kv{display:grid;grid-template-columns:92px 1fr;gap:5px 12px;font-size:.85rem;color:var(--text);}
@@ -3976,6 +3982,27 @@
     // Always open the card, even if one piece of the render trips on odd data, so a click never silently does nothing.
     try{ renderStudentProfile(); }catch(e){ try{ console.error('student profile render', e); document.getElementById('stuTitle').textContent='Student '+sid; document.getElementById('stuBody').innerHTML='<div class="cd-empty">Could not load the full profile for this student.</div>'; }catch(_){} }
     document.getElementById('stumodal').classList.add('open'); }
+  // Roster lookup (Attendance data) so a student with no reservations still shows a real name and period.
+  function stuRosterRec(sid){
+    var R=(typeof ATT_ROSTER!=='undefined' && ATT_ROSTER)||{}; sid=String(sid);
+    for(var p in R){ var l=R[p]||[]; for(var i=0;i<l.length;i++){ if(String(l[i].sid)===sid) return {first:String(l[i].first||'').trim(), last:String(l[i].last||'').trim(), period:String(parseInt(p,10))}; } }
+    return null;
+  }
+  // Profile avatar: the student's headshot when one is on file, else a first + last initial circle.
+  function stuAvatarHtml(sid, ref, rr){
+    sid=String(sid);
+    var nm=rr?[rr.first,rr.last]:String(ref.student_name||'').trim().split(/\s+/);
+    var ini=(((nm[0]||'?').replace(/[^A-Za-z]/g,'')||'?').charAt(0)+((nm[nm.length-1]||'?').replace(/[^A-Za-z]/g,'')||'?').charAt(0)).toUpperCase();
+    var hue=attAvatarHue(sid);
+    if(ATT_PHOTO_URLS[sid]) return '<img class="stu-av" src="'+esc(ATT_PHOTO_URLS[sid])+'" alt="">';
+    if(!DEMO && (!ATT_PHOTOS || ATT_PHOTOS.has(sid))){
+      camAPI('/api/camera/headshot?sid='+encodeURIComponent(sid)).then(function(r){ return r.ok?r.blob():null; }).then(function(b){
+        if(!b) return; var url=URL.createObjectURL(b); ATT_PHOTO_URLS[sid]=url;
+        var el=document.querySelector('#stuBody .stu-av[data-hsid="'+sid+'"]'); if(el && String(stuId)===sid) el.outerHTML='<img class="stu-av" src="'+url+'" alt="">';
+      }).catch(function(){});
+    }
+    return '<span class="stu-av stu-avi" style="--ah:'+hue+'" data-hsid="'+esc(sid)+'">'+esc(ini)+'</span>';
+  }
   function closeStudentProfile(){ var m=document.getElementById('stumodal'); if(m) m.classList.remove('open'); stuId=null; }
   function renderStudentProfile(){
     var sid=stuId; var orders=stuOrders(sid);
@@ -3983,12 +4010,14 @@
     // Header/contact come from the newest order that actually carries the student's details;
     // bundled add-on rows (a lens/tripod on someone's camera order) carry no name or contact.
     var ref=orders.filter(function(o){ return o.student_name||o.period||o.student_cell||o.parent_guardian; })[0]||orders[0]||all[0]||{student_id:sid};
+    var _rr=stuRosterRec(sid);
+    if(_rr && !String(ref.student_name||'').trim()) ref=Object.assign({}, ref, {student_name:(_rr.first+' '+_rr.last).trim(), period: ref.period||_rr.period});
     document.getElementById('stuTitle').textContent=nameOf(ref);
     var activeOut=orders.filter(function(o){ var s=resvStatusGroup(o); return s==='out'||s==='reserved'; }).length;
     var missed=stuMissingCount(sid);
     function cc(v){ return v?esc(fmtPhone(v)):'<span class="miss">NOT ON FILE</span>'; }
     var sub=['Student # '+esc(sid)]; if(ref.period) sub.push('Period '+esc(ref.period)); if(ref.teacher) sub.push(esc(ref.teacher)); if(ref.course) sub.push(esc(ref.course));
-    var h='<div class="stu-sub">'+sub.join(' &middot; ')+'</div>';
+    var h='<div class="stu-hero">'+stuAvatarHtml(sid, ref, _rr)+'<div class="stu-sub">'+sub.join(' &middot; ')+'</div></div>';
     var _lb=leadsById()[sid]; if(_lb){ h+='<div class="stu-leadbadge">Class Lead &middot; '+esc(_lb.role)+' (Per '+esc(_lb.period)+')</div>'; }
     // Effective contact = the newest record's fields, overlaid with any just-saved edit (STU_CONTACT),
     // so a save shows instantly even for a student with no reservation record to carry it.
@@ -7253,7 +7282,7 @@
   var ATT_HIST={}, ATT_LOG_PERIOD=null, ATT_LOG_DATE=null, ATT_LOG_EDITSET=null;
   // Out-of-service workstations, keyed by ROOM -> {seat: reason}. A down computer shows a Maintenance tile and
   // never holds a student (Chris 2026-12-01: computer 23 in room 322 is down; students were moved off it).
-  var ATT_OOS={ '322': {'23':'Maintenance'} };
+  var ATT_OOS={ '322': {} };   // seat -> reason, e.g. {'23':'Maintenance'}; empty = every workstation in service
   function attIsOOS(room, seat){ var m=ATT_OOS[String(room)]; return !!(m && m[String(parseInt(seat,10))]); }
   function attOOSTile(cell){
     return '<div class="att-seat att-oos" aria-label="Workstation '+esc(cell)+' out of service">'+
@@ -7514,6 +7543,8 @@
   function attBindHub(root){
     root.querySelectorAll('[data-attperiod]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attGoToPeriod(el.getAttribute('data-attperiod')); }; });
     root.querySelectorAll('[data-attmark]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); var pm=el.getAttribute('data-attmark').split('|'); attTapMark(pm[0], pm[1]); }; });
+    // Tap a student's seat card (photo, initials or name) to open their full teacher-facing profile.
+    root.querySelectorAll('.att-seat[data-attseat]').forEach(function(el){ el.onclick=function(e){ if(e.target.closest && e.target.closest('.att-boxes')) return; e.stopPropagation(); openStudentProfile(el.getAttribute('data-attseat')); }; });
     root.querySelectorAll('[data-attfs]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attToggleFullscreen(); }; });
     root.querySelectorAll('[data-attlock]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attToggleLock(ATT_PERIOD); }; });
     root.querySelectorAll('[data-attlog]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attShowLog(ATT_PERIOD); }; });
@@ -7527,7 +7558,7 @@
   function attBindLightbox(){
     if(attBindLightbox._on) return; attBindLightbox._on=true;
     document.addEventListener('click', function(e){
-      var img=e.target && e.target.closest && e.target.closest('.att-hs'); if(!img) return;
+      var img=e.target && e.target.closest && e.target.closest('.att-hs'); if(!img || img.getAttribute('data-sid')!=='silva') return;
       e.stopPropagation(); attShowPhoto(img.getAttribute('data-sid'), img.getAttribute('src'));
     });
     document.addEventListener('keydown', function(e){ if(e.key!=='Escape') return; if(document.getElementById('attLb')) attClosePhoto(); else if(ATT_FS) attToggleFullscreen(); });
