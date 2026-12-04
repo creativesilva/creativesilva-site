@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=41" />
+<link rel="stylesheet" href="/css/store-glass.css?v=42" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -465,7 +465,7 @@
     'Add a short note so Mr. Silva knows what you need.':'Agrega una nota corta para que el Sr. Silva sepa qué necesitas.',
     // --- submit / receipt ---
     'Reserving…':'Reservando…','Sending…':'Enviando…','Could not reserve. Please try again.':'No se pudo reservar. Intenta de nuevo.',
-    'Request sent!':'¡Solicitud enviada!','Almost there!':'¡Ya casi!','Reserved':'Reservado','Done':'Listo','You&#8217;re all set!':'¡Todo listo!',
+    'Added to your reservation!':'¡Agregado a tu reservación!','You already had a reservation on %s. Your new item was added to it, so you pick it all up together.':'Ya tenías una reservación el %s. Tu nuevo artículo se agregó a ella, así que recoges todo junto.','Request sent!':'¡Solicitud enviada!','Almost there!':'¡Ya casi!','Reserved':'Reservado','Done':'Listo','You&#8217;re all set!':'¡Todo listo!',
     'Mr. Silva needs to approve this. You&#8217;ll get your gear once he says yes.':'El Sr. Silva debe aprobar esto. Recibirás tu equipo cuando él diga que sí.',
     'Your gear is reserved. The %s that need Mr. Silva&#8217;s OK are waiting for him.':'Tu equipo está reservado. El/los %s que necesitan el visto bueno del Sr. Silva lo están esperando.',
     'Your reservation is on its way to %s.':'Tu reservación va en camino a %s.','item':'artículo','items':'artículos',
@@ -574,7 +574,7 @@
     'Your VIP wallet is full. Use a pass to keep earning more.':'Tu cartera VIP está llena. Usa un pase para seguir ganando.',
     'Unused passes expire %s.':'Los pases sin usar vencen el %s.',
     'How to Earn':'Cómo Ganar','Levels':'Niveles','Level':'Nivel','Points':'Puntos','You':'Tú',
-    'Return on time':'Devuelve a tiempo','Late return':'Devolución tarde','+25 points':'+25 puntos','0 points':'0 puntos',
+    'No-show (did not pick up)':'No pasaste a recogerlo','-15 points':'-15 puntos','Join the wait list':'Únete a la lista de espera','Wait list':'Lista de espera','All cameras are booked on %s.':'Todas las cámaras están reservadas el %s.','Join the wait list and Mr. Silva will text you if one opens up.':'Únete a la lista de espera y el Sr. Silva te enviará un mensaje si se libera una.','You are #%s on the wait list for %s.':'Eres el #%s en la lista de espera para el %s.','Leave the wait list':'Salir de la lista de espera','You left the wait list.':'Saliste de la lista de espera.','Not now':'Ahora no','Mr. Silva will text you if one opens up.':'El Sr. Silva te enviará un mensaje si se libera una.','You already have a camera that day.':'Ya tienes una cámara ese día.',    'Return on time':'Devuelve a tiempo','Late return':'Devolución tarde','+25 points':'+25 puntos','0 points':'0 puntos',
     'Every 250 points':'Cada 250 puntos','1 VIP Pass':'1 Pase VIP',
     'Use a VIP Pass to keep a camera kit one extra school day. Tap Use VIP Pass in your bag.':'Usa un Pase VIP para quedarte con un kit de cámara un día de clases más. Toca Usar Pase VIP en tu bolsa.',
     'Hold up to 3 passes. Unused passes expire at the end of the semester.':'Puedes tener hasta 3 pases. Los pases sin usar vencen al final del semestre.',
@@ -757,14 +757,16 @@
   // Pickup step: the schedule windows PLUS "during your class period" (periods 1-7, default = the student's own period).
   function renderPickup(day, pick){
     var w=document.getElementById('planOpts');
-    var times=pickupOptions(day).slice();   // Nutrition, Lunch, After 6th period
+    var times=pickupOptions(day).slice();   // Nutrition, Lunch, After 6th period (class period is added first, below)
     var myPer=(USER && USER.period)?parseInt(String(USER.period).replace(/\D/g,''),10):0;
     // "During class" = the student's OWN period window, listed like the other options (no P1-P7 chips).
-    var myBlk=null; periodOptions(day).forEach(function(o){ if(o.period===myPer) myBlk=o; });
-    if(myBlk) times.push({label:'Period '+myPer, s:myBlk.s, e:myBlk.e, during:true});
+    // ALWAYS offered, listed FIRST: pick up during your own class period, any period 1-7, 6th and 7th included
+    // (Chris 2026-12-03). If the period is not known yet, every class period on that day is offered.
+    var during=[]; periodOptions(day).forEach(function(o){ if(!myPer || o.period===myPer) during.push({label:'Period '+o.period, per:o.period, s:o.s, e:o.e, during:true}); });
+    times=during.concat(times);
     w.innerHTML=times.map(function(o,i){
       var head=o.during?t('During class'):esc(t(o.label));
-      var sub=o.during?(tf('Period %s', myPer)+' &middot; '+f12(o.s)+' '+t('to')+' '+f12(o.e)):(f12(o.s)+' '+t('to')+' '+f12(o.e));
+      var sub=o.during?(tf('Period %s', o.per)+' &middot; '+f12(o.s)+' '+t('to')+' '+f12(o.e)):(f12(o.s)+' '+t('to')+' '+f12(o.e));
       return '<button type="button" class="time-opt" data-t="'+i+'"><b>'+head+'</b><span>'+sub+'</span></button>';
     }).join('');
     w.querySelectorAll('[data-t]').forEach(function(b){ b.onclick=function(){ pick(times[+b.getAttribute('data-t')]); }; });
@@ -903,7 +905,7 @@
         '<span class="cv-tag'+(r.out?' out':'')+'">'+(r.out?t('Out'):t('Booked'))+'</span></div>'; }).join('')
       : '<div class="cv-dp-empty">'+t('Nothing reserved yet. Everything is open.')+'</div>';
     panel.innerHTML='<div class="cv-dp-head"><div><div class="cv-dp-date">'+DOW[d.getDay()]+' &middot; '+MON[d.getMonth()]+' '+d.getDate()+'</div>'+
-        '<div class="cv-dp-free'+(free===0?' none':'')+'">'+(free==null?'&middot;':tf('%s of %s cameras free', free, total))+'</div></div>'+
+        '<div class="cv-dp-free'+(free===0?' none':'')+'">'+(free==null?'&middot;':tf('%s of %s cameras free', free, total))+'</div>'+(free===0&&total>0?'<button type="button" class="btn cv-wl" data-wlday="'+CVSEL+'">'+t('Join the wait list')+'</button>':'')+'</div>'+
         '<button type="button" class="cv-dp-x" id="cvDpX" aria-label="Close day">&times;</button></div>'+
       '<div class="cv-dp-body silva-scroll">'+
         '<div class="cv-dp-sect"><div class="cv-dp-sect-t">'+t('Available to reserve')+'</div>'+availRows+'</div>'+
@@ -912,6 +914,7 @@
       '<button type="button" class="btn block cv-dp-go" id="cvDpGo">'+t('Reserve for this day')+'</button>';
     panel.querySelectorAll('[data-avail]').forEach(function(b){ b.onclick=function(){ calDayPick(CVSEL, decodeURIComponent(b.getAttribute('data-avail'))); }; });
     document.getElementById('cvDpX').onclick=function(){ CVSEL=null; renderCalView(); };
+    var _wlb=panel.querySelector('[data-wlday]'); if(_wlb) _wlb.onclick=function(){ wlOffer(_wlb.getAttribute('data-wlday')); };
     document.getElementById('cvDpGo').onclick=function(){ calDayReserve(CVSEL); };
     // Desktop (side-by-side): cap the panel to the calendar's height so a long list fills top-to-bottom, then scrolls.
     if(window.matchMedia && window.matchMedia('(min-width:760px)').matches){ var cal=document.querySelector('.cv-calendar'); panel.style.maxHeight = cal ? Math.round(cal.getBoundingClientRect().height)+'px' : ''; }
@@ -1323,6 +1326,34 @@
   // ===== equipment bag (gated: sign in + pickup/return times first) =====
   function updateBag(){ var n=document.getElementById('cartN'); n.textContent=BAG.length; n.className='cart-n'+(BAG.length?'':' empty'); renderGuide(); }
   function bagPulse(){ var b=document.getElementById('cartBtn'); b.classList.add('pulse'); setTimeout(function(){ b.classList.remove('pulse'); },320); }
+  // ===== Camera wait list (Chris 2026-12-04): every camera kit is booked that day -> join the line. =====
+  function wlOffer(iso){
+    if(!USER){ openSignin(); return; }
+    var p=iso.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]), dl=DOW[d.getDay()]+' '+MON[d.getMonth()]+' '+d.getDate();
+    function show(spot){
+      document.getElementById('infoTitle').textContent=t('Wait list');
+      var b=document.getElementById('infoBody');
+      b.innerHTML = spot
+        ? '<p>'+tf('You are #%s on the wait list for %s.', spot, esc(dl))+'</p><p>'+t('Mr. Silva will text you if one opens up.')+'</p>'+
+          '<div class="wl-acts"><button type="button" class="btn ghost" id="wlLeave">'+t('Leave the wait list')+'</button><button type="button" class="btn" data-close="infoOv">'+t('Done')+'</button></div>'
+        : '<p>'+tf('All cameras are booked on %s.', esc(dl))+'</p><p>'+t('Join the wait list and Mr. Silva will text you if one opens up.')+'</p>'+
+          '<div class="wl-acts"><button type="button" class="btn ghost" data-close="infoOv">'+t('Not now')+'</button><button type="button" class="btn" id="wlJoin">'+t('Join the wait list')+'</button></div>';
+      b.querySelectorAll('[data-close]').forEach(function(x){ x.onclick=function(){ close('infoOv'); }; });
+      var j=document.getElementById('wlJoin'); if(j) j.onclick=function(){ call('join'); };
+      var l=document.getElementById('wlLeave'); if(l) l.onclick=function(){ call('leave'); };
+      open('infoOv');
+    }
+    function call(action){
+      fetch(API+'/api/camera/waitlist',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({student_id:USER.id, action:action, date:iso})})
+        .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||''); return j; }); })
+        .then(function(j){ var sp=(j.waitlist||[]).filter(function(w){ return w.date===iso; })[0];
+          if(action==='leave'){ close('infoOv'); toast(t('You left the wait list.')); return; }
+          if(action==='join' && sp){ show(sp.place); return; }
+          show(sp?sp.place:0); })
+        .catch(function(e){ toast((e&&e.message)?t(e.message):t('Could not reach the server. Try again.')); });
+    }
+    call('status');
+  }
   // skipDay: the checkout day was already chosen (from the calendar view), so jump straight to the pickup-time step.
   function addToBag(name, skipDay){
     if(!USER){ pendingAdd=name; openSignin(); return; }                 // remember the tapped item, confirm student id first, then resume it
@@ -1331,7 +1362,7 @@
     if(onHold() && !reqMode()){ openHold(); return; }                   // missing-work hold: browse yes, add no (unless they chose to request)
     if(!modifyMode && !datesReady()){ pendingAdd=name; openPlan(skipDay?2:1); return; } // no times yet: ask pickup/return (skip the day when already set; a modify keeps the reservation's dates)
     var free=freeUnitsFor(it);
-    if(free && !free.length){ toast(name+' '+t('is not free for your dates.')); return; }   // every unit is booked for the chosen span: do not add
+    if(free && !free.length){ if(camsFor(name) && checkout){ wlOffer(isoOf(checkout)); return; } toast(name+' '+t('is not free for your dates.')); return; }   // every unit is booked: a camera offers the wait list (Chris 2026-12-04)
     // One camera per day: block a second camera model in the bag (gear types are single catalog items; the backend enforces the rest).
     if(camsFor(name) && BAG.some(function(b){ return b!==name && camsFor(b); })){ toast(t('You can only reserve one camera per day.')); return; }
     if(EQTYPE[name]!=='apple_pencil' && STYLUS_DAYS>1){ STYLUS_DAYS=1; renderDates(); }   // adding anything but a stylus cancels the stylus self-service span, so this item is checked/booked for one day
@@ -1579,6 +1610,7 @@
     var win={}; if(pickup){ win.pickup_label=pickup.label; win.pickup_time=pickup.s; } if(returnTime){ win.return_label=returnTime.label; win.return_time=returnTime.s; }
     // Also carry the confirmed contact so the server can enforce reachable contact even if the sign-in save was dropped (gear protection).
     if(USER){ win.student_cell=USER.sc||''; win.parent_guardian=USER.pg||''; win.parent_cell=USER.pc||''; }
+    win.bag='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);   // one token per checkout, so the server can tell a NEW same-day add-on from items in this same bag
     posts=posts.map(function(p){ return Object.assign(p, win); });
     var lbl=reserveLabel(), sending=(lbl==='Send request')?t('Sending…'):t('Reserving…');
     var rv=document.getElementById('bagReserve'); if(rv){ rv.disabled=true; rv.textContent=sending; }
@@ -1588,7 +1620,8 @@
       function disp(r){ return r.name + (r.unit?(' ('+unitFull(r.name,r.unit)+')'):''); }
       var summary={ reserved:resolved.filter(function(r){return !r.req;}).map(disp),
                     requested:resolved.filter(function(r){return r.req;}).map(disp),
-                    checkout:new Date(checkout), returnDay:new Date(returnDay), pickup:pickup, returnTime:returnTime };
+                    checkout:new Date(checkout), returnDay:new Date(returnDay), pickup:pickup, returnTime:returnTime,
+                    merged:results.some(function(r){ return r && r.merged; }) };   // joined a reservation they already had that day (Chris 2026-12-03)
       BAG=[]; saveBag(); REQ={}; saveReq(); VIP_ON=false; MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1; if(USER){ USER.holdRequest=false; saveUser(); }
       updateBag(); refreshAccount(); close('bagOv'); showReceipt(summary); loadCal(); rerender(); if(USER) loadMyReservations();   // refresh the VIP balance
     }).catch(function(){ setBagMsg(t('Could not reach the server. Try again.'), true); if(rv){ rv.disabled=false; rv.textContent=t(lbl); } });
@@ -1711,9 +1744,12 @@
     var hasReq=s.requested.length>0, hasRes=s.reserved.length>0, pureReq=hasReq && !hasRes;
     var icon = pureReq ? '<div class="rcpt-check wait"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></div>' : '<div class="rcpt-check">&#10003;</div>';
     var head = pureReq ? t('Request sent!') : (hasReq ? t('Almost there!') : t('You&#8217;re all set!'));
+    var _dd=DOW[s.checkout.getDay()]+' '+MON[s.checkout.getMonth()]+' '+s.checkout.getDate();
+    if(s.merged && !pureReq){ head=t('Added to your reservation!'); }
     var sub = pureReq ? t('Mr. Silva needs to approve this. You&#8217;ll get your gear once he says yes.')
             : (hasReq ? tf('Your gear is reserved. The %s that need Mr. Silva&#8217;s OK are waiting for him.', s.requested.length>1?t('items'):t('item'))
             : tf('Your reservation is on its way to %s.', teach?esc(teach):(LANG==='es'?'el Sr. Silva':'Mr. Silva')));
+    if(s.merged && !pureReq) sub=tf('You already had a reservation on %s. Your new item was added to it, so you pick it all up together.', _dd);
     var rows='';
     if(hasRes) rows+='<div class="rcpt-row"><span class="rcpt-k">'+t('Reserved')+'</span><span class="rcpt-v">'+s.reserved.map(esc).join(', ')+'</span></div>';
     if(hasReq) rows+='<div class="rcpt-row"><span class="rcpt-k">'+t('Needs OK')+'</span><span class="rcpt-v">'+s.requested.map(esc).join(', ')+'</span></div>';
@@ -2101,6 +2137,7 @@
       '<div class="rw-tab" data-rwpane="earn"><div class="rw-earn">'+
         '<div class="rw-er"><span>'+t('Return on time')+'</span><b>'+t('+25 points')+'</b></div>'+
         '<div class="rw-er"><span>'+t('Late return')+'</span><b class="zero">'+t('0 points')+'</b></div>'+
+        '<div class="rw-er"><span>'+t('No-show (did not pick up)')+'</span><b class="neg">'+t('-15 points')+'</b></div>'+
         '<div class="rw-er"><span>'+t('Every 250 points')+'</span><b class="gold">'+t('1 VIP Pass')+'</b></div></div>'+
         '<ul class="rw-rules"><li>'+t('Use a VIP Pass to keep a camera kit one extra school day. Tap Use VIP Pass in your bag.')+'</li><li>'+t('Hold up to 3 passes. Unused passes expire at the end of the semester.')+'</li><li>'+t('One pass per rental. Camera kits only.')+'</li><li>'+t('Only 2 VIP rentals can be out at a time.')+'</li></ul></div>'+
       '<div class="rw-tab" data-rwpane="levels" hidden><table class="rw-levels"><thead><tr><th>'+t('Level')+'</th><th>'+t('Points')+'</th></tr></thead><tbody>'+levels+'</tbody></table></div>'+

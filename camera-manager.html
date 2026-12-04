@@ -414,7 +414,8 @@
   .til-kittop{display:flex;align-items:baseline;gap:8px;min-width:0;}
   .til-kittop .til-dot{align-self:center;}   /* center the status dot with the camera number on the kit's top line */
   .til-kitn{flex:0 0 auto;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-family:var(--font);font-weight:700;font-size:.56rem;letter-spacing:0;color:#04110f;background:#00b8b8;padding:0 4px;align-self:center;line-height:1;}
-  .til-kitgear{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:baseline;font-size:.74rem;color:#9fd2d2;line-height:1.25;}
+  .til-kitgear{display:flex;flex-wrap:nowrap;gap:4px 5px;align-items:baseline;font-size:.74rem;color:#9fd2d2;line-height:1.25;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);}   /* ONE gear line, always (Chris 2026-12-04: a long kit made its row, and its neighbor, double height); the +N badge and the card list the rest */
+  .til-kitgear span{flex:0 0 auto;}
   .til-kitgear i{color:var(--faint);font-style:normal;}
   .til-kitgear-blank{visibility:hidden;}
   .til-kitgear .dup{color:var(--red);}
@@ -1276,8 +1277,9 @@
   .nb-title{flex:1 1 auto;min-width:0;display:block;font-size:.86rem;font-weight:700;line-height:1.3;}
   .nb-time{flex:0 0 auto;font-size:.72rem;color:rgba(235,240,255,.6);}
   .nb-sub{display:block;font-size:.8rem;color:rgba(235,240,255,.78);line-height:1.3;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .nb-x{position:absolute;top:-7px;left:-7px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
-    font:700 13px/1 system-ui,sans-serif;color:#e8ecf5;background:rgba(70,72,90,.92);border:1px solid rgba(255,255,255,.22);box-shadow:0 2px 8px rgba(0,0,0,.4);opacity:0;transition:opacity .15s;}
+  .nb-x{position:absolute;top:-10px;left:-10px;width:30px;height:30px;z-index:2;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+    font:700 18px/1 system-ui,sans-serif;color:#e8ecf5;background:rgba(70,72,90,.92);border:1px solid rgba(255,255,255,.22);box-shadow:0 2px 8px rgba(0,0,0,.4);opacity:0;transition:opacity .15s;}
+  .nb-x::before{content:'';position:absolute;inset:-8px;border-radius:50%;}   /* 46px tap target around the 30px X (Chris 2026-12-03: X too small) */
   .notif-banner:hover .nb-x,.notif-banner:focus-within .nb-x{opacity:1;}
   @media (hover:none){ .nb-x{opacity:1;} }
   .notif-banner.nb-hidden{display:none;}
@@ -1797,6 +1799,66 @@
   .go:hover{filter:brightness(1.07);}
   .til-ci,.av-assign,.av-cell-assign{border-radius:var(--g-r-pill);background:var(--g-glass);border:1px solid var(--g-edge);color:var(--g-teal-lt);box-shadow:var(--g-spec);transition:background .16s,color .16s,border-color .16s;}
   .til-ci:hover,.av-assign:hover,.av-cell-assign:hover{background:var(--g-primary);border-color:var(--g-teal-lt);color:#04110f;filter:none;}
+  /* ===== On Cart / With Student / Notify student + Wait List (Chris 2026-12-04) ===== */
+  .til-cart,.til-with,.til-notify{min-width:122px;text-align:center;box-sizing:border-box;}   /* one width for all three: no wave down the column */
+  .til-cart{color:#ffd889;border-color:rgba(245,179,1,.55);}
+  .til-cart:hover{background:var(--gold);border-color:var(--gold);color:#1a1200;}
+  .til-with{color:#ffc9a8;border-color:rgba(255,140,66,.45);cursor:default;background:rgba(255,140,66,.10);}
+  .til-with:hover{background:rgba(255,140,66,.10);color:#ffc9a8;border-color:rgba(255,140,66,.45);}
+  .til-notify{background:#e5484d;border-color:#ff8a8d;color:#fff;}
+  .til-notify:hover{background:#ff5c61;border-color:#fff;color:#fff;}
+  .til.til-notifyp{--til-accent:#ff4d52;}
+  .til.til-notifyp::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:rgba(255,77,82,.22);box-shadow:inset 0 0 0 2px rgba(255,90,95,.85),0 0 22px rgba(255,77,82,.55);animation:tilNotifyPulse 1.4s ease-in-out infinite;}
+  @keyframes tilNotifyPulse{0%,100%{opacity:.35;}50%{opacity:1;}}
+  @media (prefers-reduced-motion:reduce){.til.til-notifyp::after{animation:none;opacity:.8;}}
+  .stf-txt{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:var(--g-r-pill);font-family:var(--font);font-weight:700;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#04110f;background:var(--g-primary,var(--teal));text-decoration:none;vertical-align:middle;}
+  @media (min-width:641px) and (max-width:1100px){ .tb-tg{flex-wrap:nowrap;white-space:nowrap;gap:5px;font-size:.74rem;letter-spacing:.03em;padding:11px 4px;} .tb-tg .tb-tgn{font-size:.62rem;padding:1px 6px;} }   /* six tabs on one line on an iPad (Chris 2026-12-04) */
+  .tb-tg.recon{color:#ffb38a;}
+  .tb-tg.recon.on{background:linear-gradient(160deg,rgba(255,140,66,.30),rgba(255,140,66,.10));color:#ffc9a8;}
+  .tb-tgn.tb-tgn-rc{background:#ff8c42;color:#1a0b00;}
+  .tb-tg.recon.hot:not(.on){animation:rcHot 1.8s ease-in-out infinite;}
+  @keyframes rcHot{0%,100%{box-shadow:none;}50%{box-shadow:0 0 0 2px rgba(255,140,66,.55),0 0 18px rgba(255,140,66,.45);}}
+  .rc-help{font-size:.82rem;color:var(--faint);padding:8px 4px 12px;}
+  .rc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px;padding-bottom:4px;}
+  .rc-card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;background:var(--g-glass);border:1px solid var(--g-edge);border-left:5px solid #ff8c42;box-shadow:var(--g-spec);cursor:pointer;min-height:150px;}
+  .rc-card.rc-return{border-left-color:#e5484d;} .rc-card.rc-pickup{border-left-color:var(--gold);} .rc-card.rc-request{border-left-color:#8b5cf6;} .rc-card.rc-badid,.rc-card.rc-clash{border-left-color:#ff8c42;}
+  .rc-top{display:flex;align-items:center;gap:8px;min-width:0;}
+  .rc-what{font-family:var(--font);font-weight:700;font-size:1.05rem;letter-spacing:.03em;color:#fff;white-space:nowrap;}
+  .rc-who{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dfe7f2;font-size:.9rem;}
+  .rc-tag{flex:0 0 auto;font-family:var(--font);font-weight:700;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:var(--g-r-pill);background:rgba(255,140,66,.18);color:#ffc9a8;}
+  .rc-tag.return{background:rgba(229,72,77,.2);color:#ffb3b5;} .rc-tag.pickup{background:rgba(245,179,1,.18);color:#ffd889;} .rc-tag.request{background:rgba(139,92,246,.2);color:#cdb8ff;}
+  .rc-line{font-size:.84rem;color:#cfd8e6;}
+  .rc-hint{font-size:.8rem;color:#ffd889;background:rgba(245,179,1,.10);border:1px solid rgba(245,179,1,.3);border-radius:10px;padding:6px 9px;}
+  .rc-acts.three .rc-btn:last-child{grid-column:1 / -1;}
+  .rc-q{font-weight:600;color:#fff;font-size:.92rem;margin-top:auto;}
+  .rc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .rc-acts .rc-btn:only-child{grid-column:1 / -1;}
+  .rc-btn{min-height:44px;border-radius:var(--g-r-pill);font-family:var(--font);font-weight:700;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;}
+  .rc-btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--g-edge);color:#e8ecf5;}
+  .rc-btn.go{background:var(--g-primary,var(--teal));border:1px solid var(--g-teal-lt,var(--teal));color:#04110f;}
+  @media (max-width:640px){.rc-list{grid-template-columns:1fr;}}
+  .silva-confirm-panel{position:relative;}
+  .silva-confirm-panel .silva-confirm-msg{padding-right:34px;}
+  .silva-confirm-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--g-edge,rgba(255,255,255,.2));background:rgba(255,255,255,.08);color:#e8ecf5;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .silva-confirm-x::before{content:'';position:absolute;inset:-6px;border-radius:50%;}
+  .silva-choice-acts.three .silva-confirm-btn:last-child{grid-column:1 / -1;}
+  .silva-choice-acts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .silva-confirm-btn.danger-soft{color:#ff9a9d;border-color:rgba(255,90,95,.55);}
+  .wl-free{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 4px 12px;}
+  .wl-free-lab{font-family:var(--font);font-weight:700;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#86e0a6;margin-right:4px;}
+  .wl-cam{font-family:var(--font);font-weight:700;font-size:.78rem;letter-spacing:.04em;padding:5px 11px;border-radius:var(--g-r-pill);background:rgba(78,202,130,.16);border:1px solid rgba(78,202,130,.55);color:#bff5d2;}
+  .wl-none{font-size:.82rem;color:var(--faint);}
+  .wl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:10px;padding-bottom:4px;}
+  .wl-row{display:grid;grid-template-columns:34px 1fr auto 40px;align-items:center;gap:10px;min-height:58px;padding:8px 10px;border-radius:14px;background:var(--g-glass);border:1px solid var(--g-edge);box-shadow:var(--g-spec);}
+  .wl-n{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;color:#04140a;background:#86e0a6;font-variant-numeric:tabular-nums;}
+  .wl-who{display:flex;flex-direction:column;min-width:0;}
+  .wl-who .stulink{color:#fff;background:none;border:0;padding:0;font:600 .95rem/1.2 var(--body,system-ui);text-align:left;cursor:pointer;}
+  .wl-top{display:flex;align-items:baseline;gap:6px;min-width:0;}
+  .wl-sub{font-size:.74rem;color:var(--faint);margin-top:2px;}
+  .wl-give{min-width:118px;font-family:var(--font);font-weight:700;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;border-radius:var(--g-r-pill);background:var(--ok);border:1px solid #9df0bd;color:#04140a;cursor:pointer;}
+  .wl-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--g-edge);background:rgba(255,255,255,.06);color:#e8ecf5;font-size:20px;line-height:1;cursor:pointer;}
+  @media (max-width:640px){.wl-list{grid-template-columns:1fr;}}
   /* ---- tiles / rows: rounded glass, teal rollover ---- */
   .til{position:relative;overflow:hidden;border-radius:var(--g-r-md);background:var(--g-glass-quiet);border:1px solid var(--g-edge-soft);box-shadow:var(--g-spec);backdrop-filter:var(--g-blur);-webkit-backdrop-filter:var(--g-blur);transition:background .16s,border-color .16s;padding-left:17px;}
   .til:hover{background:var(--rollover);border-color:var(--g-edge);}
@@ -2912,13 +2974,32 @@
       var acts=document.createElement('div'); acts.className='silva-confirm-acts';
       var cancel=document.createElement('button'); cancel.type='button'; cancel.className='silva-confirm-btn cancel'; cancel.textContent=opts.cancelLabel||'Cancel';
       var ok=document.createElement('button'); ok.type='button'; ok.className='silva-confirm-btn ok'+(opts.danger?' danger':''); ok.textContent=opts.okLabel||'OK';
-      acts.appendChild(cancel); acts.appendChild(ok); panel.appendChild(msg); panel.appendChild(acts); ov.appendChild(panel); document.body.appendChild(ov);
+      var xb=document.createElement('button'); xb.type='button'; xb.className='silva-confirm-x'; xb.setAttribute('aria-label','Close'); xb.innerHTML='&times;'; xb.onclick=function(){ done(false); };   // every pop-up gets an X (Chris 2026-12-04)
+      acts.appendChild(cancel); acts.appendChild(ok); panel.appendChild(xb); panel.appendChild(msg); panel.appendChild(acts); ov.appendChild(panel); document.body.appendChild(ov);
       function done(v){ try{ document.body.removeChild(ov); }catch(e){} document.removeEventListener('keydown',key); resolve(v); }
       function key(e){ if(e.key==='Escape') done(false); else if(e.key==='Enter') done(true); }
       ov.addEventListener('click',function(e){ if(e.target===ov) done(false); });
       cancel.onclick=function(){ done(false); }; ok.onclick=function(){ done(true); };
       document.addEventListener('keydown',key);
       setTimeout(function(){ ok.focus(); },30);
+    });
+  }
+  // A choice sheet with 2-3 labelled buttons (Chris 2026-12-04, On Cart). Resolves the chosen value, or null if
+  // dismissed (tap outside / Escape), so a stray tap never triggers an action.
+  function silvaChoice(message, buttons){
+    return new Promise(function(resolve){
+      var ov=document.createElement('div'); ov.className='silva-confirm-ov';
+      var panel=document.createElement('div'); panel.className='silva-confirm-panel silva-choice'; panel.setAttribute('role','alertdialog'); panel.setAttribute('aria-modal','true');
+      var msg=document.createElement('div'); msg.className='silva-confirm-msg'; msg.textContent=message;
+      var acts=document.createElement('div'); acts.className='silva-confirm-acts silva-choice-acts';
+      (buttons||[]).forEach(function(b){ var el=document.createElement('button'); el.type='button';
+        el.className='silva-confirm-btn '+(b.cls||'cancel'); el.textContent=b.label; el.onclick=function(){ done(b.value); }; acts.appendChild(el); });
+      var xb=document.createElement('button'); xb.type='button'; xb.className='silva-confirm-x'; xb.setAttribute('aria-label','Close'); xb.innerHTML='&times;'; xb.onclick=function(){ done(null); };
+      panel.appendChild(xb); panel.appendChild(msg); panel.appendChild(acts); ov.appendChild(panel); document.body.appendChild(ov);
+      function done(v){ try{ document.body.removeChild(ov); }catch(e){} document.removeEventListener('keydown',key); resolve(v); }
+      function key(e){ if(e.key==='Escape') done(null); }
+      ov.addEventListener('click',function(e){ if(e.target===ov) done(null); });
+      document.addEventListener('keydown',key);
     });
   }
   function silvaToast(message){
@@ -2961,6 +3042,25 @@
   function isOverdue(c){ if(statusOf(c)!=='out' || !c.due) return false; var t=todayISO();
     if(c.due<t) return true; if(c.due>t) return false;
     var rt=hhmmToMin(govTime(c,'return_time')); return rt!=null ? nowMinutes()>=rt : false; }
+  // ===== Reconcile (Chris 2026-12-04): anything an EARLIER day left unsettled lives in ONE tab until it is
+  // confirmed, instead of bleeding into today's Outgoing / Incoming / Overdue. =====
+  // Overdue the live tabs show: due today and past the return time, or an older piece the teacher has
+  // CONFIRMED is not on the cart (still with the student). An older, unconfirmed one waits in Reconcile.
+  function liveOverdue(it){ return isOverdue(it) && ((it.due||'')>=todayISO() || !!it.confirmed_out); }
+  function reconReason(it){ var t=todayISO(), st=statusOf(it);
+    if(st==='reserved' && (it.out||'') && it.out<t) return it.approved===false ? 'request' : 'pickup';   // never tapped picked up / a request nobody answered
+    if(st==='out' && (it.due||'') && it.due<t && !it.confirmed_out) return 'return';                     // never tapped checked in
+    if(st!=='returned' && it.student_id && !/^\d{5,}$/.test(String(it.student_id))) return 'badid';    // typed a name, not a number
+    return ''; }
+  function reconResvs(){ return groupedReservations().filter(function(c){ return resvItems(c).some(function(it){ return !!reconReason(it); }); })
+      .sort(function(a,b){ return ((a.out||'')<(b.out||''))?-1:1; }); }
+  // A camera still out (or never settled) from an earlier day while another student is booked on it from today on.
+  function reconClashes(){ var t=todayISO(), out=[];
+    (DATA.checkouts||[]).forEach(function(a){ if(a.kind==='equipment' || statusOf(a)==='returned' || !resvInScope(a)) return;
+      if(!reconReason(a) && !(statusOf(a)==='out' && (a.due||'')<t)) return;
+      (DATA.checkouts||[]).forEach(function(b){ if(b===a || b.kind==='equipment' || b.camera!==a.camera || statusOf(b)!=='reserved') return;
+        if((b.out||'')>=t && (b.out||'')<=((statusOf(a)==='out')?'9999':(a.due||a.out||''))) out.push({held:a, next:b}); }); });
+    return out; }
   function isMissedPickup(c){ if(statusOf(c)!=='reserved') return false; var o=c.out||''; if(!o) return false; var t=todayISO();
     if(o<t) return true; if(o>t) return false;
     var pt=hhmmToMin(govTime(c,'pickup_time')); return pt!=null ? nowMinutes()>=pt : false; }
@@ -3039,7 +3139,7 @@
   // Pending (approved:false) reservations in the current pool, grouped into one entry per reservation
   // (a camera and its linked gear are one request). Newest-first.
   function pendingGroups(){
-    var pend=(DATA.checkouts||[]).filter(function(c){ return statusOf(c)==='reserved' && c.approved===false && resvInScope(c); });
+    var _t0=todayISO(), pend=(DATA.checkouts||[]).filter(function(c){ return statusOf(c)==='reserved' && c.approved===false && resvInScope(c) && (c.out||'')>=_t0; });   // a request whose day already passed moves to Reconcile
     var byKey={}, order=[];
     pend.forEach(function(c){ var k=resvKey(c); if(!byKey[k]){ byKey[k]=[]; order.push(k); } byKey[k].push(c); });
     order.sort(function(a,b){ var ca=byKey[a][0], cb=byKey[b][0]; return (cb.created||'')>(ca.created||'')?1:-1; });
@@ -3186,15 +3286,15 @@
   function outgoingFor(iso){ var isT=(iso===todayISO());
     return groupedReservations().filter(function(c){ return resvItems(c).some(function(it){
       if(statusOf(it)==='returned') return false; var o=it.out||'', d=it.due||o;
-      return isT ? (statusOf(it)==='reserved' && o && o<=iso)     // today: still to hand out
-                 : (o && o<=iso && (!d || d>=iso)); }); })         // future: forecast = projected OUT that day
+      return isT ? (statusOf(it)==='reserved' && o===iso)         // today: still to hand out TODAY (earlier days wait in Reconcile)
+                 : (o && o===iso); }); })                          // another day: ONLY what goes out that day (Chris 2026-12-03: Friday shows Friday, not Thursday's still-out kits)
       .sort(function(a,b){ return (a.out||'')<(b.out||'')?-1:1; }); }
   // INCOMING = pieces DUE BACK on the selected day, PLUS (today only) anything still out PAST its due date,
   // so an overdue camera stays in Incoming (flagged red) until it is actually checked in, and shows in BOTH
   // Incoming and the Overdue tab (Chris 2026-11-11, supersedes the 2026-11-09 strict day-scope). A future or
   // past day stays strictly day-scoped (no overdue backlog bleeds into a forecast). Overdue pieces sort first.
   function checkedOutFor(iso){ iso=iso||todayISO(); var isT=(iso===todayISO());
-    return groupedReservations().filter(function(c){ return resvItems(c).some(function(it){ return statusOf(it)==='out' && ((it.due||c.due||it.out||c.out||'')===iso || (isT && isOverdue(it))); }); })
+    return groupedReservations().filter(function(c){ return resvItems(c).some(function(it){ return statusOf(it)==='out' && ((it.due||c.due||it.out||c.out||'')===iso || (isT && liveOverdue(it))); }); })
       .sort(function(a,b){ var ao=resvItems(a).some(isOverdue), bo=resvItems(b).some(isOverdue);
         if(ao!==bo) return ao?-1:1; return ((a.due||a.out||'')<(b.due||b.out||''))?-1:1; }); }
   function stepDay(n){ var d=new Date(SELDAY+'T00:00:00'); d.setDate(d.getDate()+n);
@@ -3217,12 +3317,14 @@
     // Incoming = pieces due back on the selected day, PLUS (when viewing today) any piece still out past its
     // due date. An overdue camera therefore shows in BOTH Incoming (flagged red) and the Overdue tab, and
     // stays in Incoming until it is actually checked in (Chris 2026-11-11). A future/past day stays day-scoped.
-    if(mode==='in') return items.filter(function(it){ return statusOf(it)==='out' && ((it.due||c.due||it.out||c.out||'')===SELDAY || (isT && isOverdue(it))); });
-    if(mode==='overdue') return items.filter(function(it){ return statusOf(it)==='out' && isOverdue(it); });
-    // Outgoing: today = still to hand out (reserved); a future day = projected out that day.
-    if(isT) return items.filter(function(it){ return statusOf(it)==='reserved'; });
-    return items.filter(function(it){ var o=it.out||c.out||'', d=it.due||it.out||c.due||'';
-      return (o && o<=SELDAY && (!d||d>=SELDAY)); });
+    if(mode==='in') return items.filter(function(it){ return statusOf(it)==='out' && ((it.due||c.due||it.out||c.out||'')===SELDAY || (isT && liveOverdue(it))); });
+    if(mode==='overdue') return items.filter(function(it){ return statusOf(it)==='out' && liveOverdue(it); });
+    if(mode==='recon') return items.filter(function(it){ return !!reconReason(it); });
+    // Outgoing: ONLY pieces whose pickup day is the selected day (Chris 2026-12-04: one day per tab). An earlier
+    // day's piece that was never tapped picked up is not lost: it waits in Reconcile until it is settled.
+    if(isT) return items.filter(function(it){ return statusOf(it)==='reserved' && (it.out||c.out||'')===SELDAY; });
+    return items.filter(function(it){ var o=it.out||c.out||'';
+      return (o && o===SELDAY); });   // another day: only pieces going out THAT day
   }
   function itemBig(it){ return it.kind==='equipment' ? gearLabel(it.item) : (it.camera||'Camera'); }
   // Sort key for the type search: cameras first (by number), then gear by type then unit number.
@@ -3248,8 +3350,16 @@
     if(TBSEL[key]){ var on=!!TBSELSET[key][it.id];                 // select mode: tap toggles the checkbox, not the card
       return '<div class="til til-'+itemState(it)+' til-selmode'+(on?' on':'')+'" data-selid="'+esc(it.id)+'" data-selcol="'+key+'"><span class="til-chk"></span>'+mid+date+'</div>'; }
     var ci=(mode==='in'||mode==='overdue')?'<button type="button" class="til-ci" data-quickret="'+esc(it.id)+'" title="Check this item in">Check in</button>'
-          :(mode==='out'?'<button type="button" class="til-ci" data-quickpick="'+esc(it.id)+'" title="Mark this as picked up">Picked up</button>':'');
-    return '<div class="til til-'+itemState(it)+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+mid+ci+date+'<span class="til-chev">&#8250;</span></div>'; }
+          :(mode==='out'?outPill(c, it, it.id):'');
+    return '<div class="til til-'+itemState(it)+(isNotify(it)?' til-notifyp':'')+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+mid+ci+date+'<span class="til-chev">&#8250;</span></div>'; }
+  // Outgoing pill (Chris 2026-12-04): "On Cart" until the student takes it (tap: With Student or Not picked up),
+  // "With Student" once it is out, and "Notify student" (pulsing red tile) for a camera just handed to a wait-list student.
+  function isNotify(it){ return !!(it && it.notify && statusOf(it)==='reserved'); }
+  function outPill(c, lead, ids){
+    if(isNotify(lead)) return '<button type="button" class="til-ci til-notify" data-notify="'+esc(lead.id)+'" data-notifysid="'+esc(c.student_id||lead.student_id||'')+'" title="Text the student their camera is ready">Notify student</button>';
+    if(statusOf(lead)==='reserved') return '<button type="button" class="til-ci til-cart" data-cart="'+esc(ids)+'" data-cartlead="'+esc(lead.id)+'" title="Still on the cart. Tap: With Student, or Not picked up">On Cart</button>';
+    return '<span class="til-ci til-with" title="The student has it">With Student</span>';
+  }
   // A camera-kit line: ONE pickup line for the whole kit. The camera carries its linked gear
   // (lens, tripod, remote, lighting) as associated chips, so the teacher packages it as one unit.
   function kitLineHtml(c, cam, gear, mode, showDate){
@@ -3261,14 +3371,15 @@
     var gearRow=gear.length?'<span class="til-kitgear">'+gear.map(function(g){ return '<span>'+esc(gearLabel(g.item))+'</span>'; }).join('<i>&middot;</i>')+'</span>'
       :'<span class="til-kitgear til-kitgear-blank" aria-hidden="true">&nbsp;</span>';   // reserve the gear line so a kit with no add-ons is the same height (Chris 2026-12-02)
     // The status dot lives on the kit's top line so it stays beside the camera number on a multi-line kit; single-line kits still center cleanly.
-    var main='<span class="til-kitmain"><span class="til-kittop"><span class="til-big">'+esc((cam.camera||'Camera').toUpperCase())+'</span>'+kitn+
+    var main='<span class="til-kitmain"><span class="til-kittop"><span class="til-big">'+esc(itemBig(cam).toUpperCase())+'</span>'+kitn+
       '<span class="til-who">'+esc(nameOf(c))+(c.period?' <span class="til-per">P'+esc(c.period)+'</span>':'')+'</span></span>'+gearRow+'</span>';
     if(TBSEL[key]){ var ids=[cam.id].concat(gear.map(function(g){return g.id;}));
       var on=ids.every(function(id){return TBSELSET[key][id];});
       return '<div class="til til-kit til-'+itemState(cam)+' til-selmode'+(on?' on':'')+'" data-selids="'+esc(ids.join(','))+'" data-selcol="'+key+'"><span class="til-chk"></span>'+main+date+'</div>'; }
-    var ci=(mode==='in'||mode==='overdue')?'<button type="button" class="til-ci" data-quickci="'+esc(cam.id)+'" title="Check in this kit">Check in</button>'
-          :(mode==='out'?'<button type="button" class="til-ci" data-quickpick="'+esc([cam.id].concat(gear.map(function(g){return g.id;})).join(','))+'" title="Mark this kit as picked up">Picked up</button>':'');
-    return '<div class="til til-kit til-'+itemState(cam)+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+main+ci+date+'<span class="til-chev">&#8250;</span></div>'; }
+    var _gearLead=(cam.kind==='equipment'), _allIds=[cam.id].concat(gear.map(function(g){return g.id;})).join(',');
+    var ci=(mode==='in'||mode==='overdue')?(_gearLead?'<button type="button" class="til-ci" data-quickretall="'+esc(_allIds)+'" title="Check in all of these">Check in</button>':'<button type="button" class="til-ci" data-quickci="'+esc(cam.id)+'" title="Check in this kit">Check in</button>')
+          :(mode==='out'?outPill(c, cam, _allIds):'');
+    return '<div class="til til-kit til-'+itemState(cam)+(isNotify(cam)?' til-notifyp':'')+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+main+ci+date+'<span class="til-chev">&#8250;</span></div>'; }
   // Split a reservation's visible items into camera KITS (gear folds under its camera via the group link)
   // plus any truly standalone (a-la-carte) gear, which keeps its own line.
   function renderBundle(c, items, mode, firstDate){
@@ -3284,12 +3395,17 @@
       cams.forEach(function(cam){ var kg=gear.filter(function(g){ return g.group===cam.id; }); kg.forEach(function(g){ used[g.id]=1; });
         html+=kitLineHtml(c, cam, kg, mode, showDate); showDate=false; });
     }
-    gear.forEach(function(g){ if(used[g.id]) return; html+=itemLine(c, g, mode, showDate); showDate=false; });  // a-la-carte: its own line
+    var loose=gear.filter(function(g){ return !used[g.id]; });
+    if(!cams.length && loose.length>1){                       // gear-only, several pieces: ONE reservation line, like a kit (Chris 2026-12-03, Julio)
+      loose.sort(function(a,b){ var ga=a.group?1:0, gb=b.group?1:0; if(ga!==gb) return ga-gb; return String(a.created||a.id)<String(b.created||b.id)?-1:1; });   // the first-booked piece leads; later add-ons list under it
+      return html+kitLineHtml(c, loose[0], loose.slice(1), mode, showDate); }
+    loose.forEach(function(g){ html+=itemLine(c, g, mode, showDate); showDate=false; });  // a-la-carte: its own line
     return html; }
   // How many hand-out/return LINES a reservation's items make: one per camera kit + one per a-la-carte gear unit.
   function bundleLineCount(items){ var cams={}, nCam=0, nAlc=0;
     items.forEach(function(it){ if(it.kind!=='equipment'){ cams[it.id]=1; nCam++; } });
     if(nCam===1) return 1;                                  // one camera carries ALL its gear (matches renderBundle)
+    if(nCam===0 && items.length>1) return 1;                // gear-only reservation = one line (matches renderBundle)
     items.forEach(function(it){ if(it.kind==='equipment' && !cams[it.group]) nAlc++; });
     return nCam+nAlc; }
   var _lastTBSig=null;
@@ -3297,7 +3413,7 @@
   //       student, both time-aware. CALL = a kit physically out past its return time (late). MISSED PICKUP =
   //       a reservation never collected past its pickup time. These replace the old DUP badge + reconcile
   //       banner: an "overlap" is no longer flagged as a duplicate, it just surfaces the late kit here to call. =====
-  function overdueCallResvs(){ return groupedReservations().filter(function(c){ return resvItems(c).some(isOverdue); })
+  function overdueCallResvs(){ return groupedReservations().filter(function(c){ return resvItems(c).some(liveOverdue); })
       .sort(function(a,b){ return ((a.due||a.out||'')<(b.due||b.out||''))?-1:1; }); }
   function missedPickupResvs(){ return groupedReservations().filter(function(c){ return isMissedPickup(c); })
       .sort(function(a,b){ return ((a.out||'')<(b.out||''))?-1:1; }); }
@@ -3472,17 +3588,19 @@
     var nOut=countLines(out,'out'), nIn=countLines(chk,'in'), nReq=pend.length;
     var nOverdue=odCall.reduce(function(n,c){ return n+resvItems(c).filter(isOverdue).length; },0);   // Overdue tab count
     var nCanceled=canceledInScope().length;                    // locked-day cancellations awaiting a "Notified"
-    var view=(TBVIEW==='in'||TBVIEW==='overdue'||TBVIEW==='avail'||TBVIEW==='requests'||(TBVIEW==='canceled'&&nCanceled>0))?TBVIEW:'out';
+    var _rc=reconResvs(), _rcx=reconClashes(), nRecon=_rc.length+_rcx.length;
+    var view=(TBVIEW==='in'||TBVIEW==='overdue'||TBVIEW==='avail'||TBVIEW==='recon'||TBVIEW==='requests'||(TBVIEW==='canceled'&&nCanceled>0))?TBVIEW:'out';
     var inv=(view==='avail')?availInventory():null;
     var availCameras=(SELECTED_POOL==='mankin') ? gearPoolIds().filter(function(id){ var u=gearUnit(id); return u&&u.type==='apple_pencil'&&gearState(id)==='avail'; }).length : availCountOnDay(todayISO());  // Mankin's Available badge = free iPad styluses, her focus
     var active=(view==='out')?out:(view==='in'?chk:[]), q=TBQ[view]||'', selMode=TBSEL[view];
     active=active.slice().sort(tbSortCmp);                      // default: camera-kit number order (a-la-carte after); or by last name
     // Scroll-reset guard: the 7s poll re-renders; skip the rewrite when nothing changed so the open
     // view keeps its scroll position + caret. Actions, view-switch and day-step null _lastTBSig.
-    function listSig(resvs,mode){ return resvs.map(function(c){ return c.id+':'+resvStatusGroup(c)+':'+lineItemsFor(c,mode,isT).map(function(x){return (x.camera||x.item)+itemState(x);}).join('.'); }).join(','); }
+    function listSig(resvs,mode){ return resvs.map(function(c){ return c.id+':'+resvStatusGroup(c)+':'+lineItemsFor(c,mode,isT).map(function(x){return (x.camera||x.item)+itemState(x)+(x.notify?'N':'');}).join('.'); }).join(','); }
     var invSig=inv?inv.map(function(r){ return r.key+r.avail+'/'+r.total+':'+r.units.map(function(u){return u.state+(u.rec?('~'+(u.rec.student_id||u.rec.student_name||'')):'');}).join('.'); }).join('|'):'';
+    var _wlNow=waitlistFor(SELDAY);
     var qSig='|call'+odCall.map(function(c){return c.id+resvStatusGroup(c);}).join('.')+'|miss'+miss.map(function(c){return c.id;}).join('.');
-    var sig=(SIMPLE?'SIMPLE':view)+'|'+TBSORT+'|'+SELDAY+'|'+q+'|'+(selMode?'S':'')+'|'+Object.keys(TBSELSET[view]||{}).length+qSig+'|n'+nOut+'.'+nIn+'.'+nOverdue+'.'+nReq+'.'+nCanceled+'|'+(SIMPLE?('so'+listSig(out,'out')+'|sc'+listSig(chk,'in')):listSig(active,view))+'|req'+pend.map(function(g){return g[0].id;}).join('.')+'|av'+(TBAVCAT||'')+'|'+invSig;
+    var sig=(SIMPLE?'SIMPLE':view)+'|rc'+_rc.map(function(c){ return c.id+resvItems(c).map(function(x){return reconReason(x)+statusOf(x);}).join(''); }).join('.')+'x'+_rcx.length+'|wl'+_wlNow.map(function(w){return w.id;}).join('.')+(view==='avail'?('|fc'+freeCamsOn(SELDAY).join('.')):'')+'|'+TBSORT+'|'+SELDAY+'|'+q+'|'+(selMode?'S':'')+'|'+Object.keys(TBSELSET[view]||{}).length+qSig+'|n'+nOut+'.'+nIn+'.'+nOverdue+'.'+nReq+'.'+nCanceled+'|'+(SIMPLE?('so'+listSig(out,'out')+'|sc'+listSig(chk,'in')):listSig(active,view))+'|req'+pend.map(function(g){return g[0].id;}).join('.')+'|av'+(TBAVCAT||'')+'|'+invSig;
     if(sig===_lastTBSig && el.innerHTML) return; _lastTBSig=sig;
     // ----- header: title + help + day stepper (Outgoing/Incoming only; Checked out + Available are "right now") -----
     var dayL=isT?'Today':(dowShort(SELDAY)+' '+fmtMDY(SELDAY).replace(/(\d{2})(\d{2})$/,'$2')), _past=(SELDAY<todayISO());   // 2-digit year: 11/2/26
@@ -3510,7 +3628,8 @@
       tg('out','Outgoing',nOut)+
       tg('in','Incoming',nIn)+
       '<button type="button" class="tb-tg overdue'+(view==='overdue'?' on':'')+(nOverdue>0?' hot':'')+'" data-tbview="overdue">Overdue <span class="tb-tgn'+(nOverdue>0?' tb-tgn-od':'')+'">'+nOverdue+'</span></button>'+
-      tg('avail','Available',availCameras)+
+      tg('avail','Wait List',_wlNow.length)+   // replaces Available (Chris 2026-12-04: never used it); free cameras ride the top of this tab
+      '<button type="button" class="tb-tg recon'+(view==='recon'?' on':'')+(nRecon>0?' hot':'')+'" data-tbview="recon">Reconcile <span class="tb-tgn'+(nRecon>0?' tb-tgn-rc':'')+'">'+nRecon+'</span></button>'+
       '<button type="button" class="tb-tg requests'+(view==='requests'?' on':'')+(nReq>0?' hot':'')+'" data-tbview="requests">Requests <span class="tb-tgn'+(nReq>0?' tb-tgn-req':'')+'">'+nReq+'</span></button>'+
       // Cancellations tab: ONLY rendered when there is something to address; it glows/pulses to be worked, and
       // vanishes again once every card is cleared with Notified. (Chris 2026-11-11)
@@ -3518,8 +3637,10 @@
       '</div>';
     // ----- active-view body: a full-width responsive grid of cards (or flat search results) -----
     var body, total=0, search='', bulk='';
-    if(view==='avail'){                                        // Available: equipment inventory by model/type (no search/sort/select)
-      body=availBodyHtml(inv);
+    if(view==='avail'){                                        // Wait List: free cameras on top, then the day's line (Chris 2026-12-04)
+      body=waitBodyHtml(_wlNow);
+    } else if(view==='recon'){                                 // Reconcile: earlier days' loose ends, one question each
+      body=reconBodyHtml(_rc,_rcx);
     } else if(view==='requests'){                              // Requests: student asks awaiting the teacher's OK (Approve / Deny inline)
       var _reqSorted=pend.slice().sort(function(a,b){ return tbSortCmp(a[0]||a,b[0]||b); });   // respects the header sort control
       body=requestsBodyHtml(_reqSorted);
@@ -3552,7 +3673,7 @@
       if(selMode){
         var n=Object.keys(TBSELSET[view]).length;
         var acts = n ? ((view==='out')
-          ? '<button type="button" class="tb-bulk-act out" data-bulk="pick" data-col="'+view+'">Picked up ('+n+')</button><button type="button" class="tb-bulk-act danger" data-bulk="cancel" data-col="'+view+'">Cancel ('+n+')</button>'
+          ? '<button type="button" class="tb-bulk-act out" data-bulk="pick" data-col="'+view+'">With student ('+n+')</button><button type="button" class="tb-bulk-act danger" data-bulk="cancel" data-col="'+view+'">Cancel ('+n+')</button>'
           : '<button type="button" class="tb-bulk-act in" data-bulk="return" data-col="'+view+'">Mark returned ('+n+')</button>') : '';
         bulk='<div class="tb-bulkbar"><button type="button" class="tb-selall" data-tbselall="'+view+'">'+((n>=total&&total>0)?'Clear':'Select all')+'</button><span class="tb-selcount">'+n+' selected</span>'+acts+'</div>';
       }
@@ -3565,7 +3686,7 @@
     // One-tap bulk action for the ACTIVE tab, in the header's right slot (same spot every tab). The per-item
     // buttons on each row still do one-at-a-time; this is the optional take-it-all shortcut. (Chris 2026-11-29)
     var clearAllBtn=(function(){
-      if(view==='out'      && isT && nOut>0) return '<button type="button" class="tb-headact out"     data-headbulk="pickout"    title="Mark every item still to hand out as picked up">Mark all picked up</button>';
+      if(view==='out'      && isT && nOut>0) return '<button type="button" class="tb-headact out"     data-headbulk="pickout"    title="Mark every item still on the cart as with the student">All with student</button>';
       if(view==='in'       && nIn>0)         return '<button type="button" class="tb-headact in"      data-headbulk="checkin"    title="Check in every item due back">Check in all</button>';
       if(view==='overdue'  && nOverdue>0)    return '<button type="button" class="tb-headact overdue" data-headbulk="clearod"    title="Clear all overdue (mark them returned and free the cameras)">Clear all</button>';
       if(view==='requests' && nReq>0)        return '<button type="button" class="tb-headact req"     data-headbulk="approveall" title="Approve every request waiting">Approve all</button>';
@@ -3575,17 +3696,20 @@
     var head='<div class="tb-head"><span class="tb-qhead"><span class="tb-qic" aria-hidden="true"><img src="https://www.creativesilva.com/assets/Icons/assignment/worksheet-teal-v1.svg" alt="" width="40" height="40"></span><span class="tb-qtitlebox"><span class="tb-qcode">Reservations</span><span class="tb-qname">Queue</span></span></span>'+daynav+clearAllBtn+'</div>'+dayCaption;
     var _hs=document.getElementById('hambSimple'); if(_hs&&_hs.lastChild) _hs.lastChild.textContent=SIMPLE?'Full view':'Simple view';
     if(SIMPLE){
-      var markAll=(isT&&nOut>0)?'<button type="button" class="tb-pickall" data-tbpickall="1">Mark all picked up</button>':'';
+      var markAll=(isT&&nOut>0)?'<button type="button" class="tb-pickall" data-tbpickall="1">All with student</button>':'';
       el.innerHTML=head+queues+
         '<div class="tb-simplesec sim-out"><div class="tb-simplehd"><span>Pick up</span>'+markAll+'</div>'+gridFor(out,'out')+'</div>'+
         '<div class="tb-simplesec sim-in"><div class="tb-simplehd"><span>Check in</span></div>'+gridFor(chk,'in')+'</div>';
     } else {
       el.innerHTML=head+toggle+
-        ((view==='avail'||view==='requests'||view==='overdue') ? body
+        ((view==='avail'||view==='recon'||view==='requests'||view==='overdue') ? body
           : (search+body+bulk));
     }
     el.querySelectorAll('[data-tbview]').forEach(function(b){ b.onclick=function(){ var v=b.getAttribute('data-tbview'); if(v!==TBVIEW){ TBVIEW=v; _lastTBSig=null; renderTodayBoard(); } }; });
     el.querySelectorAll('[data-cancnotif]').forEach(function(b){ b.onclick=function(){ cancelNotified(b.getAttribute('data-cancnotif')); }; });
+    el.querySelectorAll('[data-rcact]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); reconAct(b.getAttribute('data-rcact'), b.getAttribute('data-rcid')); }; });
+    el.querySelectorAll('[data-wlgive]').forEach(function(b){ b.onclick=function(){ wlGive(b.getAttribute('data-wlgive'), b.getAttribute('data-wlcam')); }; });
+    el.querySelectorAll('[data-wlrm]').forEach(function(b){ b.onclick=function(){ wlRemove(b.getAttribute('data-wlrm')); }; });
     var _smb=el.querySelector('[data-tbsimple]'); if(_smb) _smb.onclick=function(){ try{ sessionStorage.setItem('tbsimple', _smb.getAttribute('data-tbsimple')); }catch(e){} _lastTBSig=null; renderTodayBoard(); };
     el.querySelectorAll('[data-tbsort]').forEach(function(b){ b.onclick=function(){ var s=b.getAttribute('data-tbsort'); if(s!==TBSORT){ TBSORT=s; try{ sessionStorage.setItem('tbsort',s); }catch(e){} _lastTBSig=null; renderTodayBoard(); } }; });
     var _sop=el.querySelector('[data-tbsortopen]'); if(_sop){ _sop.onclick=function(e){ e.stopPropagation(); var pop=el.querySelector('.tb-sortpop'); if(!pop) return; var willOpen=pop.hidden; pop.hidden=!willOpen;
@@ -3609,8 +3733,15 @@
     // Quick check-in right on the row (left of the due date): a kit opens its return checklist; a standalone gear piece marks returned. The rest of the row still opens the detail card.
     el.querySelectorAll('[data-quickci]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); openReturnChecklist(b.getAttribute('data-quickci')); }; });
     el.querySelectorAll('[data-quickret]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); resvSetStatus(b.getAttribute('data-quickret'),'returned'); silvaToast('Checked in.'); }; });
+    el.querySelectorAll('[data-quickretall]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation();   // a gear-only reservation checks in as one
+      var arr=b.getAttribute('data-quickretall').split(',').filter(Boolean);
+      Promise.all(arr.map(function(id){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id,status:'returned'})}); }))
+        .then(function(){ return loadBoard(); }).then(reloadCal).then(function(){ silvaToast(arr.length>1?('Checked in · '+arr.length+' pieces'):'Checked in.'); })
+        .catch(function(){ silvaToast('Could not check in. Try again.'); }); }; });
     // Hand out right on the Outgoing row (mirrors Check in on Incoming): mark the whole kit (camera + its gear) picked up.
     el.querySelectorAll('[data-quickpick]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); handOutKit(b.getAttribute('data-quickpick')); }; });
+    el.querySelectorAll('[data-cart]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); cartChoice(b.getAttribute('data-cart'), b.getAttribute('data-cartlead')); }; });
+    el.querySelectorAll('[data-notify]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); notifyStudent(b.getAttribute('data-notify'), b.getAttribute('data-notifysid')); }; });
     // Requests view: Approve puts it on the board, Deny frees the gear (both reload the board).
     el.querySelectorAll('[data-reqok]').forEach(function(b){ b.onclick=function(){ approveRequest(b.getAttribute('data-reqok'), b); }; });
     el.querySelectorAll('[data-reqno]').forEach(function(b){ b.onclick=function(){ denyRequest(b.getAttribute('data-reqno'), b); }; });
@@ -3675,7 +3806,7 @@
     var titleEq = cams.length
       ? cams.map(function(c){ return '<button type="button" class="rv-cam'+(od?' od':'')+'" data-camdetail="'+esc(c.camera)+'">'+esc(String(c.camera||'').toUpperCase())+'</button>'; }).join('<span class="rv-sep">&middot;</span>')
       : (gearItems.length ? '<span class="rv-cam">'+esc(gearLabel(gearItems[0].item).toUpperCase())+'</span>' : '');
-    document.getElementById('resvTitle').innerHTML='<span class="rv-h">Reservation</span>'+(titleEq?('<span class="rv-sep">&middot;</span>'+titleEq):'')+(od?'<span class="rv-od">Overdue</span>':'')+(gridReserved?'<span class="rv-st res">Reserved</span>':'');
+    document.getElementById('resvTitle').innerHTML='<span class="rv-h">Reservation</span>'+(titleEq?('<span class="rv-sep">&middot;</span>'+titleEq):'')+(od?'<span class="rv-od">Overdue</span>':'')+(gridReserved?'<span class="rv-st res">On Cart</span>':'');
     function winLine(lbl,label,tm){ var t=fmtTime12(tm); if(!label && !t) return ''; return '<div class="resv-win"><b>'+lbl+'</b>'+esc(label||'')+(t?(' &middot; '+esc(t)):'')+'</div>'; }
     var winHtml=winLine('Pick up',parent.pickup_label,parent.pickup_time)+winLine('Return',parent.return_label,parent.return_time);
     var hsid=String(parent.student_id||'');
@@ -3695,7 +3826,7 @@
       var nm=isCam ? '<button type="button" class="itemlink" data-camdetail="'+esc(it.camera)+'">'+esc(it.camera).toUpperCase()+'</button>'
                    : '<button type="button" class="itemlink" data-geardetail="'+esc(it.item)+'">'+esc(gearLabel(it.item)).toUpperCase()+'</button>';
       var act='<button type="button" class="btn sm" data-resvpick="'+esc(it.id)+'">Picked up</button><button type="button" class="btn sm ghost" data-resvswap="'+esc(it.id)+'">Swap</button>';
-      return '<div class="resv-item ri-reserved"><span class="resv-ilabel">'+nm+'</span><span class="resv-chip reserved">Reserved</span><span class="resv-iact">'+act+'</span></div>';
+      return '<div class="resv-item ri-reserved"><span class="resv-ilabel">'+nm+'</span><span class="resv-chip reserved">On Cart</span><span class="resv-iact">'+act+'</span></div>';
     }).join('') : '';
     var itemsHtml = rows ? '<div class="resv-items">'+rows+'</div>' : '';
     var foot;
@@ -3873,7 +4004,7 @@
       var extra=items.length>1?(' <span class="muted">+'+(items.length-1)+'</span>'):'';
       var _mn=(o.note&&/missing|not returned|damage|lost/i.test(o.note))?o.note:'';
       var _mline=_mn?('<div class="stu-hmiss"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:5px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>'+esc(_mn)+'</div>'):'';
-      return '<div class="stu-hentry'+(_mn?' flagged':'')+'"><div class="stu-hrow"><span class="d">'+fmt(o.out)+' &rarr; '+fmt(o.due)+'</span><span>'+nm+extra+(o.vip?' <span class="vip-chip">VIP</span>':'')+'</span><span class="st '+st+'">'+({reserved:'Reserved',out:'Out',returned:'Returned'}[st]||st)+(st==='returned'&&o.returned_date?((String(o.returned_date)>String(o.due) || (String(o.returned_date)===String(o.due) && String(o.returned_at||'')>'13:05'))?'<span class="late">Late</span>':'<span class="ontime">On time</span>'):'')+'</span></div>'+_mline+'</div>';
+      return '<div class="stu-hentry'+(_mn?' flagged':'')+'"><div class="stu-hrow"><span class="d">'+fmt(o.out)+' &rarr; '+fmt(o.due)+'</span><span>'+nm+extra+(o.vip?' <span class="vip-chip">VIP</span>':'')+'</span><span class="st '+st+'">'+({reserved:'On Cart',out:'With Student',returned:'Returned'}[st]||st)+(st==='returned'&&o.returned_date?((String(o.returned_date)>String(o.due) || (String(o.returned_date)===String(o.due) && String(o.returned_at||'')>'13:05'))?'<span class="late">Late</span>':'<span class="ontime">On time</span>'):'')+'</span></div>'+_mline+'</div>';
     }).join('');
     h+='<div class="stu-sec"><div class="stu-sec-h">Reservation history ('+orders.length+')</div><div class="stu-hist">'+(rows||'<div class="cd-empty">No reservations on record yet.</div>')+'</div></div>';
     var b=document.getElementById('stuBody'); b.innerHTML=h;
@@ -4223,12 +4354,159 @@
       .then(function(){ return loadBoard(); }).then(function(){ if(resvId) renderResvModal(); }).catch(function(){ if(resvId) renderResvModal(); });
   }
   // Hand out a whole kit from the Outgoing row: mark every id (camera + its gear) picked up in one go.
+  // ===== Reconcile tab body + actions (Chris 2026-12-04) =====
+  var RC_INFO={
+    pickup:{t:'Never marked picked up', q:'What happened?', a:[['noshow','Never took it','ghost'],['picked_up','Still has it','ghost'],['returned_pk','Took it, brought it back','go']]},
+    'return':{t:'Never checked in', q:'Is it back on the cart?', a:[['with_student','Not on cart','ghost'],['returned','On cart: check in','go']]},
+    request:{t:'Request nobody answered', q:'The day passed. Remove it?', a:[['open','Open','ghost'],['expire','Remove','go']]},
+    badid:{t:'No student number', q:'Link it to the right student.', a:[['open','Fix it','go']]}
+  };
+  function reconBodyHtml(list, clashes){
+    if(!list.length && !clashes.length) return '<div class="tb-grid"><div class="tb-empty">All settled. Nothing to reconcile.</div></div>';
+    var cards='';
+    clashes.forEach(function(x){ var h=x.held, n=x.next;
+      cards+='<div class="rc-card rc-clash"><div class="rc-top"><span class="rc-what">'+esc((h.camera||'').toUpperCase())+'</span><span class="rc-tag clash">Booked twice</span></div>'+
+        '<div class="rc-line">Still with <b>'+esc(nameOf(h))+'</b>'+(h.due?(' (due '+esc(fmtDoWMD(h.due))+')'):'')+', but <b>'+esc(nameOf(n))+'</b> has it '+esc(fmtDoWMD(n.out))+'.</div>'+
+        '<div class="rc-q">Settle the first one below, or move the second student to a free camera.</div>'+
+        '<div class="rc-acts"><button type="button" class="rc-btn ghost" data-rcact="open" data-rcid="'+esc(h.id)+'">Open '+esc(nameOf(h).split(',')[0])+'</button><button type="button" class="rc-btn go" data-rcact="open" data-rcid="'+esc(n.id)+'">Open '+esc(nameOf(n).split(',')[0])+'</button></div></div>'; });
+    list.forEach(function(c){
+      var its=resvItems(c).filter(function(it){ return !!reconReason(it); });
+      var order=['badid','return','pickup','request'], why=order.filter(function(k){ return its.some(function(it){ return reconReason(it)===k; }); })[0];
+      var I=RC_INFO[why]; var lead=its.filter(function(it){ return it.kind!=='equipment'; })[0]||its[0];
+      var others=its.filter(function(it){ return it!==lead; }).map(function(it){ return itemBig(it); });
+      var when=(why==='return')?('Due '+fmtDoWMD(lead.due)):('Pickup '+fmtDoWMD(lead.out));
+      var holder=(why==='pickup' && lead.kind!=='equipment')?camHolderNow(lead):null;   // someone else has this camera right now
+      var acts=I.a.filter(function(a){ return !(holder && a[0]==='picked_up'); });
+      cards+='<div class="rc-card rc-'+why+'" data-resvopen="'+esc(c.id)+'"><div class="rc-top"><span class="rc-what">'+esc(itemBig(lead).toUpperCase())+'</span>'+
+        (others.length?'<span class="til-kitn">+'+others.length+'</span>':'')+
+        '<span class="rc-who">'+esc(nameOf(c))+(c.period?' <span class="til-per">P'+esc(c.period)+'</span>':'')+'</span><span class="rc-tag '+why+'">'+esc(I.t)+'</span></div>'+
+        '<div class="rc-line">'+esc(when)+(others.length?(' &middot; with '+esc(others.join(', '))):'')+'</div>'+
+        (holder?'<div class="rc-hint">'+esc(itemBig(lead))+' is with '+esc(nameOf(holder))+' now, so '+esc(nameOf(c).split(',').pop().trim().split(' ')[0])+' already brought it back (or never took it).</div>':'')+
+        '<div class="rc-q">'+esc(I.q)+'</div>'+
+        '<div class="rc-acts'+(acts.length===3?' three':'')+'">'+acts.map(function(a){ return '<button type="button" class="rc-btn '+a[2]+'" data-rcact="'+a[0]+'" data-rcid="'+esc(c.id)+'">'+esc(a[1])+'</button>'; }).join('')+'</div></div>'; });
+    return '<div class="rc-help">Loose ends from earlier days. Check the cart, then answer each one. Settled cards leave this tab.</div><div class="rc-list">'+cards+'</div>';
+  }
+  function reconAct(act, id){
+    var c=findRec(id); if(!c) return;
+    if(act==='open'){ openReservation(id); return; }
+    var its=resvItems(c).filter(function(it){ return !!reconReason(it); });
+    if(act==='noshow'){ noShowFlow(its.filter(function(it){ return it.kind!=='equipment'; })[0]||its[0]); return; }
+    if(act==='expire'){
+      silvaConfirm('Remove this old request? The student is not charged.', {okLabel:'Remove', cancelLabel:'Keep'}).then(function(ok){ if(!ok) return;
+        Promise.all(its.map(function(x){ return camAPI('/api/camera/delete',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:x.id})}); }))
+          .then(function(){ return loadBoard(); }).then(function(){ silvaToast('Old request removed.'); }).catch(function(){ silvaToast('Could not remove. Try again.'); }); });
+      return; }
+    var srvAct=(act==='returned_pk')?'returned':act;
+    var ids=its.filter(function(it){ var r=reconReason(it); return (act==='picked_up'||act==='returned_pk')?r==='pickup':r==='return'; }).map(function(it){ return it.id; });
+    if(!ids.length) return;
+    var msg={returned:'Checked in. Counted on time.', returned_pk:'Logged as taken and brought back. Counted on time.', with_student:'Marked with the student. It is in Overdue now.', picked_up:'Marked picked up on its pickup day.'}[act];
+    camAPI('/api/camera/reconcile',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ids:ids, action:srvAct})})
+      .then(function(r){ if(!r.ok) throw new Error('x'); return loadBoard(); }).then(reloadCal).then(function(){ silvaToast(msg); })
+      .catch(function(){ silvaToast('Could not update. Try again.'); });
+  }
+  // Cameras with nothing booked on that day (in this pool, in service).
+  function freeCamsOn(day){
+    return viewCams().filter(function(cam){ var a=assetOf(cam); if(a&&a.oos) return false;
+      return !(DATA.checkouts||[]).some(function(c){ return c.kind!=='equipment' && c.camera===cam && statusOf(c)!=='returned'
+        && (c.out||'')<=day && day<=(c.due||c.out||''); }); }); }
+  function waitBodyHtml(line){
+    var free=freeCamsOn(SELDAY), isT=(SELDAY===todayISO());
+    var top='<div class="wl-free"><span class="wl-free-lab">'+(isT?'Free right now':'Free that day')+'</span>'+
+      (free.length?free.map(function(c){ return '<span class="wl-cam">'+esc(c)+'</span>'; }).join(''):'<span class="wl-none">No cameras free</span>')+'</div>';
+    if(!line.length) return top+'<div class="tb-grid"><div class="tb-empty">No one is on the wait list '+(isT?'today':'that day')+'.</div></div>';
+    var rows=line.map(function(w,i){
+      var r=(typeof stuBest==='function')?stuBest({student_id:w.student_id}):{};
+      var cell=r&&r.sc?fmtPhone(r.sc):'';
+      var tm=String(w.created||'').slice(11,16); if(tm){ var h=+tm.slice(0,2), m=tm.slice(3); tm=((h%12)||12)+':'+m+(h<12?' AM':' PM'); }
+      var p2ok=(String(w.period||'').replace(/^0+/,'')==='4') || (DATA.p2_grants||[]).indexOf(String(w.student_id))>=0;
+      var fit=free.filter(function(c){ return p2ok || P2.indexOf(c)<0; });   // Photo 2 cameras only go to Photo 2 students
+      var give=fit.length?'<button type="button" class="wl-give" data-wlgive="'+esc(w.id)+'" data-wlcam="'+esc(fit[0])+'">Give '+esc(fit[0])+'</button>':'';
+      return '<div class="wl-row"><span class="wl-n">'+(i+1)+'</span>'+
+        '<span class="wl-who"><span class="wl-top"><button type="button" class="stulink" data-stu="'+esc(w.student_id)+'">'+esc(wlName(w))+'</button>'+(w.period?' <span class="til-per">P'+esc(w.period)+'</span>':'')+'</span>'+
+        '<span class="wl-sub">'+(cell?esc(cell)+' &middot; ':'')+'joined '+esc(tm||'')+'</span></span>'+give+
+        '<button type="button" class="wl-x" data-wlrm="'+esc(w.id)+'" aria-label="Remove from wait list" title="Remove">&times;</button></div>'; }).join('');
+    return top+'<div class="wl-list">'+rows+'</div>';
+  }
+  // ===== On Cart / Not picked up / wait list (Chris 2026-12-04) =====
+  function wlInScope(w){ return SELECTED_POOL==='silva' ? (w.pool==='silva'||w.pool==='garcia') : w.pool===SELECTED_POOL; }
+  function waitlistFor(day){ return (DATA.waitlist||[]).filter(function(w){ return w.status==='waiting' && w.date===day && wlInScope(w); })
+    .sort(function(a,b){ return String(a.created)<String(b.created)?-1:1; }); }
+  function wlName(w){ return (w.student_name||('Student '+w.student_id)); }
+  // Who has this camera in hand right now (out, another student), if anyone.
+  function camHolderNow(rec){ return (DATA.checkouts||[]).filter(function(c){ return c!==rec && c.kind!=='equipment' && c.camera===rec.camera && statusOf(c)==='out' && String(c.student_id)!==String(rec.student_id); })[0]||null; }
+  function cartChoice(ids, leadId){
+    var lead=findRec(leadId); if(!lead) return;
+    if((lead.out||'') < todayISO()){   // an earlier day: not a pickup right now, it is a loose end to settle (Chris 2026-12-04, Cam 05)
+      var holder=(lead.kind!=='equipment')?camHolderNow(lead):null, c0=lead;
+      var opts=[{label:'Never took it', value:'noshow', cls:'cancel'}];
+      if(!holder) opts.push({label:'Still has it', value:'picked_up', cls:'cancel'});
+      opts.push({label:'Took it, brought it back', value:'returned_pk', cls:'ok'});
+      silvaChoice(itemBig(lead)+' · '+nameOf(lead)+' was never marked picked up on '+fmtDoWMD(lead.out)+'.'+(holder?(' '+nameOf(holder)+' has it now.'):'')+' What happened?', opts)
+        .then(function(v){ if(v) reconAct(v, c0.id); });
+      setTimeout(function(){ var a=document.querySelector('.silva-choice-acts'); if(a && opts.length===3) a.classList.add('three'); },0);
+      return;
+    }
+    var who=nameOf(lead), what=itemBig(lead);
+    silvaChoice(what+' · '+who+' is still on the cart.', [
+      {label:'Not picked up', value:'no', cls:'cancel danger-soft'},
+      {label:'With Student', value:'with', cls:'ok'}]).then(function(v){
+        if(v==='with') handOutKit(ids);
+        else if(v==='no') noShowFlow(lead);
+      });
+  }
+  function noShowFlow(lead){
+    var who=nameOf(lead), what=itemBig(lead), t=todayISO();
+    var day=(lead.out&&lead.out>t)?lead.out:t;
+    var line=(lead.kind!=='equipment')?waitlistFor(day):[];
+    if(P2.indexOf(lead.camera)>=0) line=line.filter(function(w){ return String(w.period||'').replace(/^0+/,'')==='4' || (DATA.p2_grants||[]).indexOf(String(w.student_id))>=0; });   // a Photo 2 camera only goes to a Photo 2 student
+    var pts=(DATA.noshow_points||15);
+    function send(giveTo){
+      camAPI('/api/camera/noshow',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:lead.id, give_to:giveTo||''})})
+        .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'failed'); return j; }); })
+        .then(function(){ return loadBoard(); }).then(reloadCal)
+        .then(function(){ silvaToast(giveTo?(what+' moved to the wait list student. Tap Notify student.'):(what+' is back in stock.')); })
+        .catch(function(e){ silvaToast((e&&e.message&&e.message!=='failed')?e.message:'Could not update. Try again.'); });
+    }
+    if(line.length){
+      var nx=line[0], nm=wlName(nx)+(nx.period?(' (P'+nx.period+')'):'');
+      silvaChoice('Not picked up. '+who+' loses '+pts+' points. '+(line.length>1?(line.length+' students are waiting. '):'')+'Give '+what+' to '+nm+'?', [
+        {label:'Return to stock', value:'stock', cls:'cancel'},
+        {label:'Give to '+((wlName(nx).split(',')[1]||wlName(nx)).trim().split(' ')[0]), value:'give', cls:'ok'}]).then(function(v){
+          if(v==='give') send(nx.id); else if(v==='stock') send('');
+        });
+    } else {
+      silvaConfirm('Not picked up. Return '+what+' to stock and remove '+who+'\'s reservation? They lose '+pts+' points.', {okLabel:'Return to stock', cancelLabel:'Keep it', danger:true})
+        .then(function(ok){ if(ok) send(''); });
+    }
+  }
+  function notifyStudent(id, sid){
+    var c0=findRec(id);
+    if(c0){   // a ready-to-paste text for Google Voice
+      var first=String(nameOf(c0)||'').split(',').pop().trim().split(' ')[0]||'there';
+      var msg='Hi '+first+', this is Mr. Silva. A camera opened up for you: '+itemBig(c0)+' for '+fmtDoWMD(c0.out)+'. Come pick it up during your class period. Reply if you can\'t make it.';
+      try{ navigator.clipboard.writeText(msg).then(function(){ silvaToast('Text copied. Tap Text by their cell, then paste.'); }); }catch(e){}
+    }
+    camAPI('/api/camera/notified',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id})})
+      .then(function(){ var c=findRec(id); if(c) c.notify=false; _lastTBSig=null; renderTodayBoard(); }).catch(function(){});
+    if(sid) openStudentProfile(sid);
+  }
+  function wlGive(wid, cam){
+    camAPI('/api/camera/waitlist_give',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:wid, camera:cam})})
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'failed'); return j; }); })
+      .then(function(){ return loadBoard(); }).then(reloadCal).then(function(){ silvaToast(cam+' reserved. Tap Notify student on its tile.'); })
+      .catch(function(e){ silvaToast((e&&e.message&&e.message!=='failed')?e.message:'Could not give the camera. Try again.'); });
+  }
+  function wlRemove(wid){
+    silvaConfirm('Take this student off the wait list?', {okLabel:'Remove', cancelLabel:'Keep'}).then(function(ok){ if(!ok) return;
+      camAPI('/api/camera/waitlist_remove',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:wid})})
+        .then(function(){ return loadBoard(); }).then(function(){ silvaToast('Removed from the wait list.'); }).catch(function(){ silvaToast('Could not remove. Try again.'); }); });
+  }
   function handOutKit(ids){
     var arr=String(ids||'').split(',').filter(Boolean); if(!arr.length) return;
     if(!handOutKit._ok){ guardPickup(arr, function(){ handOutKit._ok=true; try{ handOutKit(ids); } finally { handOutKit._ok=false; } }); return; }
     Promise.all(arr.map(function(id){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id,status:'out'})}); }))
       .then(function(){ return loadBoard(); }).then(reloadCal)
-      .then(function(){ silvaToast(arr.length>1?('Handed out · '+arr.length+' pieces'):'Handed out.'); })
+      .then(function(){ silvaToast(arr.length>1?('With student · '+arr.length+' pieces'):'With student.'); })
       .catch(function(){ silvaToast('Could not hand out. Try again.'); });
   }
   function resvMissing(id){
@@ -4624,10 +4902,14 @@
     var tch=String(f.teacher||''); if(tch && !/^(mr|mrs|ms)\.?\s/i.test(tch)) tch=({silva:'Mr. Silva',garcia:'Ms. Garcia',mankin:'Ms. Mankin'})[tch.toLowerCase()]||tch;
     var idl=[f.sid?('Student # '+esc(f.sid)):'', f.period?('Period '+esc(f.period)):'', tch?esc(tch):'', f.course?esc(f.course):''].filter(Boolean).join(' &middot; ');
     return '<div class="stf"><div class="stf-id">'+idl+'</div><div class="stf-kv">'+
-      '<span class="k">Student cell</span><span>'+v(f.sc,1)+'</span>'+
+      '<span class="k">Student cell</span><span>'+v(f.sc,1)+gvLink(f.sc)+'</span>'+
       '<span class="k">Parent</span><span>'+v(f.pg)+'</span>'+
-      '<span class="k">Parent cell</span><span>'+v(f.pc,1)+'</span></div></div>';
+      '<span class="k">Parent cell</span><span>'+v(f.pc,1)+gvLink(f.pc)+'</span></div></div>';
   }
+  // Text in Google Voice (Chris 2026-12-04): opens that number's thread on voice.google.com in a new tab.
+  // Google Voice has no public link that starts a brand-new thread, so a first text lands on Messages.
+  function gvLink(num){ var d=String(num||'').replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1); if(d.length!==10) return '';
+    return ' <a class="stf-txt" href="https://voice.google.com/u/0/messages?itemId=t.%2B1'+d+'" target="_blank" rel="noopener" title="Text in Google Voice">Text</a>'; }
   function contactLine(c){
     var bits=[];
     if(c.student_cell) bits.push('<b>Student:</b> '+esc(c.student_cell));
@@ -5151,7 +5433,7 @@
     el.addEventListener('pointermove',function(e){ if(x0===null) return; dx=Math.max(0,e.clientX-x0); if(dx>4){ moved=true; el.classList.add('dragging'); el.style.transform='translateX('+dx+'px)'; el.style.opacity=String(Math.max(.2,1-dx/260)); } });
     function end(){ if(x0===null) return; var v=dx/Math.max(1,Date.now()-t0); x0=null; el.classList.remove('dragging'); el.style.opacity='';
       if(dx>90||v>0.6){ dismiss(); } else { el.style.transform=''; arm(); } }
-    el.addEventListener('pointerup',function(){ var wasMove=moved; end(); if(!wasMove && !gone){ notifOpen(n); dismiss(); } });
+    el.addEventListener('pointerup',function(e){ if(e.target.closest && e.target.closest('.nb-x')){ x0=null; return; } var wasMove=moved; end(); if(!wasMove && !gone){ notifOpen(n); dismiss(); } });   // a tap on the X only clears it, never opens the card
     el.addEventListener('pointercancel',end);
     host.insertBefore(el, host.querySelector('.nb-tools').nextSibling);
     nbLayout(); arm();
@@ -5199,7 +5481,7 @@
       return r.json();
     }).then(function(d){
       window.__vipBoard=d.vip_board||[]; DATA={cameras:d.cameras||[],checkouts:d.checkouts||[],assets:d.assets||{},cards:d.cards||{},
-            pools:d.pools||{},equipment_pools:d.equipment_pools||{},equipment_units:d.equipment_units||{},equipment_types:d.equipment_types||{},p2_grants:d.p2_grants||[],blackouts:d.blackouts||[],canceled:d.canceled||[]};
+            pools:d.pools||{},equipment_pools:d.equipment_pools||{},equipment_units:d.equipment_units||{},equipment_types:d.equipment_types||{},p2_grants:d.p2_grants||[],blackouts:d.blackouts||[],canceled:d.canceled||[],waitlist:d.waitlist||[]};
       renderBoard(); checkNotifs(); markSync(true);
       if(_pendingStu){ var _s=_pendingStu; _pendingStu=null; try{ openStudentProfile(_s); }catch(e){} }
     }).catch(function(e){ if(String(e.message)!=='401') markSync(false); });
@@ -5943,7 +6225,7 @@
     edOrigOut=c.out||''; edOrigDue=c.due||'';   // baseline for the date-change review popup + its Cancel-revert
     mkDatePicker(document.getElementById('ed-out')); mkDatePicker(document.getElementById('ed-due'));
     document.getElementById('ed-out').onchange=edDateChange; document.getElementById('ed-due').onchange=edDateChange;
-    edEqC=null; edEditMode=false; renderDateEdit();   // dates open LOCKED; the padlock slider unlocks to edit, locks to save (Chris 2026-12-01)
+    edEqC=null; edEditMode=false; edSaving=false; renderDateEdit();   // dates open LOCKED; the padlock slider unlocks to edit, locks to save (Chris 2026-12-01)
     edSelCam=c.camera||''; edCamDD={value:function(){ return edSelCam; }};   // camera now chosen via the equipment picker wheel (edit modal)
     edStatusDD=null;   // status is driven by the status-smart action buttons now, not a dropdown (edCommit falls back to the record's own status)
     eqInitGearState(c); edAdding=false; renderEquipPicker(c);
@@ -5961,7 +6243,7 @@
     var cEl=document.getElementById('ed-contact'); if(!cEl) return;
     var items=resvItems(parent), anyReserved=items.some(function(x){return statusOf(x)==='reserved';}), anyOut=items.some(function(x){return statusOf(x)==='out';});
     var allRet=items.length>0&&items.every(function(x){return statusOf(x)==='returned';}), od=items.some(isOverdue);
-    var stCls=od?'od':(anyOut?'out':(allRet?'ret':'res')), stLbl=od?'Overdue':(anyOut?'Out':(allRet?'Returned':'Reserved'));
+    var stCls=od?'od':(anyOut?'out':(allRet?'ret':'res')), stLbl=od?'Overdue':(anyOut?'With Student':(allRet?'Returned':'On Cart'));
     var cls=classChip(parent.course), clsChip=cls?('<span class="eds-chip cls">'+esc(cls)+'</span>'):'';
     var per=parent.period?('<span class="eds-chip per">Period '+esc(parent.period)+'</span>'):'';
     var nm=parent.student_id?('<button type="button" class="eds-name" data-edstu="'+esc(parent.student_id)+'" title="Open student profile">'+esc(nameOf(parent))+'</button>'):('<span class="eds-name">'+esc(nameOf(parent))+'</span>');
@@ -6007,7 +6289,7 @@
         ? '<button type="button" class="eds-danger" data-edact="cancel">Cancel</button>'
         : '<button type="button" class="eds-sec" data-edact="undo">Undo pickup</button>';
     } else if(anyReserved){      // still reserved: hand out, or cancel the reservation
-      primary='<button type="button" class="eds-prim" data-edact="handout">Picked up</button>';
+      primary='<button type="button" class="eds-prim" data-edact="handout">With Student</button>';
       secondary='<button type="button" class="eds-danger" data-edact="cancel">Cancel</button>';
     } else if(allRet){           // returned: offer "Undo return" ONLY while the kit is still free. If any
                                  // unit has since gone back out or been reserved to someone else, undoing
@@ -6117,9 +6399,11 @@
     var host=document.getElementById('ed-equip'); if(!host) return; edEqC=c;
     // Whole-card lock (Chris 2026-12-03): with the padlock closed the camera and gear are read-only too, not just the dates.
     var eqLocked=!edEditMode; host.classList.toggle('eq-locked', eqLocked); if(eqLocked) edAdding=false;
-    if(c.kind==='equipment'){                                   // gear-only reservation: the single unit (display only)
-      var t0=(gearUnit(c.item)||{}).type, tl0=(gearTypes()[t0]&&gearTypes()[t0].label)||gearLabel(c.item);
-      host.innerHTML='<div class="eds-row"><span class="eds-rlab">'+esc(tl0)+'</span><span class="eds-rval"><b>'+esc(eqNum2(c.item))+'</b></span></div>';
+    if(c.kind==='equipment'){                                   // gear-only reservation: EVERY piece in it, one row each (display only)
+      var _pcs=resvItems(c).filter(function(x){ return x.kind==='equipment' && statusOf(x)!=='returned'; }); if(!_pcs.length) _pcs=[c];
+      _pcs.sort(function(a,b){ return edTypeOrder((gearUnit(a.item)||{}).type)-edTypeOrder((gearUnit(b.item)||{}).type); });
+      host.innerHTML=_pcs.map(function(x){ var t0=(gearUnit(x.item)||{}).type, tl0=(gearTypes()[t0]&&gearTypes()[t0].label)||gearLabel(x.item);
+        return '<div class="eds-row"><span class="eds-rlab">'+esc(tl0)+'</span><span class="eds-rval"><b>'+esc(eqNum2(x.item))+'</b></span></div>'; }).join('');
       return;
     }
     var rows='<button type="button" class="eds-row" data-eqpick="camera"><span class="eds-rlab">Camera kit</span><span class="eds-rval">'+(edSelCam?('<b>'+esc(eqNum2(edSelCam))+'</b>'):'None')+'</span><span class="eds-chev">&#8250;</span></button>';
@@ -6279,11 +6563,12 @@
   // Commit the card's current state. close=true closes the sheet (explicit Save); close=false applies the edit
   // in place and re-renders the card (direct manipulation: a unit swap, a status change, a clean date change).
   function edCommit(close){
-    if(!edId) return;
-    var pid=edId, c=findRec(pid); if(!c) return; var gear=edGearState;
+    if(!edId){ edSaving=false; return; }
+    var pid=edId, c=findRec(pid); if(!c){ edSaving=false; return; } var gear=edGearState;
     var out=document.getElementById('ed-out').value, due=document.getElementById('ed-due').value;
     var plan=edConflictPlan();
-    if(plan.conflicts.length && !plan.allResolvable){ edCheckConflicts(); return; }   // hard clash: blocked, the banner explains why
+    if(plan.conflicts.length && !plan.allResolvable){ if(edSaving){ edSaving=false; edEditMode=true; renderDateEdit(); } edCheckConflicts(); return; }   // hard clash: blocked, the banner explains why
+    var _lab=document.querySelector('#ed-dateedit .eds-locklab'); if(_lab) _lab.textContent='Saving…';   // every save shows it is working
     var usePlan=(plan.conflicts.length && plan.allResolvable)?plan:null;              // resolvable clash: bump future holders / drop items first
     var status=edStatusDD?edStatusDD.value():statusOf(c);
     var payload={id:pid, camera:edCamDD?edCamDD.value():c.camera, out:out, due:due, status:status};
@@ -6295,8 +6580,8 @@
       .then(function(r){ if(r.ok) return null; return r.json().then(function(j){ throw new Error((j&&j.error)||'Could not save.'); }); })
       .then(function(){ return applyGear(gear, pid, finalSid, out, due, status); })   // attach / detach gear, kept in sync with this checkout
       .then(function(){ return loadBoard(); }).then(reloadCal)
-      .then(function(){ silvaToast('Reservation updated.'); if(close){ closeEdit(); } else if(edId){ openEditCheckout(edId); } })   // confirm the save, then stay open and refresh in place (Chris 2026-11-09)
-      .catch(function(e){ var msg=document.getElementById('ed-msg'); if(msg){ msg.className='mmsg err show'; msg.textContent=(e&&e.message)||'Could not save. Try again.'; } });
+      .then(function(){ edSaving=false; silvaToast('Reservation updated.'); if(close){ closeEdit(); } else if(edId){ if(findRec(edId)) openEditCheckout(edId); else { edEditMode=false; renderDateEdit(); } } })   // confirm the save, then stay open and refresh in place, always LOCKED (Chris 2026-11-09)
+      .catch(function(e){ if(edSaving){ edSaving=false; edEditMode=true; renderDateEdit(); } var msg=document.getElementById('ed-msg'); if(msg){ msg.className='mmsg err show'; msg.textContent=(e&&e.message)||'Could not save. Try again.'; } });
   }
   function saveEdit(){ edCommit(true); }
   // ===== Dates Edit -> Save gate (Chris 2026-12-01) =====
@@ -6322,10 +6607,15 @@
     document.getElementById('ed-datelock').onclick=edToggleDateLock;
     if(!locked) edCheckConflicts();
   }
+  var edSaving=false;   // a lock-to-save is in flight: extra taps are ignored so they cannot flip it back open
   function edToggleDateLock(){
+    if(edSaving) return;
     if(edEditMode){                                 // currently editing -> slide to LOCK = save
       if(!edDatesSavable()){ edCheckConflicts(); return; }   // can't lock on a conflicting / invalid state; line explains
-      edEditMode=false;
+      edEditMode=false; edSaving=true;
+      renderDateEdit();  // the knob slides to LOCKED the instant it is tapped, before the server answers (Chris 2026-12-03:
+                         // "the padlock doesn't move but says reservation updated"): a slow save left it looking open
+      var lab=document.querySelector('#ed-dateedit .eds-locklab'); if(lab) lab.textContent='Saving…';
       edCommit(false);   // commits + applies any resolvable plan + "Reservation updated" toast, then reopens LOCKED
     } else {                                        // currently locked -> slide to UNLOCK = edit
       edEditMode=true;
