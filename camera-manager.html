@@ -2391,7 +2391,7 @@
           <button type="button" class="cm-hambitem" data-cview="board"><span class="cmh-ic">&#9632;</span>Board</button>
           <button type="button" class="cm-hambitem" id="hambSimple"><span class="cmh-ic">&#9707;</span>Simple view</button>
           <button type="button" class="cm-hambitem" data-cview="manage"><span class="cmh-ic">&#9636;</span>Manage Equipment</button>
-          <button type="button" class="cm-hambitem" data-cview="history"><span class="cmh-ic">&#8617;</span>Returned History</button>
+          <button type="button" class="cm-hambitem" data-cview="history"><span class="cmh-ic">&#8617;</span>Checked In History</button>
           <button type="button" class="cm-hambitem" data-cview="events"><span class="cmh-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></span>Event History</button>
           <div class="cmh-sep"></div>
           <button type="button" class="cm-hambitem" id="reportsBtn"><span class="cmh-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1z"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></span>Missing Items</button>
@@ -2428,7 +2428,7 @@
     </div>
   </div>
   <div class="notif-banners" id="notifBanners" aria-live="polite"></div>
-  <div class="intro"><p class="sub">Mark gear picked up when the student collects it, and mark it returned when it comes back. Changes sync to the calendar and the Command Center in real time.</p></div>
+  <div class="intro"><p class="sub">Mark gear With Student when the student takes it, and Checked In when it comes back. Changes sync to the calendar and the Command Center in real time.</p></div>
 
   <div class="status-strip">
     <div class="summary cmctrl">
@@ -2474,7 +2474,7 @@
 
   <div class="histwrap">
     <details class="cbox" id="histbox">
-      <summary class="cbox-head"><span class="cbox-titlebox"><span class="cbox-code">Records</span><span class="cbox-title">Returned History</span></span><span class="cbox-meta"><span id="histn"></span><span class="cbox-chev"></span></span></summary>
+      <summary class="cbox-head"><span class="cbox-titlebox"><span class="cbox-code">Records</span><span class="cbox-title">Checked In History</span></span><span class="cbox-meta"><span id="histn"></span><span class="cbox-chev"></span></span></summary>
       <div class="cbox-body">
       <div class="histbar">
         <span class="histnote">On screen: last 4 weeks. Download the full, detailed record (opens in Excel) for any date range, like a bank statement:</span>
@@ -2512,7 +2512,7 @@
       <label for="rdue">Due back</label>
       <input type="date" id="rdue" />
       <div class="mconf" id="res-conf"></div>
-      <label class="chk"><input type="checkbox" id="rpick" checked /> <span>Student is picking it up now (mark as picked up). Uncheck to just reserve.</span></label>
+      <label class="chk"><input type="checkbox" id="rpick" checked /> <span>Student is taking it now (mark With Student). Uncheck to leave it On Cart.</span></label>
       <button class="go" id="rgo">Reserve this camera</button>
     </div>
   </div>
@@ -2806,7 +2806,7 @@
   document.addEventListener('click',function(e){ if(!e.target.closest('.camsortdd')){ var o=document.querySelector('.camsortdd.open'); if(o) o.classList.remove('open'); } });
 
   // ===== Hamburger menu: switch the console between Board / Manage Equipment / Returned History / Event History (Chris 2026-11-06) =====
-  var CVIEW_TITLES={board:'Board',manage:'Manage Equipment',history:'Returned History',events:'Event History'};
+  var CVIEW_TITLES={board:'Board',manage:'Manage Equipment',history:'Checked In History',events:'Event History'};
   function mainWrap(){ var tb=document.getElementById('todayBoard'); return tb?tb.closest('.wrap'):document.querySelector('.wrap'); }
   function setCView(v){ if(!CVIEW_TITLES[v]) v='board'; var w=mainWrap(); if(!w) return;
     w.classList.remove('cview-board','cview-manage','cview-history','cview-events'); w.classList.add('cview-'+v);
@@ -3349,7 +3349,7 @@
       '<span class="til-kitgear til-kitgear-blank" aria-hidden="true">&nbsp;</span></span>';
     if(TBSEL[key]){ var on=!!TBSELSET[key][it.id];                 // select mode: tap toggles the checkbox, not the card
       return '<div class="til til-'+itemState(it)+' til-selmode'+(on?' on':'')+'" data-selid="'+esc(it.id)+'" data-selcol="'+key+'"><span class="til-chk"></span>'+mid+date+'</div>'; }
-    var ci=(mode==='in'||mode==='overdue')?'<button type="button" class="til-ci" data-quickret="'+esc(it.id)+'" title="Check this item in">Check in</button>'
+    var ci=(mode==='in'||mode==='overdue')?'<button type="button" class="til-ci" data-quickret="'+esc(it.id)+'" title="Mark this Checked In">Checked In</button>'
           :(mode==='out'?outPill(c, it, it.id):'');
     return '<div class="til til-'+itemState(it)+(isNotify(it)?' til-notifyp':'')+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+mid+ci+date+'<span class="til-chev">&#8250;</span></div>'; }
   // Outgoing pill (Chris 2026-12-04): "On Cart" until the student takes it (tap: With Student or Not picked up),
@@ -3357,7 +3357,7 @@
   function isNotify(it){ return !!(it && it.notify && statusOf(it)==='reserved'); }
   function outPill(c, lead, ids){
     if(isNotify(lead)) return '<button type="button" class="til-ci til-notify" data-notify="'+esc(lead.id)+'" data-notifysid="'+esc(c.student_id||lead.student_id||'')+'" title="Text the student their camera is ready">Notify student</button>';
-    if(statusOf(lead)==='reserved') return '<button type="button" class="til-ci til-cart" data-cart="'+esc(ids)+'" data-cartlead="'+esc(lead.id)+'" title="Still on the cart. Tap: With Student, or Not picked up">On Cart</button>';
+    if(statusOf(lead)==='reserved') return '<button type="button" class="til-ci til-cart" data-cart="'+esc(ids)+'" data-cartlead="'+esc(lead.id)+'" title="Still on the cart. Tap: With Student, or No-Show">On Cart</button>';
     return '<span class="til-ci til-with" title="The student has it">With Student</span>';
   }
   // A camera-kit line: ONE pickup line for the whole kit. The camera carries its linked gear
@@ -3377,7 +3377,7 @@
       var on=ids.every(function(id){return TBSELSET[key][id];});
       return '<div class="til til-kit til-'+itemState(cam)+' til-selmode'+(on?' on':'')+'" data-selids="'+esc(ids.join(','))+'" data-selcol="'+key+'"><span class="til-chk"></span>'+main+date+'</div>'; }
     var _gearLead=(cam.kind==='equipment'), _allIds=[cam.id].concat(gear.map(function(g){return g.id;})).join(',');
-    var ci=(mode==='in'||mode==='overdue')?(_gearLead?'<button type="button" class="til-ci" data-quickretall="'+esc(_allIds)+'" title="Check in all of these">Check in</button>':'<button type="button" class="til-ci" data-quickci="'+esc(cam.id)+'" title="Check in this kit">Check in</button>')
+    var ci=(mode==='in'||mode==='overdue')?(_gearLead?'<button type="button" class="til-ci" data-quickretall="'+esc(_allIds)+'" title="Mark all of these Checked In">Checked In</button>':'<button type="button" class="til-ci" data-quickci="'+esc(cam.id)+'" title="Mark this kit Checked In">Checked In</button>')
           :(mode==='out'?outPill(c, cam, _allIds):'');
     return '<div class="til til-kit til-'+itemState(cam)+(isNotify(cam)?' til-notifyp':'')+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+main+ci+date+'<span class="til-chev">&#8250;</span></div>'; }
   // Split a reservation's visible items into camera KITS (gear folds under its camera via the group link)
@@ -3449,7 +3449,7 @@
     return ids; }
   function checkInAllIncoming(){
     var ids=incomingOpenIds(); if(!ids.length){ silvaToast('Nothing to check in.'); return; }
-    silvaConfirm('Check in all '+ids.length+' item'+(ids.length>1?'s':'')+' due back? Each is marked returned. Do this when everything in the Incoming list is physically back on the shelf.', {okLabel:'Check in all', cancelLabel:'Not yet'}).then(function(ok){ if(!ok) return;
+    silvaConfirm('Mark all '+ids.length+' item'+(ids.length>1?'s':'')+' due back Checked In? Do this when everything in the Incoming list is physically back on the shelf.', {okLabel:'Check in all', cancelLabel:'Not yet'}).then(function(ok){ if(!ok) return;
       _lastTBSig=null;
       Promise.all(ids.map(function(id){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id,status:'returned'})}); }))
         .then(function(){ return loadBoard(); }).then(reloadCal).then(function(){ silvaToast('Checked in '+ids.length+' item'+(ids.length>1?'s':'')+'.'); }).catch(function(){ silvaToast('Some did not update. Try again.'); });
@@ -3674,7 +3674,7 @@
         var n=Object.keys(TBSELSET[view]).length;
         var acts = n ? ((view==='out')
           ? '<button type="button" class="tb-bulk-act out" data-bulk="pick" data-col="'+view+'">With student ('+n+')</button><button type="button" class="tb-bulk-act danger" data-bulk="cancel" data-col="'+view+'">Cancel ('+n+')</button>'
-          : '<button type="button" class="tb-bulk-act in" data-bulk="return" data-col="'+view+'">Mark returned ('+n+')</button>') : '';
+          : '<button type="button" class="tb-bulk-act in" data-bulk="return" data-col="'+view+'">Checked In ('+n+')</button>') : '';
         bulk='<div class="tb-bulkbar"><button type="button" class="tb-selall" data-tbselall="'+view+'">'+((n>=total&&total>0)?'Clear':'Select all')+'</button><span class="tb-selcount">'+n+' selected</span>'+acts+'</div>';
       }
     }
@@ -3687,7 +3687,7 @@
     // buttons on each row still do one-at-a-time; this is the optional take-it-all shortcut. (Chris 2026-11-29)
     var clearAllBtn=(function(){
       if(view==='out'      && isT && nOut>0) return '<button type="button" class="tb-headact out"     data-headbulk="pickout"    title="Mark every item still on the cart as with the student">All with student</button>';
-      if(view==='in'       && nIn>0)         return '<button type="button" class="tb-headact in"      data-headbulk="checkin"    title="Check in every item due back">Check in all</button>';
+      if(view==='in'       && nIn>0)         return '<button type="button" class="tb-headact in"      data-headbulk="checkin"    title="Mark every item due back Checked In">All Checked In</button>';
       if(view==='overdue'  && nOverdue>0)    return '<button type="button" class="tb-headact overdue" data-headbulk="clearod"    title="Clear all overdue (mark them returned and free the cameras)">Clear all</button>';
       if(view==='requests' && nReq>0)        return '<button type="button" class="tb-headact req"     data-headbulk="approveall" title="Approve every request waiting">Approve all</button>';
       if(view==='canceled' && nCanceled>0)   return '<button type="button" class="tb-headact canc"    data-headbulk="clearcanc"  title="Clear all cancellations (mark the students notified)">Clear all</button>';
@@ -3698,8 +3698,8 @@
     if(SIMPLE){
       var markAll=(isT&&nOut>0)?'<button type="button" class="tb-pickall" data-tbpickall="1">All with student</button>':'';
       el.innerHTML=head+queues+
-        '<div class="tb-simplesec sim-out"><div class="tb-simplehd"><span>Pick up</span>'+markAll+'</div>'+gridFor(out,'out')+'</div>'+
-        '<div class="tb-simplesec sim-in"><div class="tb-simplehd"><span>Check in</span></div>'+gridFor(chk,'in')+'</div>';
+        '<div class="tb-simplesec sim-out"><div class="tb-simplehd"><span>Outgoing</span>'+markAll+'</div>'+gridFor(out,'out')+'</div>'+
+        '<div class="tb-simplesec sim-in"><div class="tb-simplehd"><span>Incoming</span></div>'+gridFor(chk,'in')+'</div>';
     } else {
       el.innerHTML=head+toggle+
         ((view==='avail'||view==='recon'||view==='requests'||view==='overdue') ? body
@@ -3736,7 +3736,7 @@
     el.querySelectorAll('[data-quickretall]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation();   // a gear-only reservation checks in as one
       var arr=b.getAttribute('data-quickretall').split(',').filter(Boolean);
       Promise.all(arr.map(function(id){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id,status:'returned'})}); }))
-        .then(function(){ return loadBoard(); }).then(reloadCal).then(function(){ silvaToast(arr.length>1?('Checked in · '+arr.length+' pieces'):'Checked in.'); })
+        .then(function(){ return loadBoard(); }).then(reloadCal).then(function(){ silvaToast(arr.length>1?('Checked In · '+arr.length+' pieces'):'Checked In.'); })
         .catch(function(){ silvaToast('Could not check in. Try again.'); }); }; });
     // Hand out right on the Outgoing row (mirrors Check in on Incoming): mark the whole kit (camera + its gear) picked up.
     el.querySelectorAll('[data-quickpick]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); handOutKit(b.getAttribute('data-quickpick')); }; });
@@ -3825,7 +3825,7 @@
       var isCam=it.kind!=='equipment';
       var nm=isCam ? '<button type="button" class="itemlink" data-camdetail="'+esc(it.camera)+'">'+esc(it.camera).toUpperCase()+'</button>'
                    : '<button type="button" class="itemlink" data-geardetail="'+esc(it.item)+'">'+esc(gearLabel(it.item)).toUpperCase()+'</button>';
-      var act='<button type="button" class="btn sm" data-resvpick="'+esc(it.id)+'">Picked up</button><button type="button" class="btn sm ghost" data-resvswap="'+esc(it.id)+'">Swap</button>';
+      var act='<button type="button" class="btn sm" data-resvpick="'+esc(it.id)+'">With Student</button><button type="button" class="btn sm ghost" data-resvswap="'+esc(it.id)+'">Swap</button>';
       return '<div class="resv-item ri-reserved"><span class="resv-ilabel">'+nm+'</span><span class="resv-chip reserved">On Cart</span><span class="resv-iact">'+act+'</span></div>';
     }).join('') : '';
     var itemsHtml = rows ? '<div class="resv-items">'+rows+'</div>' : '';
@@ -3834,7 +3834,7 @@
       // Simple all-reserved kit: a 2-up action grid -> Cancel | Picked up, Edit Reservation | Swap, then Receipt.
       foot='<div class="resv-foot"><div class="resv-foot-grid">'+
         '<button type="button" class="go resv-done-btn" id="resvDone">Cancel</button>'+
-        '<button type="button" class="go" id="resvPickAll">Picked up</button>'+
+        '<button type="button" class="go" id="resvPickAll">With Student</button>'+
         '<button type="button" class="go resv-see" id="resvSee">Edit Reservation</button>'+
         (primaryId?('<button type="button" class="go resv-see" data-resvswap="'+esc(primaryId)+'">Swap</button>'):'<span></span>')+
       '</div><button type="button" class="go resv-see" id="resvReceipt">Receipt</button></div>';
@@ -3844,7 +3844,7 @@
       else {
         if(anyReserved && resvLeft>1) foot+='<button type="button" class="go" id="resvPickAll">Pick up all ('+resvLeft+')</button>';
         // Check in: a prominent stacked button (not inline on the item row). It disappears once everything is back.
-        if(anyOut) foot+='<button type="button" class="go resv-checkin" id="resvCheckin">Check in</button>';
+        if(anyOut) foot+='<button type="button" class="go resv-checkin" id="resvCheckin">Checked In</button>';
         // Done: finish this student. Anything still reserved (not picked up) is cancelled so a no-show never stays linked to them.
         if(anyReserved) foot+='<button type="button" class="go resv-done-btn" id="resvDone">Cancel</button>';
       }
@@ -4004,7 +4004,7 @@
       var extra=items.length>1?(' <span class="muted">+'+(items.length-1)+'</span>'):'';
       var _mn=(o.note&&/missing|not returned|damage|lost/i.test(o.note))?o.note:'';
       var _mline=_mn?('<div class="stu-hmiss"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:5px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>'+esc(_mn)+'</div>'):'';
-      return '<div class="stu-hentry'+(_mn?' flagged':'')+'"><div class="stu-hrow"><span class="d">'+fmt(o.out)+' &rarr; '+fmt(o.due)+'</span><span>'+nm+extra+(o.vip?' <span class="vip-chip">VIP</span>':'')+'</span><span class="st '+st+'">'+({reserved:'On Cart',out:'With Student',returned:'Returned'}[st]||st)+(st==='returned'&&o.returned_date?((String(o.returned_date)>String(o.due) || (String(o.returned_date)===String(o.due) && String(o.returned_at||'')>'13:05'))?'<span class="late">Late</span>':'<span class="ontime">On time</span>'):'')+'</span></div>'+_mline+'</div>';
+      return '<div class="stu-hentry'+(_mn?' flagged':'')+'"><div class="stu-hrow"><span class="d">'+fmt(o.out)+' &rarr; '+fmt(o.due)+'</span><span>'+nm+extra+(o.vip?' <span class="vip-chip">VIP</span>':'')+'</span><span class="st '+st+'">'+({reserved:'On Cart',out:'With Student',returned:'Checked In'}[st]||st)+(st==='returned'&&o.returned_date?((String(o.returned_date)>String(o.due) || (String(o.returned_date)===String(o.due) && String(o.returned_at||'')>'13:05'))?'<span class="late">Late</span>':'<span class="ontime">On time</span>'):'')+'</span></div>'+_mline+'</div>';
     }).join('');
     h+='<div class="stu-sec"><div class="stu-sec-h">Reservation history ('+orders.length+')</div><div class="stu-hist">'+(rows||'<div class="cd-empty">No reservations on record yet.</div>')+'</div></div>';
     var b=document.getElementById('stuBody'); b.innerHTML=h;
@@ -4130,7 +4130,7 @@
         : '<span class="act-item" data-geardetail="'+esc(t.item)+'" style="cursor:pointer">'+esc(t.label)+'</span>'; }
     var who='<span class="act-who"><button type="button" class="stulink" data-stu="'+esc(t.sid)+'">'+esc(t.name)+'</button>'+(t.period?'<span class="act-per">'+esc(actPerLabel(t.period))+'</span>':'')+'</span>';
     var kit=t.kit.length?' <span class="act-kit">+ '+t.kit.map(esc).join(', ')+'</span>':'';
-    var dates='<span class="act-dates">Picked up '+esc(fmt(t.out))+' <span class="act-arr">&rarr;</span> Returned '+esc(fmt(t.ret))+'</span>';
+    var dates='<span class="act-dates">With Student '+esc(fmt(t.out))+' <span class="act-arr">&rarr;</span> Checked In '+esc(fmt(t.ret))+'</span>';
     return '<div class="actrow"><div class="act-left">'+(item?item+' ':'')+who+kit+'</div>'+dates+'</div>';
   }
   function actRender(){
@@ -4341,7 +4341,7 @@
       if(!ok){ silvaToast('Pickup blocked. Find it and check it in first.'); return; }
       Promise.all(hits.map(function(x){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:x.holder.id,status:'returned'})}); }))
         .then(function(){ return loadBoard(); })
-        .then(function(){ silvaToast('Checked in. Now handing it out.'); proceed(); })
+        .then(function(){ silvaToast('Checked In. Now marking it With Student.'); proceed(); })
         .catch(function(){ silvaToast('Could not check it in. Try again.'); });
     });
   }
@@ -4356,8 +4356,8 @@
   // Hand out a whole kit from the Outgoing row: mark every id (camera + its gear) picked up in one go.
   // ===== Reconcile tab body + actions (Chris 2026-12-04) =====
   var RC_INFO={
-    pickup:{t:'Never marked picked up', q:'What happened?', a:[['noshow','Never took it','ghost'],['picked_up','Still has it','ghost'],['returned_pk','Took it, brought it back','go']]},
-    'return':{t:'Never checked in', q:'Is it back on the cart?', a:[['with_student','Not on cart','ghost'],['returned','On cart: check in','go']]},
+    pickup:{t:'Never marked With Student', q:'What happened?', a:[['noshow','No-Show','ghost'],['picked_up','With Student','ghost'],['returned_pk','Checked In','go']]},
+    'return':{t:'Never marked Checked In', q:'Is it back on the cart?', a:[['with_student','With Student','ghost'],['returned','Checked In','go']]},
     request:{t:'Request nobody answered', q:'The day passed. Remove it?', a:[['open','Open','ghost'],['expire','Remove','go']]},
     badid:{t:'No student number', q:'Link it to the right student.', a:[['open','Fix it','go']]}
   };
@@ -4381,7 +4381,7 @@
         (others.length?'<span class="til-kitn">+'+others.length+'</span>':'')+
         '<span class="rc-who">'+esc(nameOf(c))+(c.period?' <span class="til-per">P'+esc(c.period)+'</span>':'')+'</span><span class="rc-tag '+why+'">'+esc(I.t)+'</span></div>'+
         '<div class="rc-line">'+esc(when)+(others.length?(' &middot; with '+esc(others.join(', '))):'')+'</div>'+
-        (holder?'<div class="rc-hint">'+esc(itemBig(lead))+' is with '+esc(nameOf(holder))+' now, so '+esc(nameOf(c).split(',').pop().trim().split(' ')[0])+' already brought it back (or never took it).</div>':'')+
+        (holder?'<div class="rc-hint">'+esc(itemBig(lead))+' is with '+esc(nameOf(holder))+' now, so '+esc(nameOf(c).split(',').pop().trim().split(' ')[0])+' is Checked In or a No-Show.</div>':'')+
         '<div class="rc-q">'+esc(I.q)+'</div>'+
         '<div class="rc-acts'+(acts.length===3?' three':'')+'">'+acts.map(function(a){ return '<button type="button" class="rc-btn '+a[2]+'" data-rcact="'+a[0]+'" data-rcid="'+esc(c.id)+'">'+esc(a[1])+'</button>'; }).join('')+'</div></div>'; });
     return '<div class="rc-help">Loose ends from earlier days. Check the cart, then answer each one. Settled cards leave this tab.</div><div class="rc-list">'+cards+'</div>';
@@ -4399,7 +4399,7 @@
     var srvAct=(act==='returned_pk')?'returned':act;
     var ids=its.filter(function(it){ var r=reconReason(it); return (act==='picked_up'||act==='returned_pk')?r==='pickup':r==='return'; }).map(function(it){ return it.id; });
     if(!ids.length) return;
-    var msg={returned:'Checked in. Counted on time.', returned_pk:'Logged as taken and brought back. Counted on time.', with_student:'Marked with the student. It is in Overdue now.', picked_up:'Marked picked up on its pickup day.'}[act];
+    var msg={returned:'Checked In. Counted on time.', returned_pk:'Checked In. Counted on time.', with_student:'With Student. It is in Overdue now.', picked_up:'With Student since its pickup day.'}[act];
     camAPI('/api/camera/reconcile',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ids:ids, action:srvAct})})
       .then(function(r){ if(!r.ok) throw new Error('x'); return loadBoard(); }).then(reloadCal).then(function(){ silvaToast(msg); })
       .catch(function(){ silvaToast('Could not update. Try again.'); });
@@ -4438,17 +4438,17 @@
     var lead=findRec(leadId); if(!lead) return;
     if((lead.out||'') < todayISO()){   // an earlier day: not a pickup right now, it is a loose end to settle (Chris 2026-12-04, Cam 05)
       var holder=(lead.kind!=='equipment')?camHolderNow(lead):null, c0=lead;
-      var opts=[{label:'Never took it', value:'noshow', cls:'cancel'}];
-      if(!holder) opts.push({label:'Still has it', value:'picked_up', cls:'cancel'});
-      opts.push({label:'Took it, brought it back', value:'returned_pk', cls:'ok'});
-      silvaChoice(itemBig(lead)+' · '+nameOf(lead)+' was never marked picked up on '+fmtDoWMD(lead.out)+'.'+(holder?(' '+nameOf(holder)+' has it now.'):'')+' What happened?', opts)
+      var opts=[{label:'No-Show', value:'noshow', cls:'cancel'}];
+      if(!holder) opts.push({label:'With Student', value:'picked_up', cls:'cancel'});
+      opts.push({label:'Checked In', value:'returned_pk', cls:'ok'});
+      silvaChoice(itemBig(lead)+' · '+nameOf(lead)+' was never marked With Student on '+fmtDoWMD(lead.out)+'.'+(holder?(' '+nameOf(holder)+' has it now.'):'')+' What happened?', opts)
         .then(function(v){ if(v) reconAct(v, c0.id); });
       setTimeout(function(){ var a=document.querySelector('.silva-choice-acts'); if(a && opts.length===3) a.classList.add('three'); },0);
       return;
     }
     var who=nameOf(lead), what=itemBig(lead);
     silvaChoice(what+' · '+who+' is still on the cart.', [
-      {label:'Not picked up', value:'no', cls:'cancel danger-soft'},
+      {label:'No-Show', value:'no', cls:'cancel danger-soft'},
       {label:'With Student', value:'with', cls:'ok'}]).then(function(v){
         if(v==='with') handOutKit(ids);
         else if(v==='no') noShowFlow(lead);
@@ -4469,13 +4469,13 @@
     }
     if(line.length){
       var nx=line[0], nm=wlName(nx)+(nx.period?(' (P'+nx.period+')'):'');
-      silvaChoice('Not picked up. '+who+' loses '+pts+' points. '+(line.length>1?(line.length+' students are waiting. '):'')+'Give '+what+' to '+nm+'?', [
+      silvaChoice('No-Show. '+who+' loses '+pts+' points. '+(line.length>1?(line.length+' students are waiting. '):'')+'Give '+what+' to '+nm+'?', [
         {label:'Return to stock', value:'stock', cls:'cancel'},
         {label:'Give to '+((wlName(nx).split(',')[1]||wlName(nx)).trim().split(' ')[0]), value:'give', cls:'ok'}]).then(function(v){
           if(v==='give') send(nx.id); else if(v==='stock') send('');
         });
     } else {
-      silvaConfirm('Not picked up. Return '+what+' to stock and remove '+who+'\'s reservation? They lose '+pts+' points.', {okLabel:'Return to stock', cancelLabel:'Keep it', danger:true})
+      silvaConfirm('No-Show. Return '+what+' to stock and remove '+who+'\'s reservation? They lose '+pts+' points.', {okLabel:'Return to stock', cancelLabel:'Keep it', danger:true})
         .then(function(ok){ if(ok) send(''); });
     }
   }
@@ -4536,7 +4536,7 @@
     if(!res.length){ closeResv(); return; }
     if(!resvPickAll._ok){ guardPickup(res.map(function(x){return x.id;}), function(){ resvPickAll._ok=true; try{ resvPickAll(parent); } finally { resvPickAll._ok=false; } }); return; }
     Promise.all(res.map(function(x){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:x.id,status:'out'})}); }))
-      .then(function(){ return loadBoard(); }).then(function(){ closeResv(); silvaToast('Picked up '+res.length+' item'+(res.length>1?'s':'')+'.'); }).catch(function(){ silvaToast('Could not update. Try again.'); });
+      .then(function(){ return loadBoard(); }).then(function(){ closeResv(); silvaToast('With Student · '+res.length+' item'+(res.length>1?'s':'')+'.'); }).catch(function(){ silvaToast('Could not update. Try again.'); });
   }
   // Revert every item at one status to another: the status-smart corrections from the student card
   // (Undo pickup = out -> reserved, Undo return = returned -> out). Refresh the card in place so it
@@ -4569,7 +4569,7 @@
       : 'The student picked up nothing. Cancel this whole reservation ('+left.length+' item'+(left.length>1?'s':'')+')?';
     silvaConfirm(msg, {okLabel:'Cancel '+(tookSome?'those':'reservation'), cancelLabel:'Keep'}).then(function(ok){ if(!ok) return;
       Promise.all(left.map(function(x){ return camAPI('/api/camera/delete',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:x.id})}); }))
-        .then(function(){ return loadBoard(); }).then(function(){ closeResv(); silvaToast('Cancelled '+left.length+' not picked up.'); }).catch(function(){ silvaToast('Could not cancel. Try again.'); });
+        .then(function(){ return loadBoard(); }).then(function(){ closeResv(); silvaToast('Cancelled '+left.length+' still On Cart.'); }).catch(function(){ silvaToast('Could not cancel. Try again.'); });
     });
   }
   // ---- On-the-fly unit swap: move a reservation to a DIFFERENT free unit of the same type at pickup. ----
@@ -4635,7 +4635,7 @@
       ['Board','Each item is its own line: the big kit or unit number, then the student. A student’s items share a spine and travel together. Tap any line to open that student’s reservation card.'],
       ['Find fast','Type in a column’s search (camera, kit, tripod, flash, lens) and that type floats to the top in number order. Clear it to go back to the grouped view.'],
       ['The card','Picked up marks one item. Pick up all hands over the whole kit in one tap. Done finishes the student and cancels anything they did not take. Swap moves the reservation to a free unit (Cam 03 to Cam 04, flash 03 to 04); only free units show.'],
-      ['Select many','Tap Select on a column for a checkbox on every line, then Select all and Picked up, Mark returned, or Cancel the chosen ones all at once.']
+      ['Select many','Tap Select on a column for a checkbox on every line, then Select all and With Student, Checked In, or Cancel the chosen ones all at once.']
     ];
     var body=secs.map(function(s){ return '<div class="help-sec"><div class="help-h">'+s[0]+'</div><div class="help-t">'+s[1]+'</div></div>'; }).join('');
     var ov=document.createElement('div'); ov.className='modal open'; ov.id='helpmodal';
@@ -4674,7 +4674,7 @@
     function finish(verb){ TBSELSET[key]={}; _lastTBSig=null; return loadBoard().then(function(){ silvaToast(verb+' '+ids.length+' item'+(ids.length>1?'s':'')+'.'); }); }
     function status(st,verb){ Promise.all(ids.map(function(id){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id,status:st})}); }))
       .then(function(){ return finish(verb); }).catch(function(){ silvaToast('Some did not update. Try again.'); }); }
-    if(action==='pick') status('out','Picked up');
+    if(action==='pick') status('out','With Student');
     else if(action==='return') status('returned','Checked in');
     else if(action==='cancel'){ silvaConfirm('Cancel '+ids.length+' selected item'+(ids.length>1?'s':'')+'? They are removed and no longer linked to anyone. This cannot be undone.', {okLabel:'Cancel '+ids.length, cancelLabel:'Keep'}).then(function(ok){ if(!ok) return;
       Promise.all(ids.map(function(id){ return camAPI('/api/camera/delete',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id})}); }))
@@ -4695,10 +4695,10 @@
     var ids=outgoingReservedIds();
     if(!ids.length){ silvaToast('Nothing left to hand out.'); return; }
     if(!pickUpAllOutgoing._ok){ guardPickup(ids, function(){ pickUpAllOutgoing._ok=true; try{ pickUpAllOutgoing(); } finally { pickUpAllOutgoing._ok=false; } }); return; }
-    silvaConfirm('Mark all '+ids.length+' remaining item'+(ids.length>1?'s':'')+' as picked up? Do this only when the cart is empty and everything has physically been handed out.', {okLabel:'Mark all picked up', cancelLabel:'Not yet'}).then(function(ok){ if(!ok) return;
+    silvaConfirm('Mark all '+ids.length+' remaining item'+(ids.length>1?'s':'')+' With Student? Do this only when the cart is empty and everything has physically been handed out.', {okLabel:'Mark all picked up', cancelLabel:'Not yet'}).then(function(ok){ if(!ok) return;
       _lastTBSig=null;
       Promise.all(ids.map(function(id){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id,status:'out'})}); }))
-        .then(function(){ return loadBoard(); }).then(function(){ silvaToast('Picked up '+ids.length+' item'+(ids.length>1?'s':'')+'.'); }).catch(function(){ silvaToast('Some did not update. Try again.'); });
+        .then(function(){ return loadBoard(); }).then(function(){ silvaToast('With Student · '+ids.length+' item'+(ids.length>1?'s':'')+'.'); }).catch(function(){ silvaToast('Some did not update. Try again.'); });
     });
   }
 
@@ -4752,7 +4752,7 @@
     ];
   }
   // ---- Event History (hamburger view): a read-only rolling log of console actions for the selected pool. ----
-  function evActLabel(a){ return {pickup:'Picked up',return:'Returned',reserve:'Reserved',edit:'Edited',delete:'Canceled',lock:'Locked',unlock:'Unlocked'}[a] || (a?a.charAt(0).toUpperCase()+a.slice(1):'Action'); }
+  function evActLabel(a){ return {pickup:'With Student',return:'Checked In',reserve:'Reserved',edit:'Edited',delete:'Canceled',lock:'Locked',unlock:'Unlocked'}[a] || (a?a.charAt(0).toUpperCase()+a.slice(1):'Action'); }
   function evWhen(t){ try{ var d=new Date((t||0)*1000), now=new Date();
       var tm=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
       if(d.toDateString()===now.toDateString()) return 'Today '+tm;
@@ -5596,7 +5596,7 @@
         var chips=retReasons(e.item).map(function(r){ return '<button type="button" class="reteq-chip" data-reason="'+esc(r)+'">'+esc(r)+'</button>'; }).join('');
         return '<div class="reteq" data-eqid="'+esc(e.id)+'">'+
           '<div class="reteq-top"><span class="reteq-name">'+esc(label)+'</span>'+
-            '<span class="reteq-toggle"><button type="button" class="reteq-btn ret active" data-rr="ret">Returned</button>'+
+            '<span class="reteq-toggle"><button type="button" class="reteq-btn ret active" data-rr="ret">Checked In</button>'+
             '<button type="button" class="reteq-btn miss" data-rr="miss">Not returned</button></span></div>'+
           '<div class="reteq-reason" style="display:none;">'+chips+
             '<input type="text" class="reteq-note" placeholder="Add a note (optional)" /></div>'+
@@ -5967,7 +5967,7 @@
   function inRange(d, from, to){ if(!d) return false; if(from && d<from) return false; if(to && d>to) return false; return true; }
   function downloadHistoryCSV(){
     var from=(document.getElementById('histFrom')||{}).value||'', to=(document.getElementById('histTo')||{}).value||'';
-    var rows=[['Type','Camera / Item','Student','Student ID','Period','Course','Status','Reserved/Out','Due','Picked up','Returned','Note','Student cell','Parent / guardian','Parent cell']];
+    var rows=[['Type','Camera / Item','Student','Student ID','Period','Course','Status','Reserved/Out','Due','With Student','Checked In','Note','Student cell','Parent / guardian','Parent cell']];
     (DATA.checkouts||[]).slice().sort(function(a,b){ return (a.out||'')<(b.out||'')?-1:1; }).forEach(function(c){
       if(from||to){ var dts=[c.out,c.due,c.returned_date,c.picked_up_date].filter(Boolean); if(!dts.some(function(d){ return inRange(d, from, to); })) return; }
       rows.push([ c.kind==='equipment'?'Equipment':'Camera',
@@ -6032,8 +6032,8 @@
     if(c){
       var acts='';
       if(pend) acts='<button class="btn sm" id="gd-approve">Approve</button><button class="btn sm danger" id="gd-cancel">Cancel reservation</button>';
-      else if(st==='reserved') acts='<button class="btn sm" id="gd-pickup">Mark picked up</button><button class="btn sm danger" id="gd-cancel">Cancel reservation</button>';
-      else acts='<button class="btn sm ghost" id="gd-undo">Undo pickup</button><button class="btn sm warn" id="gd-return">Mark returned</button>';
+      else if(st==='reserved') acts='<button class="btn sm" id="gd-pickup">With Student</button><button class="btn sm danger" id="gd-cancel">Cancel reservation</button>';
+      else acts='<button class="btn sm ghost" id="gd-undo">Back to On Cart</button><button class="btn sm warn" id="gd-return">Checked In</button>';
       h+='<div class="cd-cur"><div class="cd-cur-who">'+studentLink(c)+(pend?' <span class="pill pending">Pending</span>':'')+'</div><div class="cd-cur-meta">'+(c.period?('Per '+esc(c.period)+' &middot; '):'')+esc(c.course||'')+' &middot; out '+fmt(c.out)+' &rarr; due '+fmt(c.due)+'</div>'+(c.note?'<div class="cd-cur-note">Reservation note: '+esc(c.note)+'</div>':'')+'<div class="cd-cur-acts">'+acts+'</div></div>';
     } else if(!oos){
       // Available unit: check it out to a student on its own (no camera needed).
@@ -6144,8 +6144,8 @@
       var cdApprove=cdPend?'<button class="btn sm" data-cdapprove="'+esc(c.id)+'">Approve</button>'+cdCancel:'';
       // The window carries the full checkout action right here: check it in, or mark it picked up.
       var cdStat=statusOf(c);
-      var cdPrimary=(cdStat==='out')?'<button class="btn sm warn" id="cd-return">Mark returned</button>'
-        :((cdStat==='reserved'&&!cdPend)?'<button class="btn sm" id="cd-pickup">Mark picked up</button>'+cdCancel:'');
+      var cdPrimary=(cdStat==='out')?'<button class="btn sm warn" id="cd-return">Checked In</button>'
+        :((cdStat==='reserved'&&!cdPend)?'<button class="btn sm" id="cd-pickup">With Student</button>'+cdCancel:'');
       h+='<div class="cd-cur"><div class="cd-cur-who">'+studentLink(c)+(cdPend?' <span class="pill pending">Pending</span>':'')+'</div><div class="cd-cur-meta">'+(c.period?('Per '+esc(c.period)+' &middot; '):'')+esc(c.course||'')+' &middot; out '+fmt(c.out)+' &rarr; due '+fmt(c.due)+' &middot; '+esc(statusOf(c))+'</div>'+(c.note?'<div class="cd-cur-note">Reservation note: '+esc(c.note)+'</div>':'')+cdPendMsg+'<div class="cd-cur-acts">'+cdApprove+cdPrimary+'<button class="btn sm" id="cd-addequip">Add equipment</button><button class="btn sm ghost" id="cd-editcur">Edit / move student</button></div></div>';
     }
     h+='<div class="cd-sec"><div class="cd-h">Open condition issues</div>';
@@ -6243,7 +6243,7 @@
     var cEl=document.getElementById('ed-contact'); if(!cEl) return;
     var items=resvItems(parent), anyReserved=items.some(function(x){return statusOf(x)==='reserved';}), anyOut=items.some(function(x){return statusOf(x)==='out';});
     var allRet=items.length>0&&items.every(function(x){return statusOf(x)==='returned';}), od=items.some(isOverdue);
-    var stCls=od?'od':(anyOut?'out':(allRet?'ret':'res')), stLbl=od?'Overdue':(anyOut?'With Student':(allRet?'Returned':'On Cart'));
+    var stCls=od?'od':(anyOut?'out':(allRet?'ret':'res')), stLbl=od?'Overdue':(anyOut?'With Student':(allRet?'Checked In':'On Cart'));
     var cls=classChip(parent.course), clsChip=cls?('<span class="eds-chip cls">'+esc(cls)+'</span>'):'';
     var per=parent.period?('<span class="eds-chip per">Period '+esc(parent.period)+'</span>'):'';
     var nm=parent.student_id?('<button type="button" class="eds-name" data-edstu="'+esc(parent.student_id)+'" title="Open student profile">'+esc(nameOf(parent))+'</button>'):('<span class="eds-name">'+esc(nameOf(parent))+'</span>');
@@ -6284,17 +6284,17 @@
     // always sit on a utility row. (Chris 2026-11-08)
     var primary='', secondary='';
     if(anyOut){                  // handed out (includes overdue): take it back, or correct a mistaken pickup
-      primary='<button type="button" class="eds-prim checkin" data-edact="checkin">Check in</button>';
+      primary='<button type="button" class="eds-prim checkin" data-edact="checkin">Checked In</button>';
       secondary = anyReserved    // partial pickup: let them cancel what the student never picked up
         ? '<button type="button" class="eds-danger" data-edact="cancel">Cancel</button>'
-        : '<button type="button" class="eds-sec" data-edact="undo">Undo pickup</button>';
+        : '<button type="button" class="eds-sec" data-edact="undo">Back to On Cart</button>';
     } else if(anyReserved){      // still reserved: hand out, or cancel the reservation
       primary='<button type="button" class="eds-prim" data-edact="handout">With Student</button>';
       secondary='<button type="button" class="eds-danger" data-edact="cancel">Cancel</button>';
     } else if(allRet){           // returned: offer "Undo return" ONLY while the kit is still free. If any
                                  // unit has since gone back out or been reserved to someone else, undoing
                                  // would double-book, so the button disappears (no conflict is ever possible).
-      if(!resvReopenBlocked(parent)) secondary='<button type="button" class="eds-sec" data-edact="reopen">Undo return</button>';
+      if(!resvReopenBlocked(parent)) secondary='<button type="button" class="eds-sec" data-edact="reopen">Back to With Student</button>';
     }
     var acts='';
     if(primary||secondary) acts+='<div class="eds-actrow'+((primary&&secondary)?'':' one')+'">'+secondary+primary+'</div>';
