@@ -1886,6 +1886,9 @@
   .eds-cedit label span{font-family:var(--font);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);}
   .eds-cedit input{height:40px;border-radius:10px;border:1px solid var(--g-edge);background:rgba(4,12,28,.55);color:#fff;padding:0 12px;font:500 .95rem var(--body,system-ui);min-width:0;}
   .eds-cedit input:focus{outline:none;border-color:var(--g-teal-lt,#5ff0f0);box-shadow:0 0 0 3px rgba(0,184,184,.25);}
+  .ph-pill{display:inline-flex;align-items:center;justify-content:center;min-width:138px;min-height:34px;padding:0 12px;border-radius:var(--g-r-pill);border:1px solid var(--g-edge);background:rgba(255,255,255,.07);color:#fff;font:600 .9rem var(--body,system-ui);font-variant-numeric:tabular-nums;cursor:pointer;transition:background .15s,border-color .15s;}
+  .ph-pill:hover{border-color:var(--g-teal-lt,#5ff0f0);}
+  .ph-pill.copied,.todo-act.copied,.stf-txt.copied{background:#3fbf73 !important;border-color:#8ff0b0 !important;color:#04140a !important;font-family:var(--font);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;}
   .silva-choice-acts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
   .silva-confirm-btn.danger-soft{color:#ff9a9d;border-color:rgba(255,90,95,.55);}
   .wl-free{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 4px 12px;}
@@ -4671,8 +4674,8 @@
       var first=String(nameOf(c0)||'').split(',').pop().trim().split(' ')[0]||'there';
       var msg='Hi '+first+', this is Mr. Silva. A camera opened up for you: '+itemBig(c0)+' for '+fmtDoWMD(c0.out)+'. Come pick it up during your class period. Reply if you can\'t make it.';
       var _sc=(stuBest(c0)||{}).sc;
-      if(gvDigits(_sc)){ gvOpen(_sc, msg); }
-      else { try{ navigator.clipboard.writeText(msg).then(function(){ silvaToast('Text copied. No cell on file: check their profile.'); }); }catch(e){} }
+      if(gvDigits(_sc)){ gvOpen(_sc, msg, null); silvaToast('Number copied. Paste it in Google Voice.'); }
+      else { silvaToast('No student cell on file: check their profile.'); }
     }
     camAPI('/api/camera/notified',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id})})
       .then(function(){ var c=findRec(id); if(c) c.notify=false; _lastTBSig=null; renderTodayBoard(); }).catch(function(){});
@@ -5086,7 +5089,8 @@
              sc:('student_cell' in ov)?ov.student_cell:pick('student_cell'), pg:('parent_guardian' in ov)?ov.parent_guardian:pick('parent_guardian'), pc:('parent_cell' in ov)?ov.parent_cell:pick('parent_cell') };
   }
   function stuFactsHtml(rec){
-    var f=stuBest(rec||{}); function v(x,ph){ return x?esc(ph?fmtPhone(x):x):'<span class="miss">NOT ON FILE</span>'; }
+    var f=stuBest(rec||{}); function v(x,ph){ if(!x) return '<span class="miss">NOT ON FILE</span>';
+      return ph?('<button type="button" class="ph-pill" data-copy="'+esc(fmtPhone(x))+'" title="Tap to copy">'+esc(fmtPhone(x))+'</button>'):esc(x); }   // a phone is a pill: tap to copy (Chris 2026-12-04)
     var tch=String(f.teacher||''); if(tch && !/^(mr|mrs|ms)\.?\s/i.test(tch)) tch=({silva:'Mr. Silva',garcia:'Ms. Garcia',mankin:'Ms. Mankin'})[tch.toLowerCase()]||tch;
     var idl=[f.sid?('Student # '+esc(f.sid)):'', f.period?('Period '+esc(f.period)):'', tch?esc(tch):'', f.course?esc(f.course):''].filter(Boolean).join(' &middot; ');
     return '<div class="stf"><div class="stf-id">'+idl+'</div><div class="stf-kv">'+
@@ -5101,16 +5105,33 @@
     return ' <button type="button" class="stf-txt" data-gv="'+d+'" title="Contact in Google Voice">Contact</button>'; }
   // Contact student (Chris 2026-12-04): copy the ready text, then open the Google Voice APP on the iPad with the
   // number; if the app does not open (a Mac, or no app), fall back to Google Voice on the web.
-  function gvOpen(num, msg){
-    var d=gvDigits(num); if(!d){ silvaToast('No student cell on file.'); return; }
-    if(msg){ try{ navigator.clipboard.writeText(msg); }catch(e){} }
-    var left=false; function gone(){ left=true; } document.addEventListener('visibilitychange', gone, {once:true}); window.addEventListener('pagehide', gone, {once:true});
-    var isTouch=('ontouchend' in document) && /iPad|iPhone|Macintosh/.test(navigator.userAgent);
-    if(isTouch){ window.location.href='googlevoice://text?number=%2B1'+d; }
-    setTimeout(function(){ if(!left && !document.hidden){ window.open('https://voice.google.com/u/0/messages?itemId=t.%2B1'+d, '_blank', 'noopener'); } }, isTouch?1400:0);
-    if(msg) silvaToast('Text copied. Paste it in Google Voice.');
+  // Copy to the clipboard, and only once it is really there flash "Copied" on the button that asked (Chris 2026-12-04).
+  function copyText(text, btn){
+    function flash(){ if(!btn) return; var was=btn.innerHTML; btn.classList.add('copied'); btn.textContent='Copied'; clearTimeout(btn._ct);
+      btn._ct=setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML=was; },1400); }
+    function legacy(){ var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); return ok; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ flash(); return true; }, function(){ if(legacy()){ flash(); return true; } silvaToast('Could not copy.'); return false; }); }
+    if(legacy()){ flash(); return Promise.resolve(true); } silvaToast('Could not copy.'); return Promise.resolve(false);
   }
-  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('[data-gv]'); if(!b) return; e.preventDefault(); e.stopPropagation(); gvOpen(b.getAttribute('data-gv'), b.getAttribute('data-gvmsg')||''); }, true);
+  // Contact student: Google Voice does not accept a number from a link, so copy the NUMBER, then open the app
+  // (iPad) or Google Voice on the web (Mac), ready to paste into the To line.
+  function gvOpen(num, msg, btn){
+    var d=gvDigits(num); if(!d){ silvaToast('No student cell on file.'); return; }
+    var isTouch=('ontouchend' in document) && /iPad|iPhone|Macintosh/.test(navigator.userAgent);
+    var web='https://voice.google.com/u/0/messages';
+    if(!isTouch){ window.open(web, '_blank', 'noopener'); copyText(fmtPhone(d), btn); return; }   // Mac: open in the click, copy alongside
+    copyText(fmtPhone(d), btn).then(function(){
+      var left=false; function gone(){ left=true; } document.addEventListener('visibilitychange', gone, {once:true}); window.addEventListener('pagehide', gone, {once:true});
+      setTimeout(function(){ window.location.href='googlevoice://'; }, 450);   // let the "Copied" flash show, then hand off to the app
+      setTimeout(function(){ if(!left && !document.hidden) window.open(web, '_blank', 'noopener'); }, 1900);
+    });
+  }
+  document.addEventListener('click', function(e){
+    var cp=e.target.closest && e.target.closest('[data-copy]');
+    if(cp){ e.preventDefault(); e.stopPropagation(); copyText(cp.getAttribute('data-copy'), cp); return; }
+    var b=e.target.closest && e.target.closest('[data-gv]'); if(!b) return; e.preventDefault(); e.stopPropagation(); gvOpen(b.getAttribute('data-gv'), b.getAttribute('data-gvmsg')||'', b); }, true);
   function contactLine(c){
     var bits=[];
     if(c.student_cell) bits.push('<b>Student:</b> '+esc(c.student_cell));
