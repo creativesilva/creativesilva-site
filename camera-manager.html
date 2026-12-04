@@ -1879,6 +1879,13 @@
   .silva-confirm-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--g-edge,rgba(255,255,255,.2));background:rgba(255,255,255,.08);color:#e8ecf5;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
   .silva-confirm-x::before{content:'';position:absolute;inset:-6px;border-radius:50%;}
   .silva-choice-acts.three .silva-confirm-btn:last-child{grid-column:1 / -1;}
+  .eds-cedit{margin-top:10px;padding:12px;border-radius:14px;background:rgba(0,184,184,.08);border:1px solid rgba(0,184,184,.35);display:grid;gap:8px;}
+  .eds-cedit-h{font-family:var(--font);font-weight:700;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--g-teal-lt,#5ff0f0);}
+  .eds-cedit label{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px;margin:0;padding:0;}
+  .eds-cedit input{margin:0;}
+  .eds-cedit label span{font-family:var(--font);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);}
+  .eds-cedit input{height:40px;border-radius:10px;border:1px solid var(--g-edge);background:rgba(4,12,28,.55);color:#fff;padding:0 12px;font:500 .95rem var(--body,system-ui);min-width:0;}
+  .eds-cedit input:focus{outline:none;border-color:var(--g-teal-lt,#5ff0f0);box-shadow:0 0 0 3px rgba(0,184,184,.25);}
   .silva-choice-acts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
   .silva-confirm-btn.danger-soft{color:#ff9a9d;border-color:rgba(255,90,95,.55);}
   .wl-free{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 4px 12px;}
@@ -6456,8 +6463,16 @@
     var fix=badId?('<div class="eds-fix"><div class="eds-fix-h">This Student ID is not a student number, so these reservations are not on the student&#8217;s profile.</div>'+
       '<div class="eds-fix-row"><input type="text" id="edFixId" inputmode="numeric" autocomplete="off" placeholder="Real student number"><button type="button" class="eds-prim" id="edFixGo" disabled>Link</button></div>'+
       '<div class="eds-fix-who" id="edFixWho"></div></div>'):'';
+    // Unlocked: the contacts become editable (Chris 2026-12-04). Name, number, period, teacher, and course stay
+    // read-only because they come from the roster. Locking the padlock saves them with everything else.
+    var canEditC=edEditMode && /^\d{5,}$/.test(String(parent.student_id||''));
+    var f0=stuBest(parent)||{};
+    var cedit=canEditC?('<div class="eds-cedit"><div class="eds-cedit-h">Contacts &middot; editable while unlocked</div>'+
+      '<label><span>Student cell</span><input type="tel" id="edcSc" value="'+esc(f0.sc?fmtPhone(f0.sc):'')+'" placeholder="(805) 555-0100" autocomplete="off"></label>'+
+      '<label><span>Parent</span><input type="text" id="edcPg" value="'+esc(f0.pg||'')+'" placeholder="Parent or guardian name" autocomplete="off"></label>'+
+      '<label><span>Parent cell</span><input type="tel" id="edcPc" value="'+esc(f0.pc?fmtPhone(f0.pc):'')+'" placeholder="(805) 555-0101" autocomplete="off"></label></div>'):'';
     cEl.innerHTML='<div class="eds-name-row">'+nm+'<span class="eds-chip st-'+stCls+'">'+esc(stLbl)+'</span></div>'+
-      stuFactsHtml(parent)+fix;
+      (canEditC?('<div class="stf"><div class="stf-id">'+stuFactsHtml(parent).match(/<div class="stf-id">([\s\S]*?)<\/div>/)[1]+'</div></div>'+cedit):stuFactsHtml(parent))+fix;
     if(badId){
       var fIn=document.getElementById('edFixId'), fGo=document.getElementById('edFixGo'), fWho=document.getElementById('edFixWho'), fT=null, fLabel='';
       fIn.oninput=function(){ var v=fIn.value.replace(/\D/g,''); fGo.disabled=true; fLabel=''; fWho.textContent=''; if(fT) clearTimeout(fT); if(v.length<5) return;
@@ -6767,8 +6782,21 @@
     var finalSid=sid||String(c.student_id||'');
     if(sid && sid!==String(c.student_id||'')) payload.student_id=sid;
     var gearLead=(c.kind==='equipment'), newCamId='';
+    // Contacts typed while unlocked save with the lock (only if they changed).
+    var _cSc=document.getElementById('edcSc'), _cPg=document.getElementById('edcPg'), _cPc=document.getElementById('edcPc'), contactP=Promise.resolve();
+    if(_cSc && _cPg && _cPc && /^\d{5,}$/.test(finalSid)){
+      var b0=stuBest(c)||{}, dg=function(v){ return String(v||'').replace(/\D/g,''); };
+      var nsc=_cSc.value.trim(), npg=_cPg.value.trim(), npc=_cPc.value.trim();
+      if(dg(nsc)!==dg(b0.sc) || npg!==String(b0.pg||'').trim() || dg(npc)!==dg(b0.pc)){
+        contactP=camAPI('/api/camera/student_override',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({student_id:finalSid,student_cell:nsc,parent_guardian:npg,parent_cell:npc})})
+          .then(function(r){ return r.ok?r.json():Promise.reject(new Error('Could not save the contacts.')); })
+          .then(function(j){ if(!j||!j.ok) throw new Error('Could not save the contacts.');
+            STU_CONTACT[String(finalSid)]={student_cell:j.student_cell||'',parent_guardian:j.parent_guardian||'',parent_cell:j.parent_cell||''};
+            (DATA.checkouts||[]).forEach(function(x){ if(String(x.student_id||'')===String(finalSid)){ x.student_cell=j.student_cell||''; x.parent_guardian=j.parent_guardian||''; x.parent_cell=j.parent_cell||''; } }); });
+      }
+    }
     if(gearLead) delete payload.camera;   // a gear record never carries a camera
-    (usePlan?edApplyPlan(usePlan):Promise.resolve())
+    contactP.then(function(){ return usePlan?edApplyPlan(usePlan):null; })
       .then(function(){ return camAPI('/api/camera/update',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}); })
       .then(function(r){ if(r.ok) return null; return r.json().then(function(j){ throw new Error((j&&j.error)||'Could not save.'); }); })
       .then(function(){   // gear-only + a camera picked: add the camera as the reservation's lead (the server folds the same-day gear under it)
@@ -6805,6 +6833,7 @@
     if(row) row.classList.toggle('ed-locked', locked);
     if(grp) grp.classList.toggle('ed-editing', !locked);
     if(edEqC) renderEquipPicker(edEqC);   // the same padlock locks the camera + gear rows
+    var _hdr=findRec(edId); if(_hdr && !edSaving){ try{ renderEdHeader(_hdr); }catch(e){} }   // ...and the contacts
     slot.classList.toggle('editing', !locked);
     slot.innerHTML='<span class="eds-locklab">'+(locked?'Locked':'Editing')+'</span>'+
       '<button type="button" class="att-lock eds-datelock'+(locked?' on':'')+'" id="ed-datelock" role="switch" '+
