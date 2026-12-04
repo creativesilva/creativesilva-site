@@ -1817,6 +1817,13 @@
   /* ===== To-Do banner (Chris 2026-12-04) ===== */
   .todo-bn{position:relative;margin:0 0 14px;border-radius:var(--g-r-lg);background:var(--g-glass);border:1px solid var(--g-edge);box-shadow:var(--g-spec);overflow:hidden;}
   .todo-bn[hidden]{display:none;}
+  .todo-bn.multi{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;}
+  .todo-view{overflow:hidden;min-width:0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;}
+  .todo-view:active{cursor:grabbing;}
+  .todo-nav{width:34px;height:34px;margin:0 auto;border-radius:50%;border:1px solid var(--g-edge);background:rgba(255,255,255,.07);color:#e8ecf5;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;z-index:2;}
+  .todo-nav:hover{background:var(--g-primary,var(--teal));color:#04110f;border-color:var(--g-teal-lt,var(--teal));}
+  .todo-nav::before{content:'';position:absolute;inset:-6px;border-radius:50%;}
+  .todo-dot{position:relative;} .todo-dot::before{content:'';position:absolute;inset:-7px -4px;}
   .todo-track{display:flex;min-height:60px;transform:translateX(0);transition:transform .7s cubic-bezier(.65,0,.25,1);will-change:transform;}
   .todo-track.nojump{transition:none;}
   .todo-slide{flex:0 0 100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 18px;border-left:5px solid var(--todo-c,#00b8b8);}
@@ -1829,7 +1836,7 @@
   .todo-tag{flex:0 0 auto;min-width:92px;text-align:center;font-family:var(--font);font-weight:700;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:var(--g-r-pill);background:var(--todo-c);color:#08111a;}
   .todo-text{flex:1 1 auto;min-width:0;color:#fff;font-size:.95rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .todo-acts{flex:0 0 auto;display:flex;align-items:center;gap:8px;}
-  .todo-act{min-height:40px;min-width:96px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--g-r-pill);font-family:var(--font);font-weight:700;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid var(--g-edge);color:#e8ecf5;}
+  .todo-act{min-height:40px;min-width:96px;padding:0 14px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--g-r-pill);font-family:var(--font);font-weight:700;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid var(--g-edge);color:#e8ecf5;}
   .todo-act.go{background:var(--g-primary,var(--teal));border-color:var(--g-teal-lt,var(--teal));color:#04110f;}
   .todo-act:disabled{opacity:.6;}
   .todo-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--g-edge);background:rgba(255,255,255,.06);color:#e8ecf5;font-size:20px;line-height:1;cursor:pointer;}
@@ -4469,7 +4476,11 @@
     function slideHtml(it,i,clone){ return '<div class="todo-slide tone-'+it.tone+(i===TODO_IDX&&!clone?' on':'')+'" data-i="'+i+'"'+(clone?' aria-hidden="true"':'')+'><span class="todo-tag">'+esc(it.tag)+'</span><span class="todo-text">'+esc(it.text)+'</span>'+
           '<span class="todo-acts">'+it.acts.map(btn).join('')+(it.info?'<button type="button" class="todo-x" data-todox="'+esc(it.k)+'" aria-label="Dismiss for today">&times;</button>':'')+'</span></div>'; }
     // Slides sit side by side and the strip glides LEFT; a copy of the first slide trails the last so the loop never rewinds.
-    el.innerHTML='<div class="todo-track">'+items.map(function(it,i){ return slideHtml(it,i,false); }).join('')+(items.length>1?slideHtml(items[0],0,true):'')+'</div>'+
+    var multi=items.length>1, chevL='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', chevR='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    el.classList.toggle('multi', multi);
+    el.innerHTML=(multi?'<button type="button" class="todo-nav" data-todonav="-1" aria-label="Previous">'+chevL+'</button>':'')+
+      '<div class="todo-view"><div class="todo-track">'+items.map(function(it,i){ return slideHtml(it,i,false); }).join('')+(multi?slideHtml(items[0],0,true):'')+'</div></div>'+
+      (multi?'<button type="button" class="todo-nav" data-todonav="1" aria-label="Next">'+chevR+'</button>':'')+
       (items.length>1?'<div class="todo-dots">'+items.map(function(it,i){ return '<button type="button" class="todo-dot'+(i===TODO_IDX?' on':'')+'" data-todoi="'+i+'" aria-label="Item '+(i+1)+'"></button>'; }).join('')+'</div>':'');
     var track=el.querySelector('.todo-track'), pos=TODO_IDX;
     function place(p, animate){ track.classList.toggle('nojump', !animate); track.style.transform='translateX('+(-100*p)+'%)'; }
@@ -4486,8 +4497,14 @@
     var paused=false;
     if(items.length>1) TODO_TIMER=setInterval(function(){ if(!paused && !document.hidden) show(pos+1); }, 9000);   // each item stays up 9 s, then glides left
     el.onmouseenter=function(){ paused=true; }; el.onmouseleave=function(){ paused=false; };
-    var x0=null; el.ontouchstart=function(e){ paused=true; x0=e.touches[0].clientX; };
-    el.ontouchend=function(e){ paused=false; if(x0==null) return; var dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>40) show(pos+(dx<0?1:-1)); };
+    // Swipe with a finger OR drag with the mouse; a two-finger trackpad swipe works too (Chris 2026-12-04: desktop).
+    var view=el.querySelector('.todo-view'), x0=null, dragged=false;
+    view.onpointerdown=function(e){ if(e.target.closest('button,a')) return; paused=true; x0=e.clientX; dragged=false; };
+    view.onpointermove=function(e){ if(x0!=null && Math.abs(e.clientX-x0)>8) dragged=true; };
+    function endDrag(e){ if(x0==null) return; var dx=e.clientX-x0; x0=null; if(e.pointerType!=='mouse') paused=false; if(Math.abs(dx)>40) show(pos+(dx<0?1:-1)); }
+    view.onpointerup=endDrag; view.onpointercancel=function(){ x0=null; };
+    var wheelT=0; view.onwheel=function(e){ if(!multi || Math.abs(e.deltaX)<Math.abs(e.deltaY) || Math.abs(e.deltaX)<25) return; var now=Date.now(); if(now-wheelT<700) return; wheelT=now; e.preventDefault(); show(pos+(e.deltaX>0?1:-1)); };
+    el.querySelectorAll('[data-todonav]').forEach(function(b){ b.onclick=function(){ show(pos+(+b.getAttribute('data-todonav'))); }; });
     el.querySelectorAll('[data-todoi]').forEach(function(b){ b.onclick=function(){ show(+b.getAttribute('data-todoi')); }; });
     el.querySelectorAll('[data-todox]').forEach(function(b){ b.onclick=function(){ try{ localStorage.setItem('todo-x-'+b.getAttribute('data-todox'), todayISO()); }catch(e){} TODO_SIG=''; renderTodoBanner(); }; });
     el.querySelectorAll('[data-todo]').forEach(function(b){ b.onclick=function(){ var a=b.getAttribute('data-todo'), v=b.getAttribute('data-v')||'';
