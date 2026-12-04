@@ -1840,6 +1840,11 @@
   .todo-act{min-height:40px;min-width:96px;padding:0 14px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--g-r-pill);font-family:var(--font);font-weight:700;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid var(--g-edge);color:#e8ecf5;}
   .todo-act.go{background:var(--g-primary,var(--teal));border-color:var(--g-teal-lt,var(--teal));color:#04110f;}
   .todo-act:disabled{opacity:.6;}
+  .todo-act.contact,.todo-act.done{min-width:168px;padding:0 18px;}   /* room for the full label (Chris 2026-12-04) */
+  .todo-act.contact{background:#e5484d;border-color:#ff8a8d;color:#fff;}
+  .todo-act.contact:hover{background:#ff5c61;border-color:#fff;}
+  .todo-act.done{background:#3fbf73;border-color:#8ff0b0;color:#04140a;}
+  .todo-act.done:hover{background:#4fd486;border-color:#fff;}
   .todo-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--g-edge);background:rgba(255,255,255,.06);color:#e8ecf5;font-size:20px;line-height:1;cursor:pointer;}
   .todo-dots{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:6px;}
   .todo-dot{width:6px;height:6px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.3);cursor:pointer;}
@@ -4469,8 +4474,8 @@
     if(sig===TODO_SIG && el.innerHTML) return; TODO_SIG=sig;
     if(TODO_IDX>=items.length) TODO_IDX=0;
     function btn(a){
-      if(a[0]==='text') return '<button type="button" class="todo-act" data-gv="'+esc(gvDigits(a[1]))+'" data-gvmsg="'+esc(a[2]||'')+'">Contact student</button>';
-      if(a[0]==='contacted') return '<button type="button" class="todo-act go" data-todo="contacted" data-v="'+esc(a[1])+'">Student contacted</button>';
+      if(a[0]==='text') return '<button type="button" class="todo-act contact" data-gv="'+esc(gvDigits(a[1]))+'" data-gvmsg="'+esc(a[2]||'')+'">Contact student</button>';
+      if(a[0]==='contacted') return '<button type="button" class="todo-act done" data-todo="contacted" data-v="'+esc(a[1])+'">Student contacted</button>';
       if(a[0]==='notify') return '<button type="button" class="todo-act go" data-todo="notify" data-v="'+esc(a[1])+'">Notify student</button>';
       if(a[0]==='tab') return '<button type="button" class="todo-act go" data-todo="tab" data-v="'+esc(a[1])+'">'+({recon:'Reconcile',requests:'Review',avail:'Wait List'}[a[1]]||'Open')+'</button>';
       return ''; }
