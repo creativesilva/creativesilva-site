@@ -4329,16 +4329,52 @@
       return isCam ? (c.kind!=='equipment' && c.camera && c.camera===rec.camera) : (c.kind==='equipment' && c.item && c.item===rec.item);
     });
   }
+  // The same unit still has an UNSETTLED reservation from an earlier day (never marked With Student), so we do not
+  // actually know where it is (Chris 2026-12-04, Cam 05: Thursday's student had it, Friday's was tapped by mistake).
+  function unitLoose(rec){
+    if(!rec) return [];
+    var isCam=rec.kind!=='equipment', t=todayISO();
+    return (DATA.checkouts||[]).filter(function(c){
+      if(c.id===rec.id || statusOf(c)!=='reserved' || !(c.out && c.out<t) || String(c.student_id)===String(rec.student_id)) return false;
+      return isCam ? (c.kind!=='equipment' && c.camera===rec.camera) : (c.kind==='equipment' && c.item===rec.item);
+    });
+  }
   function guardPickup(ids, proceed){
+    // Step 1: an earlier student's reservation on this unit was never settled. Ask who really has it before
+    // marking anyone With Student, so one camera can never be logged to two students.
+    var loose=[], lseen={};
+    (ids||[]).forEach(function(id){ var r=findRec(id); if(!r || statusOf(r)!=='reserved') return;
+      unitLoose(r).forEach(function(h){ if(!lseen[h.id]){ lseen[h.id]=1; loose.push({rec:r, holder:h}); } }); });
+    if(loose.length && !guardPickup._looseOk){
+      var x=loose[0], h=x.holder, unit=(h.kind==='equipment')?gearLabel(h.item):h.camera, hf=nameOf(h).split(',').pop().trim().split(' ')[0];
+      silvaChoice(unit+' was reserved to '+nameOf(h)+' on '+fmtDoWMD(h.out)+' and never marked With Student. Where is it right now?', [
+        {label:hf+' has it', value:'held', cls:'cancel'},
+        {label:'It is here', value:'here', cls:'ok'}]).then(function(v){
+          if(v==='held'){   // the earlier student has it: log that, and do not give it out
+            var its=resvItems(h).filter(function(it){ return statusOf(it)==='reserved'; }).map(function(it){ return it.id; });
+            camAPI('/api/camera/reconcile',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ids:its, action:'picked_up'})})
+              .then(function(){ return loadBoard(); }).then(reloadCal)
+              .then(function(){ silvaToast(unit+' is With Student for '+hf+'. Give '+nameOf(x.rec).split(',').pop().trim().split(' ')[0]+' a different one, or wait until it is Checked In.'); })
+              .catch(function(){ silvaToast('Could not update. Try again.'); });
+          } else if(v==='here'){   // it is back on the cart: settle the earlier one as Checked In, then continue
+            var its2=resvItems(h).filter(function(it){ return statusOf(it)==='reserved'; }).map(function(it){ return it.id; });
+            camAPI('/api/camera/reconcile',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ids:its2, action:'returned'})})
+              .then(function(){ return loadBoard(); })
+              .then(function(){ guardPickup._looseOk=true; try{ guardPickup(ids, proceed); } finally { guardPickup._looseOk=false; } })
+              .catch(function(){ silvaToast('Could not update. Try again.'); });
+          }
+        });
+      return;
+    }
     var hits=[], seen={};
     (ids||[]).forEach(function(id){ var r=findRec(id); if(!r || statusOf(r)!=='reserved') return;
       unitHolders(r).forEach(function(h){ if(!seen[h.id]){ seen[h.id]=1; hits.push({rec:r, holder:h}); } }); });
     if(!hits.length){ proceed(); return; }
     var lines=hits.map(function(x){ var h=x.holder, unit=(h.kind==='equipment')?gearLabel(h.item):h.camera;
-      return unit+' is still logged out to '+(h.student_name||'another student')+(h.due?' (due '+fmt(h.due)+')':'')+(h.pending?', marked missing':'')+'.'; });
-    silvaConfirm('Never checked in. '+lines.join(' ')+' Before it goes out again, make sure it is physically here in your hands, then check it in.',
-      {okLabel:(hits.length>1?'They are here: check in':'It is here: check it in'), cancelLabel:'Not here'}).then(function(ok){
-      if(!ok){ silvaToast('Pickup blocked. Find it and check it in first.'); return; }
+      return unit+' is With Student for '+(h.student_name||'another student')+(h.due?' (due '+fmt(h.due)+')':'')+(h.pending?', marked missing':'')+'.'; });
+    silvaConfirm('Not Checked In yet. '+lines.join(' ')+' Is it here on the cart?',
+      {okLabel:'It is here: Checked In', cancelLabel:'Student still has it'}).then(function(ok){
+      if(!ok){ silvaToast('Not given out. It stays With Student until it is Checked In.'); return; }
       Promise.all(hits.map(function(x){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:x.holder.id,status:'returned'})}); }))
         .then(function(){ return loadBoard(); })
         .then(function(){ silvaToast('Checked In. Now marking it With Student.'); proceed(); })
