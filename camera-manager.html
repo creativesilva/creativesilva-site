@@ -3640,7 +3640,7 @@
       if(!groups.length){ var em=mode==='out'?('Nothing to hand out '+(isT?'today':'that day')+'.'):('Nothing due back '+(isT?'today':'that day')+'.'); return '<div class="tb-grid"><div class="tb-empty">'+em+'</div></div>'; }
       return '<div class="tb-grid view-'+mode+'">'+groups.map(function(g){ var od=(mode==='in'&&g.items.some(isOverdue)); return '<div class="tb-bundle'+(od?' tb-od':'')+'">'+renderBundle(g.c,g.items,mode,true)+'</div>'; }).join('')+'</div>'; }
     var nOut=countLines(out,'out'), nIn=countLines(chk,'in'), nReq=pend.length;
-    var nOverdue=odCall.reduce(function(n,c){ return n+resvItems(c).filter(isOverdue).length; },0);   // Overdue tab count
+    var nOverdue=odCall.length;   // Overdue tab count = late RESERVATIONS (a camera + its tripod is 1, matching the 1 row shown; Chris 2026-12-04)
     var nCanceled=canceledInScope().length;                    // locked-day cancellations awaiting a "Notified"
     var _rc=reconResvs(), _rcx=reconClashes(), nRecon=_rc.length+_rcx.length;
     var view=(TBVIEW==='in'||TBVIEW==='overdue'||TBVIEW==='avail'||TBVIEW==='recon'||TBVIEW==='requests'||(TBVIEW==='canceled'&&nCanceled>0))?TBVIEW:'out';
