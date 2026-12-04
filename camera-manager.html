@@ -6523,7 +6523,9 @@
   // Seed edGearState from the units already on this checkout (linked by group, or sharing the reservation key).
   function eqInitGearState(c){
     edGearState={};
-    if(c.kind==='equipment') return;
+    if(c.kind==='equipment'){   // gear-only reservation: every piece in it, so the teacher can swap, drop, add, or add a camera (Chris 2026-12-04, Julio)
+      resvItems(c).forEach(function(e){ if(e.kind==='equipment' && statusOf(e)!=='returned') edGearState[e.item]={on:true,id:e.id}; });
+      return; }
     var camKey=(c.student_id&&c.out)?resvKey(c):null;
     equipRecs().forEach(function(e){ if(statusOf(e)==='returned') return;
       if(e.group===edId){ edGearState[e.item]={on:true,id:e.id}; }
@@ -6544,7 +6546,8 @@
   }
   function eqAvailCams(c){
     var out=document.getElementById('ed-out').value||c.out||'', due=document.getElementById('ed-due').value||c.due||'', gid=eqGid(c);
-    var free=viewCams().filter(function(cm){ if(cm===edSelCam) return true; if(isOOS(cm)) return false; return !spanConflicts(cm,'camera',out,due,gid).length; });
+    var pool=(DATA.cameras&&DATA.cameras.length)?DATA.cameras:viewCams();   // the teacher may lend ANY free camera, Mankin's included (Chris 2026-12-04)
+    var free=pool.filter(function(cm){ if(cm===edSelCam) return true; if(isOOS(cm)) return false; return !spanConflicts(cm,'camera',out,due,gid).length; });
     free.sort(function(a,b){ return (parseInt(eqNum(a),10)||0)-(parseInt(eqNum(b),10)||0); });
     return free;
   }
@@ -6594,13 +6597,6 @@
     var host=document.getElementById('ed-equip'); if(!host) return; edEqC=c;
     // Whole-card lock (Chris 2026-12-03): with the padlock closed the camera and gear are read-only too, not just the dates.
     var eqLocked=!edEditMode; host.classList.toggle('eq-locked', eqLocked); if(eqLocked) edAdding=false;
-    if(c.kind==='equipment'){                                   // gear-only reservation: EVERY piece in it, one row each (display only)
-      var _pcs=resvItems(c).filter(function(x){ return x.kind==='equipment' && statusOf(x)!=='returned'; }); if(!_pcs.length) _pcs=[c];
-      _pcs.sort(function(a,b){ return edTypeOrder((gearUnit(a.item)||{}).type)-edTypeOrder((gearUnit(b.item)||{}).type); });
-      host.innerHTML=_pcs.map(function(x){ var t0=(gearUnit(x.item)||{}).type, tl0=(gearTypes()[t0]&&gearTypes()[t0].label)||gearLabel(x.item);
-        return '<div class="eds-row"><span class="eds-rlab">'+esc(tl0)+'</span><span class="eds-rval"><b>'+esc(eqNum2(x.item))+'</b></span></div>'; }).join('');
-      return;
-    }
     var rows='<button type="button" class="eds-row" data-eqpick="camera"><span class="eds-rlab">Camera kit</span><span class="eds-rval">'+(edSelCam?('<b>'+esc(eqNum2(edSelCam))+'</b>'):'None')+'</span><span class="eds-chev">&#8250;</span></button>';
     var attached=[]; if(edGearState) Object.keys(edGearState).forEach(function(id){ if(edGearState[id]&&edGearState[id].on){ var u=gearUnit(id); if(u) attached.push({type:u.type,id:id}); } });
     attached.sort(function(a,b){ return edTypeOrder(a.type)-edTypeOrder(b.type); });
@@ -6770,12 +6766,27 @@
     var sid=document.getElementById('ed-sid').value.trim();
     var finalSid=sid||String(c.student_id||'');
     if(sid && sid!==String(c.student_id||'')) payload.student_id=sid;
+    var gearLead=(c.kind==='equipment'), newCamId='';
+    if(gearLead) delete payload.camera;   // a gear record never carries a camera
     (usePlan?edApplyPlan(usePlan):Promise.resolve())
       .then(function(){ return camAPI('/api/camera/update',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}); })
       .then(function(r){ if(r.ok) return null; return r.json().then(function(j){ throw new Error((j&&j.error)||'Could not save.'); }); })
-      .then(function(){ return applyGear(gear, pid, finalSid, out, due, status); })   // attach / detach gear, kept in sync with this checkout
+      .then(function(){   // gear-only + a camera picked: add the camera as the reservation's lead (the server folds the same-day gear under it)
+        if(!(gearLead && edSelCam)) return null;
+        var cp={student_id:finalSid, camera:edSelCam, out:out, due:due}; if(status==='out') cp.status='out';
+        return camAPI('/api/camera/checkout',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(cp)})
+          .then(function(r){ return r.json().then(function(j){ if(!r.ok||!j.ok) throw new Error((j&&j.error)||'Could not add the camera.'); newCamId=j.id||''; }); }); })
+      .then(function(){
+        var lead=pid;
+        if(gearLead){
+          if(newCamId) lead=newCamId;                                         // gear now hangs off the new camera
+          else if(gear && gear[c.item] && !gear[c.item].on){                  // the lead piece was dropped: the next piece leads
+            var nx=Object.keys(gear).filter(function(k){ return gear[k].on && gear[k].id; })[0]; lead=nx?gear[nx].id:pid; }
+        }
+        return applyGear(gear, lead, finalSid, out, due, status);
+      })   // attach / detach gear, kept in sync with this checkout
       .then(function(){ return loadBoard(); }).then(reloadCal)
-      .then(function(){ edSaving=false; silvaToast('Reservation updated.'); if(close){ closeEdit(); } else if(edId){ if(findRec(edId)) openEditCheckout(edId); else { edEditMode=false; renderDateEdit(); } } })   // confirm the save, then stay open and refresh in place, always LOCKED (Chris 2026-11-09)
+      .then(function(){ edSaving=false; silvaToast(newCamId?(edSelCam+' added. Reservation updated.'):'Reservation updated.'); if(newCamId) edId=newCamId; if(close){ closeEdit(); } else if(edId){ if(findRec(edId)) openEditCheckout(edId); else { edEditMode=false; renderDateEdit(); } } })   // confirm the save, then stay open and refresh in place, always LOCKED (Chris 2026-11-09)
       .catch(function(e){ if(edSaving){ edSaving=false; edEditMode=true; renderDateEdit(); } var msg=document.getElementById('ed-msg'); if(msg){ msg.className='mmsg err show'; msg.textContent=(e&&e.message)||'Could not save. Try again.'; } });
   }
   function saveEdit(){ edCommit(true); }
@@ -6902,7 +6913,8 @@
         ops.push(camAPI('/api/camera/checkout',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({kind:'equipment',item:key,group:pid,student_id:sid,out:out,due:due,status:status})}));
       } else if(g.on && g.id){
         // include group:pid so a kept/newly-detected gear unit is (re-)linked to this camera, repairing a broken link.
-        ops.push(camAPI('/api/camera/update',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:g.id,group:pid,out:out,due:due,status:status,student_id:sid})}));
+        // The lead piece of a gear-only reservation is never linked to itself (group stays empty).
+        ops.push(camAPI('/api/camera/update',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:g.id,group:(g.id===pid?'':pid),out:out,due:due,status:status,student_id:sid})}));
       } else if(!g.on && g.id){
         ops.push(camAPI('/api/camera/delete',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:g.id})}));
       }
