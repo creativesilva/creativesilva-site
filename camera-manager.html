@@ -1812,7 +1812,7 @@
     background:rgba(255,77,82,.22);box-shadow:inset 0 0 0 2px rgba(255,90,95,.85),0 0 22px rgba(255,77,82,.55);animation:tilNotifyPulse 1.4s ease-in-out infinite;}
   @keyframes tilNotifyPulse{0%,100%{opacity:.35;}50%{opacity:1;}}
   @media (prefers-reduced-motion:reduce){.til.til-notifyp::after{animation:none;opacity:.8;}}
-  .stf-txt{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:var(--g-r-pill);font-family:var(--font);font-weight:700;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#04110f;background:var(--g-primary,var(--teal));text-decoration:none;vertical-align:middle;}
+  .stf-txt{display:inline-block;margin-left:8px;padding:6px 12px;border:0;cursor:pointer;border-radius:var(--g-r-pill);font-family:var(--font);font-weight:700;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#04110f;background:var(--g-primary,var(--teal));text-decoration:none;vertical-align:middle;}
   @media (min-width:641px) and (max-width:1100px){ .tb-tg{flex-wrap:nowrap;white-space:nowrap;gap:5px;font-size:.74rem;letter-spacing:.03em;padding:11px 4px;} .tb-tg .tb-tgn{font-size:.62rem;padding:1px 6px;} }   /* six tabs on one line on an iPad (Chris 2026-12-04) */
   /* ===== To-Do banner (Chris 2026-12-04) ===== */
   .todo-bn{position:relative;margin:0 0 14px;border-radius:var(--g-r-lg);background:var(--g-glass);border:1px solid var(--g-edge);box-shadow:var(--g-spec);overflow:hidden;}
@@ -2047,6 +2047,7 @@
   .summary.cmctrl .cmctrl-refresh:hover img{filter:brightness(0);}
   /* Student Store launcher: the cart icon from the student store, a glass pill left of the refresh control */
   .summary.cmctrl .cmctrl-store{flex:0 0 auto;text-decoration:none;height:40px;min-height:0;padding:0 16px;margin:0;display:inline-flex;align-items:center;gap:9px;border-radius:var(--g-r-pill);background:var(--g-glass);border:1px solid var(--g-edge);color:var(--g-teal-lt);box-shadow:var(--g-spec);cursor:pointer;font-family:var(--g-font);font-size:.82rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1;white-space:nowrap;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);transition:background .15s,color .15s,border-color .15s;}
+  @media (min-width:641px){ .summary.cmctrl{flex-wrap:nowrap;} .cmctrl .cmctrl-search .stu-barin{min-width:0;} .summary.cmctrl > *{flex-shrink:0;} .summary.cmctrl .cmctrl-search{flex:1 1 auto;min-width:120px;} }   /* one control row on an iPad standing upright (Chris 2026-12-04) */
   .summary.cmctrl .cmctrl-store:hover{background:var(--g-primary);border-color:var(--g-teal-lt);color:#04110f;}
   .summary.cmctrl .cmctrl-store .cmstore-ic{display:inline-flex;}
   .summary.cmctrl .cmctrl-store svg{display:block;}
@@ -4431,8 +4432,10 @@
       var lead=late.filter(function(it){ return it.kind!=='equipment'; })[0]||late[0], f=stuBest(c)||{};
       var what=late.map(function(it){ return itemBig(it); }).join(' + ');
       var due=(lead.due<t)?('due '+fmtDoWMD(lead.due)):('due '+(fmtTime12(govTime(lead,'return_time'))||'today'));
+      var first=String(nameOf(c)||'').split(',').pop().trim().split(' ')[0]||'there';
+      var lmsg='Hi '+first+', this is Mr. Silva. '+what+' was '+due+'. Please bring it back to class as soon as you can. Thank you.';
       out.push({k:'late-'+c.id, tone:'late', tag:'Late', text:what+' · '+nameOf(c)+(c.period?(' P'+c.period):'')+' · '+due,
-        acts:[gvLink(f.sc)?['text',f.sc]:null, ['contacted', late.map(function(it){ return it.id; }).join(',')]].filter(Boolean)});
+        acts:[gvDigits(f.sc)?['text',f.sc,lmsg]:null, ['contacted', late.map(function(it){ return it.id; }).join(',')]].filter(Boolean)});
     });
     // camera handed to a wait-list student, not texted yet
     (DATA.checkouts||[]).forEach(function(c){ if(!isNotify(c) || !resvInScope(c)) return;
@@ -4457,8 +4460,7 @@
     if(sig===TODO_SIG && el.innerHTML) return; TODO_SIG=sig;
     if(TODO_IDX>=items.length) TODO_IDX=0;
     function btn(a){
-      if(a[0]==='text'){ var d=String(a[1]).replace(/\D/g,''); if(d.length===11) d=d.slice(1);
-        return '<a class="todo-act" href="https://voice.google.com/u/0/messages?itemId=t.%2B1'+d+'" target="_blank" rel="noopener">Text</a>'; }
+      if(a[0]==='text') return '<button type="button" class="todo-act" data-gv="'+esc(gvDigits(a[1]))+'" data-gvmsg="'+esc(a[2]||'')+'">Contact student</button>';
       if(a[0]==='contacted') return '<button type="button" class="todo-act go" data-todo="contacted" data-v="'+esc(a[1])+'">Student contacted</button>';
       if(a[0]==='notify') return '<button type="button" class="todo-act go" data-todo="notify" data-v="'+esc(a[1])+'">Notify student</button>';
       if(a[0]==='tab') return '<button type="button" class="todo-act go" data-todo="tab" data-v="'+esc(a[1])+'">'+({recon:'Reconcile',requests:'Review',avail:'Wait List'}[a[1]]||'Open')+'</button>';
@@ -4483,7 +4485,7 @@
       if(a==='notify'){ var p2=v.split('|'); notifyStudent(p2[0], p2[1]); return; }
       if(a==='contacted'){ b.disabled=true; b.textContent='Saving…';
         camAPI('/api/camera/notified',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ids:v.split(','), kind:'contacted'})})
-          .then(function(r){ if(!r.ok) throw new Error('x'); return loadBoard(); }).then(function(){ silvaToast('Marked contacted. It stays in Overdue until it is Checked In.'); })
+          .then(function(r){ if(!r.ok) throw new Error('x'); return loadBoard(); }).then(function(){ silvaToast('Student contacted. It stays in Overdue until it is Checked In.'); })
           .catch(function(){ b.disabled=false; b.textContent='Student contacted'; silvaToast('Could not save. Try again.'); }); }
     }; });
   }
@@ -4628,7 +4630,9 @@
     if(c0){   // a ready-to-paste text for Google Voice
       var first=String(nameOf(c0)||'').split(',').pop().trim().split(' ')[0]||'there';
       var msg='Hi '+first+', this is Mr. Silva. A camera opened up for you: '+itemBig(c0)+' for '+fmtDoWMD(c0.out)+'. Come pick it up during your class period. Reply if you can\'t make it.';
-      try{ navigator.clipboard.writeText(msg).then(function(){ silvaToast('Text copied. Tap Text by their cell, then paste.'); }); }catch(e){}
+      var _sc=(stuBest(c0)||{}).sc;
+      if(gvDigits(_sc)){ gvOpen(_sc, msg); }
+      else { try{ navigator.clipboard.writeText(msg).then(function(){ silvaToast('Text copied. No cell on file: check their profile.'); }); }catch(e){} }
     }
     camAPI('/api/camera/notified',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:id})})
       .then(function(){ var c=findRec(id); if(c) c.notify=false; _lastTBSig=null; renderTodayBoard(); }).catch(function(){});
@@ -5052,8 +5056,21 @@
   }
   // Text in Google Voice (Chris 2026-12-04): opens that number's thread on voice.google.com in a new tab.
   // Google Voice has no public link that starts a brand-new thread, so a first text lands on Messages.
-  function gvLink(num){ var d=String(num||'').replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1); if(d.length!==10) return '';
-    return ' <a class="stf-txt" href="https://voice.google.com/u/0/messages?itemId=t.%2B1'+d+'" target="_blank" rel="noopener" title="Text in Google Voice">Text</a>'; }
+  function gvDigits(num){ var d=String(num||'').replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1); return d.length===10?d:''; }
+  function gvLink(num){ var d=gvDigits(num); if(!d) return '';
+    return ' <button type="button" class="stf-txt" data-gv="'+d+'" title="Contact in Google Voice">Contact</button>'; }
+  // Contact student (Chris 2026-12-04): copy the ready text, then open the Google Voice APP on the iPad with the
+  // number; if the app does not open (a Mac, or no app), fall back to Google Voice on the web.
+  function gvOpen(num, msg){
+    var d=gvDigits(num); if(!d){ silvaToast('No student cell on file.'); return; }
+    if(msg){ try{ navigator.clipboard.writeText(msg); }catch(e){} }
+    var left=false; function gone(){ left=true; } document.addEventListener('visibilitychange', gone, {once:true}); window.addEventListener('pagehide', gone, {once:true});
+    var isTouch=('ontouchend' in document) && /iPad|iPhone|Macintosh/.test(navigator.userAgent);
+    if(isTouch){ window.location.href='googlevoice://text?number=%2B1'+d; }
+    setTimeout(function(){ if(!left && !document.hidden){ window.open('https://voice.google.com/u/0/messages?itemId=t.%2B1'+d, '_blank', 'noopener'); } }, isTouch?1400:0);
+    if(msg) silvaToast('Text copied. Paste it in Google Voice.');
+  }
+  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('[data-gv]'); if(!b) return; e.preventDefault(); e.stopPropagation(); gvOpen(b.getAttribute('data-gv'), b.getAttribute('data-gvmsg')||''); }, true);
   function contactLine(c){
     var bits=[];
     if(c.student_cell) bits.push('<b>Student:</b> '+esc(c.student_cell));
