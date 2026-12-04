@@ -4377,11 +4377,12 @@
       var when=(why==='return')?('Due '+fmtDoWMD(lead.due)):('Pickup '+fmtDoWMD(lead.out));
       var holder=(why==='pickup' && lead.kind!=='equipment')?camHolderNow(lead):null;   // someone else has this camera right now
       var acts=I.a.filter(function(a){ return !(holder && a[0]==='picked_up'); });
+      if(holder) acts=acts.map(function(a){ return [a[0],a[1],'ghost']; }).concat([['picked_up_fix','With Student ('+nameOf(c).split(',').pop().trim().split(' ')[0]+' has it, not '+nameOf(holder).split(',').pop().trim().split(' ')[0]+')','go']]);   // the other record is the mistake: one tap fixes both (Chris 2026-12-04, Cam 05)
       cards+='<div class="rc-card rc-'+why+'" data-resvopen="'+esc(c.id)+'"><div class="rc-top"><span class="rc-what">'+esc(itemBig(lead).toUpperCase())+'</span>'+
         (others.length?'<span class="til-kitn">+'+others.length+'</span>':'')+
         '<span class="rc-who">'+esc(nameOf(c))+(c.period?' <span class="til-per">P'+esc(c.period)+'</span>':'')+'</span><span class="rc-tag '+why+'">'+esc(I.t)+'</span></div>'+
         '<div class="rc-line">'+esc(when)+(others.length?(' &middot; with '+esc(others.join(', '))):'')+'</div>'+
-        (holder?'<div class="rc-hint">'+esc(itemBig(lead))+' is with '+esc(nameOf(holder))+' now, so '+esc(nameOf(c).split(',').pop().trim().split(' ')[0])+' is Checked In or a No-Show.</div>':'')+
+        (holder?'<div class="rc-hint">The system says '+esc(itemBig(lead))+' is With Student for '+esc(nameOf(holder))+'. If '+esc(nameOf(c).split(',').pop().trim().split(' ')[0])+' really has it, tap the last button: it fixes both.</div>':'')+
         '<div class="rc-q">'+esc(I.q)+'</div>'+
         '<div class="rc-acts'+(acts.length===3?' three':'')+'">'+acts.map(function(a){ return '<button type="button" class="rc-btn '+a[2]+'" data-rcact="'+a[0]+'" data-rcid="'+esc(c.id)+'">'+esc(a[1])+'</button>'; }).join('')+'</div></div>'; });
     return '<div class="rc-help">Loose ends from earlier days. Check the cart, then answer each one. Settled cards leave this tab.</div><div class="rc-list">'+cards+'</div>';
@@ -4391,6 +4392,15 @@
     if(act==='open'){ openReservation(id); return; }
     var its=resvItems(c).filter(function(it){ return !!reconReason(it); });
     if(act==='noshow'){ noShowFlow(its.filter(function(it){ return it.kind!=='equipment'; })[0]||its[0]); return; }
+    if(act==='picked_up_fix'){   // this student has the camera; the other "With Student" record was a mis-tap: put it back On Cart
+      var lead0=its.filter(function(it){ return it.kind!=='equipment'; })[0]||its[0], h=camHolderNow(lead0);
+      var back=h?resvItems(h).filter(function(x){ return statusOf(x)==='out'; }):[];
+      Promise.all(back.map(function(x){ return camAPI('/api/camera/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:x.id,status:'reserved'})}); }))
+        .then(function(){ return camAPI('/api/camera/reconcile',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ids:its.filter(function(it){ return reconReason(it)==='pickup'; }).map(function(it){ return it.id; }), action:'picked_up'})}); })
+        .then(function(r){ if(!r.ok) throw new Error('x'); return loadBoard(); }).then(reloadCal)
+        .then(function(){ silvaToast(nameOf(c).split(',').pop().trim().split(' ')[0]+' is With Student. '+(h?(nameOf(h).split(',').pop().trim().split(' ')[0]+' is back On Cart.'):'')); })
+        .catch(function(){ silvaToast('Could not update. Try again.'); });
+      return; }
     if(act==='expire'){
       silvaConfirm('Remove this old request? The student is not charged.', {okLabel:'Remove', cancelLabel:'Keep'}).then(function(ok){ if(!ok) return;
         Promise.all(its.map(function(x){ return camAPI('/api/camera/delete',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:x.id})}); }))
@@ -4441,9 +4451,10 @@
       var opts=[{label:'No-Show', value:'noshow', cls:'cancel'}];
       if(!holder) opts.push({label:'With Student', value:'picked_up', cls:'cancel'});
       opts.push({label:'Checked In', value:'returned_pk', cls:'ok'});
+      if(holder) opts.push({label:'With Student ('+nameOf(lead).split(',').pop().trim().split(' ')[0]+' has it)', value:'picked_up_fix', cls:'ok'});
       silvaChoice(itemBig(lead)+' · '+nameOf(lead)+' was never marked With Student on '+fmtDoWMD(lead.out)+'.'+(holder?(' '+nameOf(holder)+' has it now.'):'')+' What happened?', opts)
         .then(function(v){ if(v) reconAct(v, c0.id); });
-      setTimeout(function(){ var a=document.querySelector('.silva-choice-acts'); if(a && opts.length===3) a.classList.add('three'); },0);
+      setTimeout(function(){ var a=document.querySelector('.silva-choice-acts'); if(a && opts.length>=3) a.classList.add('three'); },0);
       return;
     }
     var who=nameOf(lead), what=itemBig(lead);
