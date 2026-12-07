@@ -2375,8 +2375,15 @@
     });
     h+='</div>';
     if(n<3){
-      h+='<button type="button" class="btn dice-roll" id="diceRoll"'+(DICE.busy?' disabled':'')+'>'+dT('Roll','Tirar')+' '+(n+1)+': '+esc(dL(DICE_CATS[n]))+'</button>'+
-         '<p class="dice-note">'+dT('Each roll is saved the moment you tap. Refreshing will not change it.','Cada tiro se guarda en cuanto lo tocas. Recargar no lo cambia.')+'</p>';
+      var cat=DICE_CATS[n];
+      h+='<div class="dice-tray"><div class="dice-tray-h">'+dT('Roll','Tiro')+' '+(n+1)+' · '+esc(dL(cat))+'</div>'+
+        '<div class="dice-legend">'+cat.opts.map(function(o,j){ return '<span><b>'+(2*j+1)+' or '+(2*j+2)+'</b>'+esc(dL(DICE_C[o]))+'</span>'; }).join('').replace(/ or /g, dT(' or ',' o '))+'</div>'+
+        '<div class="dice-stage"><div class="dice-toss" id="diceToss"><div class="cube" id="diceCube">'+
+          [1,2,3,4,5,6].map(function(f){ return '<div class="cube-f f'+f+'">'+diceSvg(f)+'</div>'; }).join('')+
+        '</div></div><div class="dice-shadow" id="diceShadow"></div></div>'+
+        '<div class="dice-result" id="diceResult" aria-live="polite"></div>'+
+        '<button type="button" class="btn dice-roll" id="diceRoll"'+(DICE.busy?' disabled':'')+'>'+dT('Throw the die','Lanza el dado')+'</button>'+
+        '<p class="dice-note">'+dT('Tap the die or the button. Each throw is saved the moment it lands. Refreshing will not change it.','Toca el dado o el botón. Cada tiro se guarda al caer. Recargar no lo cambia.')+'</p></div>';
     } else {
       h+='<div class="dice-list-h"><span>'+dT('My Capture List','Mi Lista de Capturas')+'</span><button type="button" class="btn ghost dice-save" id="diceSave">'+dT('Save to Photos','Guardar en Fotos')+'</button></div>'+
          '<p class="dice-note">'+dT('Manual mode. These are starting settings. Check the meter in the eyepiece and change ISO if you need to.','Modo manual. Son ajustes para empezar. Revisa el medidor en el visor y cambia el ISO si lo necesitas.')+'</p>';
@@ -2389,24 +2396,35 @@
     }
     b.innerHTML=h;
     var rb=document.getElementById('diceRoll'); if(rb) rb.onclick=diceRoll;
+    var dt=document.getElementById('diceToss'); if(dt) dt.onclick=diceRoll;
     var sv=document.getElementById('diceSave'); if(sv) sv.onclick=diceSaveImage;
   }
+  // Face shown toward the student for each die value (cube faces: 1 front, 6 back, 3 right, 4 left, 2 top, 5 bottom).
+  var DICE_FACE_ROT={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]};
   function diceRoll(){
     if(DICE.busy || !USER) return; var st=DICE.st||{}; var i=(st.rolls||[]).length; if(i>=3) return;
-    DICE.busy=true; var rb=document.getElementById('diceRoll'); if(rb) rb.disabled=true;
-    var face=document.getElementById('diceFace'+i), slot=document.querySelector('.dice-slot[data-slot="'+i+'"]'), opts=DICE_CATS[i].opts, k=0, t0=Date.now(), res=null, err=false;
-    if(slot) slot.classList.add('rolling');
-    var spin=setInterval(function(){ if(face) face.textContent=dL(DICE_C[opts[k++%opts.length]]); }, 90);
-    api('/api/camera/dice',{student_id:USER.id, action:'roll'}).then(function(j){ res=j; }).catch(function(){ err=true; });
-    (function land(){
-      if((res||err) && Date.now()-t0>1400){
-        clearInterval(spin); DICE.busy=false; if(slot) slot.classList.remove('rolling');
-        if(res && res.rolls){ DICE.st=res; renderDice(); var f=document.querySelector('.dice-slot[data-slot="'+i+'"]'); if(f){ f.classList.add('landed'); }
-          if(!acctEdit && document.getElementById('acctOv')) renderAccount(); }
-        else { toast(dT('Could not roll. Check your Wi-Fi and try again.','No se pudo tirar. Revisa tu Wi-Fi e intenta de nuevo.')); renderDice(); }
-        return; }
-      setTimeout(land,80);
-    })();
+    DICE.busy=true; var rb=document.getElementById('diceRoll'); if(rb){ rb.disabled=true; rb.textContent=dT('Rolling…','Tirando…'); }
+    var cube=document.getElementById('diceCube'), toss=document.getElementById('diceToss'), shadow=document.getElementById('diceShadow');
+    if(toss) toss.classList.add('ready');
+    api('/api/camera/dice',{student_id:USER.id, action:'roll'}).then(function(j){
+      if(!j || !j.rolls || j.rolls.length<=i){ throw new Error('no roll'); }
+      var r=j.rolls[i], die=r.die||({freeze:1,drag:3,pan:5,melt:1,sharp:3,dark:5,lines:1,frame:3,space:5}[r.concept]||1), rot=DICE_FACE_ROT[die];
+      var sx=360*(2+Math.floor(Math.random()*2)), sy=360*(3+Math.floor(Math.random()*2));
+      if(toss){ toss.classList.remove('ready'); void toss.offsetWidth; toss.classList.add('tossing'); }
+      if(shadow){ shadow.classList.remove('tossing'); void shadow.offsetWidth; shadow.classList.add('tossing'); }
+      if(cube){ cube.style.transition='none'; cube.style.transform='rotateX(-25deg) rotateY(30deg)'; void cube.offsetWidth;
+        cube.style.transition='transform 1.7s cubic-bezier(.18,.72,.22,1)'; cube.style.transform='rotateX('+(rot[0]+sx)+'deg) rotateY('+(rot[1]+sy)+'deg)'; }
+      setTimeout(function(){
+        var res=document.getElementById('diceResult');
+        if(res) res.innerHTML='<span class="dice-result-n">'+die+'</span>'+esc(dL(DICE_C[r.concept]));
+        var face=document.getElementById('diceFace'+i), slot=document.querySelector('.dice-slot[data-slot="'+i+'"]');
+        if(face) face.textContent=dL(DICE_C[r.concept]); if(slot){ slot.classList.add('done','landed'); slot.classList.remove('next'); }
+        setTimeout(function(){ DICE.busy=false; DICE.st=j; renderDice(); if(!acctEdit) renderAccount(); }, 1500);
+      }, 1750);
+    }).catch(function(){
+      DICE.busy=false; if(toss) toss.classList.remove('ready');
+      toast(dT('Could not roll. Check your Wi-Fi and try again.','No se pudo tirar. Revisa tu Wi-Fi e intenta de nuevo.')); renderDice();
+    });
   }
   function diceSaveImage(){
     var rolls=(DICE.st&&DICE.st.rolls)||[]; if(rolls.length<3) return;
