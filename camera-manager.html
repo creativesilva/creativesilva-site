@@ -2273,6 +2273,18 @@
   /* Frozen grid when the roll is locked. */
   .att-sheet.att-locked .att-box{pointer-events:none;}
   .att-sheet.att-locked .att-box:not(.on){opacity:.28;}
+  /* Blind Roll teacher list (2026-12-07): same panel as See Log. */
+  .att-dice-ic{font-size:1.15rem;line-height:1;}
+  .dice-adm{width:760px;}
+  .dice-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,3fr) 86px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--g-edge-soft);}
+  .dice-row-n{font-family:var(--font);font-weight:700;font-size:.9rem;color:#eafafa;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .dice-row-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+  .dice-chip{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:var(--g-r-pill);background:rgba(0,184,184,.14);border:1px solid rgba(0,184,184,.34);font-family:var(--font);font-weight:700;font-size:.74rem;color:#cdeafb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dice-chip b{display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;height:20px;border-radius:6px;background:#ffd166;color:#0b1630;font-size:.72rem;}
+  .dice-chip.empty{background:transparent;border-style:dashed;color:var(--g-muted);font-weight:600;}
+  .dice-reset{justify-content:center;width:86px;}
+  .dice-reset[disabled]{opacity:.35;cursor:default;}
+  @media (max-width:640px){ .dice-row{grid-template-columns:1fr 86px;} .dice-row-c{grid-column:1 / -1;grid-row:2;} }
   /* See Log report (portaled to body, floats above the full-screen hub + nav). */
   .att-logmodal{position:fixed;inset:0;z-index:135;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,12,12,.66);backdrop-filter:blur(8px) saturate(1.1);-webkit-backdrop-filter:blur(8px) saturate(1.1);opacity:0;transition:opacity .18s;}
   .att-logmodal.open{opacity:1;}
@@ -7461,6 +7473,7 @@
             : '<b>Period '+esc(period)+'</b> &middot; '+esc(meta.course)+' &middot; Room '+esc(meta.room)+'<span class="att-date">'+esc(fmt(attToday()))+'</span>')+'</div>'+
           '<div class="att-right">'+
             '<div class="att-tally"><span class="att-t-p">'+present+' present</span><span class="att-t-a">'+tally.A+' A</span><span class="att-t-t">'+tally.T+' T</span><span class="att-t-l">'+tally.L+' L</span></div>'+
+            (period==='04'?'<button type="button" class="att-logbtn att-dicebtn" data-attdice="1" aria-label="Blind Roll dice results"><span class="att-dice-ic" aria-hidden="true">&#9861;</span><span>Blind Roll</span></button>':'')+
             '<button type="button" class="att-logbtn" data-attlog="1" aria-label="See attendance log">'+attLogIcon()+'<span>See Log</span></button>'+
             (locked?(attLockedAt(period)?'<span class="att-lockstamp">Locked '+esc(attFmtTime(attLockedAt(period)))+'</span>':'<span class="att-lockstamp att-guard">Locked</span>'):'')+
             '<button type="button" class="att-lock'+(locked?' on':'')+'" data-attlock="1" role="switch" aria-checked="'+(locked?'true':'false')+'" aria-label="'+(locked?'Roll locked':'Lock roll')+'"><span class="att-lock-knob">'+attLockIcon(locked)+'</span></button>'+
@@ -7554,6 +7567,7 @@
     root.querySelectorAll('[data-attfs]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attToggleFullscreen(); }; });
     root.querySelectorAll('[data-attlock]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attToggleLock(ATT_PERIOD); }; });
     root.querySelectorAll('[data-attlog]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); attShowLog(ATT_PERIOD); }; });
+    root.querySelectorAll('[data-attdice]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); diceShowAdmin(); }; });
     attLoadPhotos(root);
     attBindLightbox();
     attBindFsScroll(root);
@@ -7708,6 +7722,38 @@
   // The report. Portaled to <body> so it floats above the full-screen hub + the site nav (pop-out rule:
   // header always visible, only the body scrolls). Period tabs + a date picker let Mr. Silva browse the whole
   // semester's history, not just today; the shell is built once and attRenderLog() fills it. (Chris 2026-12-01)
+  // ===== Blind Roll (Photo 2, Period 4): every student's 3 server-locked rolls + per-student reset =====
+  var DICE_NAMES={freeze:'Freeze It',drag:'Drag It',pan:'Pan It',melt:'Melt the Background',sharp:'Everything Sharp',dark:'Find the Dark',lines:'Leading Lines',frame:'Frame in a Frame',space:'Negative Space'};
+  function diceShowAdmin(){
+    var old=document.getElementById('diceAdmin'); if(old) old.remove();
+    var ov=document.createElement('div'); ov.className='att-logmodal'; ov.id='diceAdmin'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+    ov.innerHTML='<div class="att-logpanel dice-adm"><div class="att-loghead"><div class="att-logtitle"><div class="att-logtrow"><b>Blind Roll</b><span class="att-logheaddate">Period 04</span></div><span class="att-logsubt" id="diceAdmSub">Loading…</span></div><button type="button" class="att-logx" aria-label="Close">&times;</button></div><div class="att-logbody" id="diceAdmBody"></div></div>';
+    document.body.appendChild(ov);
+    function done(){ document.removeEventListener('keydown', key); ov.remove(); }
+    function key(e){ if(e.key==='Escape') done(); }
+    ov.addEventListener('click', function(e){ if(e.target===ov) done(); }); ov.querySelector('.att-logx').onclick=done; document.addEventListener('keydown', key);
+    requestAnimationFrame(function(){ ov.classList.add('open'); });
+    diceAdminLoad();
+  }
+  function diceAdminLoad(){
+    var body=document.getElementById('diceAdmBody'), sub=document.getElementById('diceAdmSub'); if(!body) return;
+    camAPI('/api/camera/dice_admin',{method:'POST', body:JSON.stringify({action:'list'})}).then(function(r){ return r.json(); }).then(function(j){
+      var L=(j&&j.students)||[], done=L.filter(function(x){ return (x.rolls||[]).length>=3; }).length, part=L.filter(function(x){ var n=(x.rolls||[]).length; return n>0&&n<3; }).length;
+      if(sub) sub.textContent=done+' of '+L.length+' done'+(part?(' · '+part+' partway'):'')+' · 3 rolls each, locked on the server';
+      body.innerHTML=L.map(function(st){
+        var R=st.rolls||[], chips=[0,1,2].map(function(i){ var r=R[i]; return r?'<span class="dice-chip">'+(r.die?'<b>'+r.die+'</b>':'')+esc(DICE_NAMES[r.concept]||r.concept)+'</span>':'<span class="dice-chip empty">Not rolled</span>'; }).join('');
+        return '<div class="dice-row"><div class="dice-row-n">'+esc(st.first)+' '+esc(st.last)+'</div><div class="dice-row-c">'+chips+'</div>'+
+          '<button type="button" class="att-logbtn dice-reset" data-dreset="'+esc(st.sid)+'"'+(R.length?'':' disabled')+'>Reset</button></div>';
+      }).join('') || '<div class="att-logstatus">No Period 4 students found.</div>';
+      body.querySelectorAll('[data-dreset]').forEach(function(b){ b.onclick=function(){
+        var sid=b.getAttribute('data-dreset'), nm=b.parentNode.querySelector('.dice-row-n').textContent;
+        silvaConfirm('Reset Blind Roll for '+nm+'? Their 3 rolls are cleared and they roll again.', {okLabel:'Reset', danger:true}).then(function(ok){ if(!ok) return;
+          camAPI('/api/camera/dice_admin',{method:'POST', body:JSON.stringify({action:'reset', student_id:sid})}).then(function(){ diceAdminLoad(); }).catch(function(){ silvaConfirm('Reset failed. Check the connection and try again.',{okLabel:'OK'}); });
+        });
+      }; });
+    }).catch(function(){ if(sub) sub.textContent='Could not load. Check the connection.'; });
+  }
+
   function attShowLog(period, date){
     attCloseLog();
     ATT_LOG_PERIOD=period; ATT_LOG_DATE=date||attToday();
