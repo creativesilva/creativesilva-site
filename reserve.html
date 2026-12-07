@@ -2700,7 +2700,7 @@
     if(window.RW_WELCOME && _wd!==USER.id) setTimeout(function(){ var n=0; (function w(){ if(document.querySelector('.sov.open')){ if(++n<60) setTimeout(w,1000); return; } rwWelcome(null); })(); }, 1200);
     else setTimeout(rwCheck, 1500); }   // returning signed-in student: status screen once per visit (or the new-level check)
   loadCal();
-  // Finals / winter break notice (Chris 2026-12-03): a banner on sign-in that changes nothing, swipes or taps away, and leaves by itself after 20 s.
+  // Finals / winter break notice (Chris 2026-12-03): a banner on sign-in that changes nothing, swipes or taps away, and fades by itself after 5 s.
   // Each closure: show the banner from `show` until `end`; `last` = last rental day. (Chris 2026-12-03: fall + spring finals)
   var CLOSURES=[
     {show:'2026-12-01', last:'2026-12-15', end:'2027-01-13', before:'Last day to rent equipment this semester: Tue, Dec 15. The store reopens Thu, Jan 14.', after:'The rental store is closed for finals and winter break. It reopens Thu, Jan 14.'},
@@ -2718,7 +2718,7 @@
     var x0=null; el.addEventListener('pointerdown',function(e){ x0=e.clientX; el.style.transition='none'; });
     el.addEventListener('pointermove',function(e){ if(x0===null) return; el.style.transform='translateX('+(e.clientX-x0)+'px)'; });
     el.addEventListener('pointerup',function(e){ if(x0===null) return; var dx=e.clientX-x0; x0=null; if(Math.abs(dx)>60) bye(dx>0?1:-1); else { el.style.transition='transform .2s'; el.style.transform=''; } });
-    setTimeout(function(){ bye(1); }, 20000);
+    setTimeout(function(){ bye(0); }, 5000);     // fades away on its own after 5 s (Chris 2026-12-07)
   }
   window.__closureBanner=closureBanner;
   if(USER) setTimeout(closureBanner, 900);
