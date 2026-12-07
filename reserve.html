@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=48" />
+<link rel="stylesheet" href="/css/store-glass.css?v=49" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -110,6 +110,7 @@
 <main class="wrap">
   <section class="products">
     <div class="prod-head"><span class="bar"></span><span id="prodHeadLabel">Popular Rentals</span></div>
+    <div class="lb-strip" id="lbStrip" hidden></div>
     <div class="prod-grid" id="prodGrid"></div>
   </section>
   <!-- Calendar view: a month with per-day free-camera counts. Tap an open day -> sign in -> pickup/return
@@ -349,6 +350,13 @@
 </div>
 
 <!-- Photo Walk Game (framework): rounds of server-locked dice rolls, then a Capture List. Content comes from the server's game JSON. Only reachable from the profile. -->
+<!-- Period leaderboard (Chris 2026-12-07): top 3 in your class + your own spot. Opens from the tile above Popular Rentals. -->
+<div class="sov" id="lbOv" aria-hidden="true">
+  <div class="sheet lb-sheet" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <button type="button" class="sheet-x" data-close="lbOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd" id="lbBody"></div>
+  </div>
+</div>
 <div class="sov" id="diceOv" aria-hidden="true">
   <div class="sheet dice-sheet" role="dialog" aria-modal="true" aria-labelledby="diceTitle">
     <button type="button" class="sheet-x" data-close="diceOv" aria-label="Close">&times;</button>
@@ -592,6 +600,12 @@
     'Two VIP rentals are already out. Try again tomorrow.':'Ya hay 2 rentas VIP fuera. Inténtalo mañana.',
     'You have %s':'Tienes %s','Turn off':'Quitar','See all':'Ver todo','VIP':'VIP',
     'Language':'Idioma','Pick equipment #':'Elige el # de equipo','Welcome back':'Bienvenido de nuevo',"Let's go":'¡Vamos!','Hi, %s!':'¡Hola, %s!',
+    'Leaderboard':'Tabla de líderes','Period %s Leaderboard':'Líderes del Periodo %s','Period %s':'Periodo %s','You are #%s':'Eres el #%s',
+    'Not on the board yet':'Aún no estás en la tabla','See the board':'Ver la tabla','Open spot':'Lugar libre','Your spot':'Tu lugar','#%s of %s':'#%s de %s',
+    'The top 3 renters in your class. Points come from on-time returns.':'Los 3 que más rentan en tu clase. Los puntos vienen de entregar a tiempo.',
+    'about %s on-time return':'más o menos %s entrega a tiempo','about %s on-time returns':'más o menos %s entregas a tiempo','Top medal reached':'Llegaste a la medalla más alta',
+    '%s points from the next spot up':'Te faltan %s puntos para subir un lugar','Every on-time return is +25 points. A no-show takes points away.':'Cada entrega a tiempo suma 25 puntos. Faltar a una recogida te quita puntos.',
+    'Tap to see the top 3':'Toca para ver los 3 mejores',
     'Your medals':'Tus medallas','%s of %s':'%s de %s','Tap a medal to spin it.':'Toca una medalla para girarla.',
     'Earned %s':'Ganada el %s','Your first medal':'Tu primera medalla','Locked':'Bloqueada','Reach %s points':'Llega a %s puntos',
     'Drag to spin':'Arrastra para girar','New level!':'¡Nuevo nivel!','You are a %s!':'¡Eres %s!','Close':'Cerrar',
@@ -1135,6 +1149,7 @@
     g.innerHTML=items.length?items.map(cardHtml).join(''):'<p class="noresults">'+t('Loading popular rentals…')+'</p>';
     wireCards(g);
     document.querySelectorAll('.catn').forEach(function(x){ x.classList.remove('active'); });
+    if(typeof lbStrip==='function') lbStrip();
   }
 
   // ===== signed-in student + equipment bag state =====
@@ -1281,6 +1296,7 @@
     var g=document.getElementById('prodGrid');
     g.innerHTML=c.items.filter(function(it){ return it.img; }).map(cardHtml).join('');
     wireCards(g);
+    if(typeof lbStrip==='function') lbStrip();
   }
   // One section at a time: re-render whichever view is active (search > popular/category).
   function renderView(){ var si=document.getElementById('searchIn');
@@ -1802,7 +1818,7 @@
   }
   document.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=function(){ close(b.getAttribute('data-close')); }; });
   // Tapping the dimmed backdrop closes a sheet. Not the sign-in gate: signing in is required (Chris 2026-11-05).
-  ['holdOv','gearOv','bagOv','planOv','hoursOv','infoOv','detailOv','rcptOv','passOv','chgOv','pickerOv','acctOv','medalOv'].forEach(function(id){ var o=document.getElementById(id); o.addEventListener('click', function(e){ if(e.target===o) close(id); }); });
+  ['holdOv','gearOv','bagOv','planOv','hoursOv','infoOv','detailOv','rcptOv','passOv','chgOv','pickerOv','acctOv','medalOv','lbOv'].forEach(function(id){ var o=document.getElementById(id); o.addEventListener('click', function(e){ if(e.target===o) close(id); }); });
   function toast(msg){ var t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); },2800); }
   function pulseDates(){ var d=document.querySelector('.datebar'); if(!d) return; d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash'); }
 
@@ -1993,6 +2009,7 @@
     }
     // Rewards rosters land on their profile first (medal, level, points), then close it and go rent (Chris 2026-12-02).
     setTimeout(closureBanner, 600);
+    lbStart();
     if(rwEligible()){ close('signinOv'); openAccount(); }
     else { walkAfterAuth('signinOv', 'You are signed in. Now pick your dates.'); }   // close the sheet + walk them to the next step
   }
@@ -2544,6 +2561,93 @@
     },'image/png');
   }
 
+  // ===== PERIOD LEADERBOARD (Chris 2026-12-07): one board per class (teacher + period). Students see the top 3
+  // (first name + last initial) and their OWN spot only. A small pop-up shows their medal and rank once per visit,
+  // then shrinks into the Leaderboard tile above Popular Rentals. Server: /api/camera/leaderboard. =====
+  var LB={sid:null, d:null};
+  function lbLevel(p){ var l=0; for(var i=0;i<RW_LEVELS.length;i++){ if(p>=RW_LEVELS[i].min) l=i; } return l; }
+  function lbLoad(force){
+    if(!USER || !rwEligible()){ LB={sid:null,d:null}; lbStrip(); return Promise.resolve(null); }
+    if(LB.sid!==USER.id) LB={sid:USER.id, d:null};
+    if(LB.d && !force) return Promise.resolve(LB.d);
+    var id=USER.id;
+    return api('/api/camera/leaderboard',{student_id:id}).then(function(j){
+      if(!USER || USER.id!==id) return null;
+      LB.d=(j && j.eligible) ? j : null; lbStrip();
+      if(document.getElementById('lbOv').classList.contains('open')) lbRender();
+      return LB.d;
+    }).catch(function(){ return null; });
+  }
+  function lbStrip(){
+    var el=document.getElementById('lbStrip'); if(!el) return;
+    var si=document.getElementById('searchIn'), d=LB.d;
+    if(!d || !USER || LB.sid!==USER.id || CURVIEW!=='popular' || (si && si.value.trim())){ el.hidden=true; return; }
+    var me=d.me||{}, L=RW_LEVELS[lbLevel(me.points||0)];
+    el.hidden=false;
+    el.innerHTML='<button type="button" class="lb-strip-b" id="lbOpen"><img class="lb-strip-m" src="'+rwImg(L.k)+'" alt="">'+
+      '<span class="lb-strip-tx"><span class="lb-strip-k">'+esc(tf('Period %s Leaderboard', d.period))+'</span>'+
+      '<span class="lb-strip-v">'+(me.rank?esc(tf('You are #%s', me.rank)):t('Not on the board yet'))+' &middot; '+(me.points||0)+' '+t('points')+'</span></span>'+
+      '<span class="lb-strip-go">'+t('See the board')+' <span aria-hidden="true">&rarr;</span></span></button>';
+    document.getElementById('lbOpen').onclick=openLb;
+  }
+  function openLb(){ lbRender(); open('lbOv'); var b=document.getElementById('lbBody'); if(b) b.scrollTop=0; lbLoad(true); }
+  function lbRender(){
+    var b=document.getElementById('lbBody'); if(!b) return; var d=LB.d;
+    if(!d){ b.innerHTML='<h2 id="lbTitle">'+t('Leaderboard')+'</h2><p class="dice-lead">'+t('Loading…')+'</p>'; return; }
+    var me=d.me||{}, lv=lbLevel(me.points||0), L=RW_LEVELS[lv], nx=RW_LEVELS[lv+1], top=d.top||[];
+    function pod(rank){
+      var x=top[rank-1];     // podium slot by place; tied students show the same # 
+      if(!x) return '<div class="lb-pod p'+rank+' empty"><span class="lb-pod-m"><span class="lb-q">?</span></span><span class="lb-rk">#'+rank+'</span><span class="lb-nm">'+t('Open spot')+'</span><span class="lb-pt">&nbsp;</span></div>';
+      var k=RW_LEVELS[lbLevel(x.points)];
+      return '<div class="lb-pod p'+rank+(x.me?' me':'')+'"><span class="lb-pod-m"><img src="'+rwImg(k.k)+'" alt="'+esc(k.n)+'"></span><span class="lb-rk">#'+x.rank+'</span>'+
+        '<span class="lb-nm">'+(x.me?t('You'):esc(x.name))+'</span><span class="lb-pt">'+x.points+' '+t('points')+'</span><span class="lb-lv">'+esc(k.n)+'</span></div>';
+    }
+    var pct = nx ? Math.max(4, Math.round(((me.points||0)-L.min)/(nx.min-L.min)*100)) : 100;
+    var need = nx ? nx.min-(me.points||0) : 0, rents = Math.ceil(need/RW_GOOD);
+    var h='<div class="dice-eyebrow">'+esc(tf('Period %s', d.period))+'</div><h2 id="lbTitle">'+t('Leaderboard')+'</h2>'+
+      '<p class="dice-lead">'+t('The top 3 renters in your class. Points come from on-time returns.')+'</p>'+
+      '<div class="lb-podium">'+pod(2)+pod(1)+pod(3)+'</div>'+
+      '<div class="lb-me"><img class="lb-me-m" src="'+rwImg(L.k)+'" alt=""><div class="lb-me-tx">'+
+        '<div class="lb-me-k">'+t('Your spot')+'</div>'+
+        '<div class="lb-me-r">'+(me.rank?esc(tf('#%s of %s', me.rank, d.size)):t('Not on the board yet'))+'</div>'+
+        '<div class="lb-me-p">'+(me.points||0)+' '+t('points')+' &middot; '+esc(L.n)+'</div></div></div>'+
+      '<div class="rw-bar lb-bar"><span style="width:'+pct+'%"></span></div>'+
+      '<div class="lb-next">'+(nx?esc(tf('%s points to %s', need, nx.n))+' &middot; '+esc(tf(rents===1?'about %s on-time return':'about %s on-time returns', rents)):t('Top medal reached'))+'</div>'+
+      (me.gap>0?'<div class="lb-gap">'+esc(tf('%s points from the next spot up', me.gap))+'</div>':'')+
+      '<p class="dice-note">'+t('Every on-time return is +25 points. A no-show takes points away.')+'</p>';
+    b.innerHTML=h;
+  }
+  // Once per visit: a small card with their medal and rank, then it shrinks into the tile.
+  function lbPeek(){
+    try{ if(sessionStorage.getItem('pv_lb_peek')===USER.id) return; }catch(e){}
+    var tries=0;
+    (function wait(){
+      if(!USER || !LB.d) return;
+      if(document.querySelector('.sov.open') || CURVIEW!=='popular'){ if(++tries<120) setTimeout(wait,1000); return; }
+      try{ sessionStorage.setItem('pv_lb_peek', USER.id); }catch(e){}
+      var d=LB.d, me=d.me||{}, L=RW_LEVELS[lbLevel(me.points||0)];
+      var el=document.createElement('button'); el.type='button'; el.className='lb-peek';
+      el.innerHTML='<img src="'+rwImg(L.k)+'" alt=""><span class="lb-peek-tx"><span class="lb-peek-k">'+esc(tf('Period %s Leaderboard', d.period))+'</span>'+
+        '<span class="lb-peek-v">'+(me.rank?esc(tf('You are #%s', me.rank)):t('Not on the board yet'))+'</span><span class="lb-peek-s">'+t('Tap to see the top 3')+'</span></span>';
+      document.body.appendChild(el); requestAnimationFrame(function(){ el.classList.add('in'); });
+      var done=false;
+      function shrink(){
+        if(done) return; done=true;
+        var s=document.getElementById('lbStrip'), r=s&&!s.hidden?s.getBoundingClientRect():null, e=el.getBoundingClientRect();
+        el.style.transition='transform .6s cubic-bezier(.5,0,.2,1), opacity .6s ease';
+        if(r && r.bottom>0 && r.top<innerHeight){
+          var sc=Math.min(1, r.height/e.height);
+          el.style.transform='translate('+((r.left+r.width/2)-(e.left+e.width/2))+'px,'+((r.top+r.height/2)-(e.top+e.height/2))+'px) scale('+sc+')';
+          el.style.opacity='0'; setTimeout(function(){ s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash'); },450);
+        } else { el.style.opacity='0'; el.style.transform='translateY(20px)'; }
+        setTimeout(function(){ el.remove(); },650);
+      }
+      el.onclick=function(){ done=true; el.remove(); openLb(); };
+      setTimeout(shrink, 4500);
+    })();
+  }
+  function lbStart(){ lbLoad(true).then(function(d){ if(d) lbPeek(); }); }
+
   function renderAccount(){
     var b=document.getElementById('acctBody'); if(!b||!USER) return;
     var per=String(USER.period||'').replace(/\D/g,''), teach=USER.teacher||TEACHER_NAME[USER.pool]||'';
@@ -2722,6 +2826,7 @@
   }
   window.__closureBanner=closureBanner;
   if(USER) setTimeout(closureBanner, 900);
+  if(USER) setTimeout(lbStart, 1200);
   // Signing in is REQUIRED (Chris 2026-11-05): the gate opens right away and stays until a student signs in.
   if(!USER) openSignin();
 })();
