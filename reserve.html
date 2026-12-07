@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=43" />
+<link rel="stylesheet" href="/css/store-glass.css?v=44" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -345,6 +345,14 @@
   <div class="sheet md-sheet" role="dialog" aria-modal="true" aria-labelledby="medalTitle">
     <button type="button" class="sheet-x" data-close="medalOv" aria-label="Close">&times;</button>
     <div class="sheet-bd" id="medalBody"></div>
+  </div>
+</div>
+
+<!-- Blind Roll dice game (Photo 2, Period 4, Dec 2026): 3 server-locked rolls, then a Capture List. Only reachable from the profile. -->
+<div class="sov" id="diceOv" aria-hidden="true">
+  <div class="sheet dice-sheet" role="dialog" aria-modal="true" aria-labelledby="diceTitle">
+    <button type="button" class="sheet-x" data-close="diceOv" aria-label="Close">&times;</button>
+    <div class="sheet-bd" id="diceBody"></div>
   </div>
 </div>
 
@@ -1785,7 +1793,7 @@
   // toast at 300); close clears it. (Chris 2026-10-28: fixes the modify-date picker hidden behind the bag.)
   function open(id){ var el=document.getElementById(id); el.classList.add('open'); el.style.zIndex=(200+document.querySelectorAll('.sov.open').length); syncScrollLock(); }
   function close(id){
-    if(id==='rewardsOv'){ var _ao=document.getElementById('acctOv'); if(_ao) _ao.classList.remove('under'); }   // bring the profile back
+    if(id==='rewardsOv' || id==='diceOv'){ var _ao=document.getElementById('acctOv'); if(_ao) _ao.classList.remove('under'); }   // bring the profile back
     if(id==='medalOv' && window.__rwAfter){ var _rwf=window.__rwAfter; window.__rwAfter=null; setTimeout(_rwf,180); }
     // Closing the bag mid-edit abandons the modify (restores the reservation as it was).
     if(id==='bagOv' && modifyMode){ exitModify(); BAG=[]; PICK={}; saveBag(); savePick(); updateBag(); rerender(); }
@@ -2285,6 +2293,155 @@
         .catch(function(){}); }
     return '<span class="acct-av acct-avi">'+esc(myInitials())+'</span>';
   }
+  // ===================== BLIND ROLL: "Capture List" dice game (Photo 2, Period 4, Dec 2026) =====================
+  // 3 rolls, one per category, decided and LOCKED on the server (/api/camera/dice). The browser only shows what
+  // the server says, so refreshing or a second device can never re-roll. Mr. Silva resets from the Equipment Manager.
+  var DICE={sid:null, st:null, busy:false};
+  var DICE_CATS=[
+    {k:'shutter', en:'Shutter', es:'Obturador', opts:['freeze','drag','pan']},
+    {k:'light',   en:'Aperture and Light', es:'Apertura y luz', opts:['melt','sharp','dark']},
+    {k:'compose', en:'Composition', es:'Composición', opts:['lines','frame','space']}
+  ];
+  var DICE_C={
+    freeze:{en:'Freeze It', es:'Congélalo', ss:'1/1000', f:'f/5.6', iso:'800',
+      tips:{en:['Find fast action: a jump, a run, a splash.','Press halfway to focus. Press all the way at the peak of the action.'],
+            es:['Busca acción rápida: un salto, una carrera, un chapuzón.','Presiona a medias para enfocar. Presiona completo en el mejor momento.']}},
+    drag:{en:'Drag It', es:'Arrástralo', ss:'1/15', f:'f/11', iso:'100',
+      tips:{en:['Hold very still. Tuck your elbows in or lean on a wall.','Find something moving past something still, like people walking by a wall.'],
+            es:['Quédate muy quieto. Pega los codos o recárgate en una pared.','Busca algo que se mueva junto a algo quieto, como gente pasando frente a una pared.']}},
+    pan:{en:'Pan It', es:'Barrido', ss:'1/30', f:'f/8', iso:'100',
+      tips:{en:['Pick a subject moving across your view, like a bike or a runner.','Turn your whole body with the subject. Keep turning after you press.'],
+            es:['Elige un sujeto que cruce frente a ti, como una bici o alguien corriendo.','Gira todo el cuerpo con el sujeto. Sigue girando después de presionar.']}},
+    melt:{en:'Melt the Background', es:'Desvanece el fondo', ss:'1/250', f:{en:'Lowest f/#', es:'f/# más bajo'}, iso:'200',
+      tips:{en:['Zoom all the way in and get close to your subject.','Keep the background far away from your subject.'],
+            es:['Usa todo el zoom y acércate a tu sujeto.','Deja el fondo muy lejos de tu sujeto.']}},
+    sharp:{en:'Everything Sharp', es:'Todo nítido', ss:'1/125', f:'f/11', iso:'400',
+      tips:{en:['Put something close in front and something far in back.','Focus about one third of the way into the scene.'],
+            es:['Pon algo cerca al frente y algo lejos al fondo.','Enfoca más o menos a un tercio de la escena.']}},
+    dark:{en:'Find the Dark', es:'Encuentra la sombra', ss:'1/500', f:'f/8', iso:'100',
+      tips:{en:['Look for bright light right next to deep shade.','Set your exposure for the bright part. Let the shadows go black.'],
+            es:['Busca luz fuerte justo al lado de sombra profunda.','Ajusta la exposición para la parte brillante. Deja que las sombras se vuelvan negras.']}},
+    lines:{en:'Leading Lines', es:'Líneas guía', ss:'1/250', f:'f/8', iso:'200',
+      tips:{en:['Use paths, rails, fences, or hallways that point into the frame.','Place your subject where the lines end.'],
+            es:['Usa caminos, barandales, cercas o pasillos que apunten hacia adentro.','Pon a tu sujeto donde terminan las líneas.']}},
+    frame:{en:'Frame in a Frame', es:'Marco dentro del marco', ss:'1/250', f:'f/8', iso:'200',
+      tips:{en:['Look through doors, windows, arches, or branches.','Keep the frame dark and your subject bright.'],
+            es:['Mira a través de puertas, ventanas, arcos o ramas.','Deja el marco oscuro y a tu sujeto con luz.']}},
+    space:{en:'Negative Space', es:'Espacio negativo', ss:'1/500', f:'f/8', iso:'100',
+      tips:{en:['Make your subject small. Leave lots of empty sky or wall.','Place your subject on a thirds line, not in the center.'],
+            es:['Haz a tu sujeto pequeño. Deja mucho cielo o pared vacía.','Pon a tu sujeto en una línea de tercios, no en el centro.']}}
+  };
+  function dL(o){ return (o && typeof o==='object') ? (o[LANG]||o.en) : o; }
+  function dT(en,es){ return LANG==='es'?es:en; }
+  function diceLoad(force){
+    if(!USER || USER.id==='teacher') return;
+    if(DICE.sid!==USER.id){ DICE={sid:USER.id, st:null, busy:false}; }
+    if(DICE.st && !force) return;
+    var want=USER.id;
+    api('/api/camera/dice',{student_id:want, action:'status'}).then(function(j){
+      if(!USER || USER.id!==want) return; var was=!!(DICE.st&&DICE.st.eligible); DICE.st=j||{eligible:false};
+      if(DICE.st.eligible && !was && !acctEdit && document.getElementById('acctOv').classList.contains('open')) renderAccount();
+      if(document.getElementById('diceOv').classList.contains('open')) renderDice();
+    }).catch(function(){});
+  }
+  function diceBannerHtml(){
+    if(!DICE.st || !DICE.st.eligible || DICE.sid!==(USER&&USER.id)) return '';
+    var n=(DICE.st.rolls||[]).length, left=3-n;
+    var sub = left>0 ? (left===3 ? dT('3 rolls. No second chance.','3 tiros. Sin segunda oportunidad.') : (left+' '+dT(left===1?'roll left':'rolls left', left===1?'tiro restante':'tiros restantes'))) : dT('Your Capture List is ready','Tu Lista de Capturas está lista');
+    return '<button type="button" class="dice-banner" id="diceOpen"><span class="dice-banner-ic" aria-hidden="true">'+diceSvg(left>0?5:6)+'</span>'+
+      '<span class="dice-banner-tx"><span class="dice-banner-l">'+dT('Blind Roll','Tiro a Ciegas')+'</span><span class="dice-banner-p">'+esc(sub)+'</span></span>'+
+      '<span class="dice-banner-go" aria-hidden="true">&rarr;</span></button>';
+  }
+  function diceSvg(n){
+    var P={1:[[50,50]],2:[[30,30],[70,70]],3:[[28,28],[50,50],[72,72]],4:[[30,30],[70,30],[30,70],[70,70]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[30,26],[70,26],[30,50],[70,50],[30,74],[70,74]]}[n]||[[50,50]];
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fff"/>'+P.map(function(c){ return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="8.5" fill="#0b1630"/>'; }).join('')+'</svg>';
+  }
+  function openDice(){ renderDice(); document.getElementById('acctOv').classList.add('under'); open('diceOv'); var bd=document.getElementById('diceBody'); if(bd) bd.scrollTop=0; diceLoad(true); }
+  function diceSetCard(cid){
+    var c=DICE_C[cid]; if(!c) return '';
+    return '<div class="dice-set"><span><b>M</b>'+dT('Mode','Modo')+'</span><span><b>'+esc(c.ss)+'</b>'+dT('Shutter','Obturador')+'</span><span><b'+(String(dL(c.f)).length>6?' class="sm"':'')+'>'+esc(dL(c.f))+'</b>'+dT('Aperture','Apertura')+'</span><span><b>'+esc(c.iso)+'</b>ISO</span></div>';
+  }
+  function renderDice(){
+    var b=document.getElementById('diceBody'); if(!b||!USER) return;
+    var st=DICE.st||{}, rolls=st.rolls||[], n=rolls.length;
+    var h='<div class="dice-eyebrow">'+dT('Photo 2 · Photo walk','Foto 2 · Caminata fotográfica')+'</div><h2 id="diceTitle">'+dT('Blind Roll','Tiro a Ciegas')+'</h2>';
+    if(!st.eligible){ b.innerHTML=h+'<p>'+dT('Loading…','Cargando…')+'</p>'; return; }
+    h+='<p class="dice-lead">'+dT('Roll 3 times. Each roll picks one concept. You capture 8 frames of each, 24 frames total. No second chance.','Tira 3 veces. Cada tiro elige un concepto. Capturas 8 fotos de cada uno, 24 en total. Sin segunda oportunidad.')+'</p>';
+    h+='<div class="dice-slots">';
+    DICE_CATS.forEach(function(cat,i){
+      var r=rolls[i], done=!!r, next=(i===n);
+      h+='<div class="dice-slot'+(done?' done':'')+(next?' next':'')+'" data-slot="'+i+'"><div class="dice-slot-k"><span class="dice-slot-n">'+dT('Roll','Tiro')+' '+(i+1)+'</span><span class="dice-slot-c">'+esc(dL(cat))+'</span></div>'+
+        '<div class="dice-face" id="diceFace'+i+'">'+(done?esc(dL(DICE_C[r.concept])):(next?'<span class="dice-q">'+diceSvg(i===0?1:(i===1?2:3))+'</span>':'<span class="dice-lock">'+dT('Locked','Bloqueado')+'</span>'))+'</div></div>';
+    });
+    h+='</div>';
+    if(n<3){
+      h+='<button type="button" class="btn dice-roll" id="diceRoll"'+(DICE.busy?' disabled':'')+'>'+dT('Roll','Tirar')+' '+(n+1)+': '+esc(dL(DICE_CATS[n]))+'</button>'+
+         '<p class="dice-note">'+dT('Each roll is saved the moment you tap. Refreshing will not change it.','Cada tiro se guarda en cuanto lo tocas. Recargar no lo cambia.')+'</p>';
+    } else {
+      h+='<div class="dice-list-h"><span>'+dT('My Capture List','Mi Lista de Capturas')+'</span><button type="button" class="btn ghost dice-save" id="diceSave">'+dT('Save to Photos','Guardar en Fotos')+'</button></div>'+
+         '<p class="dice-note">'+dT('Manual mode. These are starting settings. Check the meter in the eyepiece and change ISO if you need to.','Modo manual. Son ajustes para empezar. Revisa el medidor en el visor y cambia el ISO si lo necesitas.')+'</p>';
+      rolls.forEach(function(r,i){
+        var c=DICE_C[r.concept]; if(!c) return;
+        h+='<div class="dice-card"><div class="dice-card-top"><span class="dice-card-n">'+(i+1)+'</span><span class="dice-card-t">'+esc(dL(c))+'</span><span class="dice-card-f">'+dT('8 frames','8 fotos')+'</span></div>'+
+          '<div class="dice-card-cat">'+esc(dL(DICE_CATS[i]))+'</div>'+diceSetCard(r.concept)+
+          '<ul class="dice-tips">'+(c.tips[LANG]||c.tips.en).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>';
+      });
+    }
+    b.innerHTML=h;
+    var rb=document.getElementById('diceRoll'); if(rb) rb.onclick=diceRoll;
+    var sv=document.getElementById('diceSave'); if(sv) sv.onclick=diceSaveImage;
+  }
+  function diceRoll(){
+    if(DICE.busy || !USER) return; var st=DICE.st||{}; var i=(st.rolls||[]).length; if(i>=3) return;
+    DICE.busy=true; var rb=document.getElementById('diceRoll'); if(rb) rb.disabled=true;
+    var face=document.getElementById('diceFace'+i), slot=document.querySelector('.dice-slot[data-slot="'+i+'"]'), opts=DICE_CATS[i].opts, k=0, t0=Date.now(), res=null, err=false;
+    if(slot) slot.classList.add('rolling');
+    var spin=setInterval(function(){ if(face) face.textContent=dL(DICE_C[opts[k++%opts.length]]); }, 90);
+    api('/api/camera/dice',{student_id:USER.id, action:'roll'}).then(function(j){ res=j; }).catch(function(){ err=true; });
+    (function land(){
+      if((res||err) && Date.now()-t0>1400){
+        clearInterval(spin); DICE.busy=false; if(slot) slot.classList.remove('rolling');
+        if(res && res.rolls){ DICE.st=res; renderDice(); var f=document.querySelector('.dice-slot[data-slot="'+i+'"]'); if(f){ f.classList.add('landed'); }
+          if(!acctEdit && document.getElementById('acctOv')) renderAccount(); }
+        else { toast(dT('Could not roll. Check your Wi-Fi and try again.','No se pudo tirar. Revisa tu Wi-Fi e intenta de nuevo.')); renderDice(); }
+        return; }
+      setTimeout(land,80);
+    })();
+  }
+  function diceSaveImage(){
+    var rolls=(DICE.st&&DICE.st.rolls)||[]; if(rolls.length<3) return;
+    var W=1080, H=1920, cv=document.createElement('canvas'); cv.width=W; cv.height=H; var x=cv.getContext('2d');
+    var g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'#04101f'); g.addColorStop(.55,'#0a2a3a'); g.addColorStop(1,'#1d1450'); x.fillStyle=g; x.fillRect(0,0,W,H);
+    function txt(s,X,Y,size,col,wt,al){ x.font=(wt||'600')+' '+size+'px -apple-system, "Helvetica Neue", Arial, sans-serif'; x.fillStyle=col||'#fff'; x.textAlign=al||'left'; x.fillText(s,X,Y); }
+    function wrap(s,X,Y,maxW,size,col,lh){ x.font='500 '+size+'px -apple-system, "Helvetica Neue", Arial, sans-serif'; x.fillStyle=col; var w=s.split(' '), line='', y=Y; w.forEach(function(word){ var tst=line?line+' '+word:word; if(x.measureText(tst).width>maxW){ x.fillText(line,X,y); line=word; y+=lh; } else line=tst; }); if(line){ x.fillText(line,X,y); y+=lh; } return y; }
+    txt(dT('BLIND ROLL','TIRO A CIEGAS'),80,150,40,'#3ff0e0','700');
+    txt(dT('My Capture List','Mi Lista de Capturas'),80,230,76,'#fff','800');
+    txt(String(USER.label||USER.name||''),80,290,36,'rgba(255,255,255,.7)','500');
+    txt(dT('24 frames · Manual mode · No screen','24 fotos · Modo manual · Sin pantalla'),80,345,32,'rgba(255,255,255,.55)','500');
+    var y=410;
+    rolls.forEach(function(r,i){
+      var c=DICE_C[r.concept]; var top=y, boxH=440;
+      x.fillStyle='rgba(255,255,255,.07)'; x.strokeStyle='rgba(63,240,224,.45)'; x.lineWidth=3;
+      x.beginPath(); if(x.roundRect) x.roundRect(60,top,W-120,boxH,36); else x.rect(60,top,W-120,boxH); x.fill(); x.stroke();
+      txt(String(i+1),110,top+95,64,'#3ff0e0','800');
+      txt(dL(c),180,top+92,56,'#fff','800');
+      txt(dT('8 frames','8 fotos'),W-110,top+90,34,'#ffd166','700','right');
+      txt(dL(DICE_CATS[i]).toUpperCase(),180,top+140,28,'rgba(255,255,255,.55)','700');
+      var cells=[['M',dT('Mode','Modo')],[c.ss,dT('Shutter','Obturador')],[dL(c.f),dT('Aperture','Apertura')],[c.iso,'ISO']], cw=(W-220)/4;
+      cells.forEach(function(cl,j){ var cx=110+j*cw; txt(cl[0],cx,top+225,cl[0].length>8?30:44,'#fff','800'); txt(cl[1],cx,top+262,24,'rgba(255,255,255,.55)','600'); });
+      var ty=top+320; (c.tips[LANG]||c.tips.en).forEach(function(tp){ txt('•',110,ty,34,'#3ff0e0','800'); ty=wrap(tp,145,ty,W-260,32,'rgba(255,255,255,.9)',42); });
+      y=top+boxH+40;
+    });
+    txt('Pioneer Valley High School · Mr. Silva',W/2,H-70,28,'rgba(255,255,255,.45)','600','center');
+    cv.toBlob(function(blob){
+      if(!blob) return; var name='capture-list.png', file;
+      try{ file=new File([blob],name,{type:'image/png'}); }catch(e){ file=null; }
+      if(file && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file], title:dT('My Capture List','Mi Lista de Capturas')}).catch(function(){}); return; }
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+      toast(dT('Saved. Find it in your downloads or Photos.','Guardado. Búscalo en tus descargas o Fotos.'));
+    },'image/png');
+  }
+
   function renderAccount(){
     var b=document.getElementById('acctBody'); if(!b||!USER) return;
     var per=String(USER.period||'').replace(/\D/g,''), teach=USER.teacher||TEACHER_NAME[USER.pool]||'';
@@ -2294,6 +2451,7 @@
         '<div class="acct-hero">'+myAvatarHtml()+'<div class="acct-hero-txt"><div class="acct-name">'+esc(USER.name||USER.label||t('Student'))+'</div>'+
         (meta?'<div class="acct-meta">'+meta+'</div>':'')+'</div></div>'+
         rwSectionHtml()+
+        diceBannerHtml()+
         cardSectionHtml()+
         '<div class="acct-rows">'+
           acctRow(t('Student number'), USER.id)+
@@ -2307,6 +2465,8 @@
       document.getElementById('acctEditBtn').onclick=function(){ acctEdit=true; renderAccount(); };
       rwWire(b);
       var rwo=document.getElementById('rwOpen'); if(rwo) rwo.onclick=openRewards;
+      var dco=document.getElementById('diceOpen'); if(dco) dco.onclick=openDice;
+      diceLoad();
       document.getElementById('acctLogout').onclick=function(){ USER=null; saveUser(); refreshAccount(); close('acctOv'); rerender(); toast(t('Logged out.')); openSignin(); };   // back to the required sign-in gate
       b.querySelectorAll('[data-cx]').forEach(function(x){ x.onclick=function(){ confirmingCancel=x.getAttribute('data-cx'); renderAccount(); }; });
       b.querySelectorAll('[data-cxno]').forEach(function(x){ x.onclick=function(){ confirmingCancel=null; renderAccount(); }; });

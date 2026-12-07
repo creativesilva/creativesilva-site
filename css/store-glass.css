@@ -762,3 +762,50 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 .acct-hero-txt{min-width:0;}
 .acct-av{width:72px;height:72px;border-radius:50%;flex:0 0 auto;object-fit:cover;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 14px rgba(0,0,0,.35),0 0 0 2px rgba(0,184,184,.45);}
 .acct-avi{display:flex;align-items:center;justify-content:center;font-family:var(--font-head,inherit);font-weight:700;font-size:1.5rem;letter-spacing:.03em;color:#fff;background:linear-gradient(145deg,#0b6f78,#3b3f9e);}
+
+/* ===== Blind Roll dice game (2026-12-07) ===== */
+.dice-banner{display:grid;grid-template-columns:48px minmax(0,1fr) 18px;align-items:center;gap:12px;width:100%;margin:10px 0 4px;
+  padding:10px 14px;border-radius:var(--g-r-md);border:1px solid rgba(255,209,102,.4);cursor:pointer;text-align:left;color:#fff;font:inherit;
+  background:linear-gradient(100deg,rgba(123,92,255,.45),rgba(0,87,87,.35) 60%,rgba(255,209,102,.18));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 24px -14px rgba(255,209,102,.4);}
+.dice-banner:hover{border-color:#ffd166;}
+.dice-banner-ic{width:42px;height:42px;display:block;transform:rotate(-8deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));}
+.dice-banner-tx{display:flex;flex-direction:column;min-width:0;}
+.dice-banner-l{font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.82rem;color:#ffd166;}
+.dice-banner-p{font-size:.95rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dice-banner-go{color:#ffd166;font-size:1.1rem;}
+.dice-sheet{max-width:600px;}
+.dice-eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#3ff0e0;font-weight:700;margin-bottom:2px;}
+.dice-lead{color:rgba(255,255,255,.85);margin:6px 0 14px;}
+.dice-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px;}
+.dice-slot{border-radius:var(--g-r-md);border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0;}
+.dice-slot.next{border-color:rgba(255,209,102,.55);box-shadow:0 0 0 1px rgba(255,209,102,.25) inset;}
+.dice-slot.done{border-color:rgba(63,240,224,.5);background:rgba(0,116,116,.18);}
+.dice-slot-k{display:grid;grid-template-rows:auto 2.5em;align-content:start;gap:2px;font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;min-width:0;}
+.dice-slot-n{color:#ffd166;}
+.dice-slot-c{color:rgba(255,255,255,.65);line-height:1.25;letter-spacing:.02em;}
+.dice-face{height:76px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:1rem;line-height:1.15;color:#fff;
+  border-radius:14px;background:rgba(0,0,0,.25);padding:6px;}
+.dice-q{width:52px;height:52px;display:block;}
+.dice-lock{font-size:.8rem;font-weight:600;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em;}
+.dice-slot.rolling .dice-face{animation:diceShake .18s linear infinite;color:#ffd166;}
+.dice-slot.landed .dice-face{animation:diceLand .5s ease-out;}
+@keyframes diceShake{0%{transform:rotate(-4deg) scale(1.02);}50%{transform:rotate(4deg) scale(.98);}100%{transform:rotate(-4deg) scale(1.02);}}
+@keyframes diceLand{0%{transform:scale(1.25);box-shadow:0 0 0 0 rgba(63,240,224,.7);}100%{transform:scale(1);box-shadow:0 0 0 14px rgba(63,240,224,0);}}
+.dice-roll{width:100%;height:48px;font-size:1rem;}
+.dice-note{font-size:.82rem;color:rgba(255,255,255,.6);margin:8px 0 12px;}
+.dice-list-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 0;}
+.dice-list-h span{font-weight:800;font-size:1.15rem;}
+.dice-save{height:42px;padding:0 16px;}
+.dice-card{border-radius:var(--g-r-md);border:1px solid rgba(63,240,224,.35);background:rgba(255,255,255,.05);padding:12px 14px;margin:0 0 10px;}
+.dice-card-top{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;}
+.dice-card-n{font-weight:800;color:#3ff0e0;font-size:1.3rem;}
+.dice-card-t{font-weight:800;font-size:1.08rem;}
+.dice-card-f{font-weight:700;color:#ffd166;font-size:.85rem;}
+.dice-card-cat{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);font-weight:700;margin:2px 0 8px 38px;}
+.dice-set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px;}
+.dice-set span{display:flex;flex-direction:column;align-items:center;justify-content:center;height:58px;border-radius:12px;background:rgba(0,0,0,.25);font-size:.7rem;color:rgba(255,255,255,.6);text-align:center;}
+.dice-set b{font-size:.95rem;color:#fff;line-height:1.1;}
+.dice-set b.sm{font-size:.74rem;}
+.dice-tips{margin:0;padding-left:18px;}
+.dice-tips li{margin:3px 0;color:rgba(255,255,255,.9);font-size:.92rem;}
+@media (max-width:420px){ .dice-face{height:68px;font-size:.8rem;padding:4px;} .dice-slot{padding:8px;} .dice-slot-k{font-size:.58rem;} .dice-set span{height:52px;} }
