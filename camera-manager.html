@@ -2621,6 +2621,8 @@
       <input type="date" id="rout" />
       <label for="rdue">Due back</label>
       <input type="date" id="rdue" />
+      <label for="rret">Return by</label>
+      <div id="rret"></div>
       <div class="mconf" id="res-conf"></div>
       <label class="chk"><input type="checkbox" id="rpick" checked /> <span>Student is taking it now (mark Picked Up). Uncheck to leave it On Cart.</span></label>
       <button class="go" id="rgo">Reserve this camera</button>
@@ -7221,6 +7223,30 @@
     return { value:function(){ return cur; } };
   }
   var resMode='camera', resGearId='';
+  // Return windows for the Reserve window (Chris 2026-12-07): same windows the store uses, from the due day's bell
+  // schedule, so Overdue and the reminders know when it is due back. Saved as return_label + return_time.
+  var rretDD=null, RRET=[];
+  function resReturnOpts(iso){
+    var b=[]; try{ if(typeof getScheduleBlocks==='function') b=getScheduleBlocks(iso)||[]; }catch(e){}
+    function f(re){ for(var i=0;i<b.length;i++){ if(re.test(b[i].l)) return i; } return -1; }
+    function m15(t){ var p=String(t).split(':'), m=(+p[0])*60+(+p[1])-15; if(m<0) m=0; return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2); }
+    var out=[], i=f(/1ST PERIOD/i);
+    if(i>=0){ out.push({label:'Before 1st period', s:m15(b[i].s)}); var nx=b[i+1]; if(nx && /PASSING/i.test(nx.l)) out.push({label:'Between 1st & 2nd', s:nx.s}); }
+    i=f(/NUTRITION/i); if(i>=0) out.push({label:'Nutrition', s:b[i].s});
+    i=f(/LUNCH/i); if(i>=0) out.push({label:'Lunch', s:b[i].s});
+    i=f(/6TH PERIOD/i); if(i>=0) out.push({label:'After 6th period', s:b[i].e});
+    if(!out.length) out=[{label:'Before 1st period', s:'07:45'},{label:'Nutrition', s:'09:50'},{label:'Lunch', s:'12:30'},{label:'After 6th period', s:'14:50'}];
+    return out;
+  }
+  function resBuildReturn(){
+    var host=document.getElementById('rret'); if(!host) return;
+    var keep=rretDD?rretDD.value():'';
+    RRET=resReturnOpts(rdue.value||todayISO());
+    var items=RRET.map(function(o){ return {value:o.label, label:o.label+' · '+(typeof fmtTime12==='function'?fmtTime12(o.s):o.s)}; });
+    var cur=RRET.some(function(o){ return o.label===keep; })?keep:(RRET[0]?RRET[0].label:'');
+    rretDD=mkDropdown(host, items, cur, function(){});
+  }
+  function resReturnPick(){ var v=rretDD?rretDD.value():''; return RRET.filter(function(o){ return o.label===v; })[0]||null; }
   function openReserve(preCam){
     resMode='camera'; resGearId='';
     resmsg.className='mmsg'; rwho.className='who-line'; rwho.textContent=''; rsid.value=''; lastLookup='';
@@ -7236,7 +7262,8 @@
     rcam.innerHTML=''; rcamDD=mkDropdown(rcam, items, initial, resCheckConflicts);
     var _co=isSchoolDayISO(todayISO())?todayISO():nextSchoolDayISO(todayISO()); rout.value=_co; rdue.value=nextSchoolDayISO(_co); rpick.checked=true;
     mkDatePicker(rout); mkDatePicker(rdue);
-    rout.onchange=resCheckConflicts; rdue.onchange=resCheckConflicts;
+    rout.onchange=resCheckConflicts; rdue.onchange=function(){ resCheckConflicts(); resBuildReturn(); };
+    resBuildReturn();
     rgo.textContent='Reserve this camera';
     document.querySelector('#resmodal .mtitle').textContent='Reserve / check out';
     resCheckConflicts();
@@ -7265,7 +7292,7 @@
     rcam.innerHTML='<div class="res-fixedunit">'+esc(u.label)+'</div>'; rcamDD=null;
     var _co=isSchoolDayISO(todayISO())?todayISO():nextSchoolDayISO(todayISO()); rout.value=_co; rdue.value=nextSchoolDayISO(_co); rpick.checked=true;
     mkDatePicker(rout); mkDatePicker(rdue);
-    rout.onchange=resCheckConflicts; rdue.onchange=resCheckConflicts;
+    rout.onchange=resCheckConflicts; rdue.onchange=function(){ resCheckConflicts(); resBuildReturn(); }; resBuildReturn();
     rgo.textContent='Check out this unit';
     document.querySelector('#resmodal .mtitle').textContent='Check out equipment';
     resCheckConflicts();
@@ -7316,6 +7343,7 @@
     var payload=gearMode
       ? { student_id:rsid.value.trim(), kind:'equipment', item:resGearId, out:rout.value, due:rdue.value }
       : { student_id:rsid.value.trim(), camera:(rcamDD?rcamDD.value():''), out:rout.value, due:rdue.value };
+    var _rr=resReturnPick(); if(_rr){ payload.return_label=_rr.label; payload.return_time=_rr.s; }   // when it is due back that day
     if(rpick.checked) payload.status='out';
     var missing=gearMode ? (!payload.student_id||!payload.item||!payload.due) : (!payload.student_id||!payload.camera||!payload.due);
     if(missing){ resmsg.className='mmsg err show'; resmsg.textContent='Enter a student ID, a '+(gearMode?'unit':'camera')+', and a due date.'; return; }
