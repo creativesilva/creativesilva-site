@@ -1911,6 +1911,7 @@
   .wl-who .stulink{color:#fff;background:none;border:0;padding:0;font:600 .95rem/1.2 var(--body,system-ui);text-align:left;cursor:pointer;}
   .wl-top{display:flex;align-items:baseline;gap:6px;min-width:0;}
   .wl-sub{font-size:.74rem;color:var(--faint);margin-top:2px;}
+  .wl-give.wl-ask{background:transparent;border:1px dashed rgba(255,209,102,.6);color:#ffd166;}
   .wl-give{box-sizing:border-box;height:40px;min-width:118px;font-family:var(--font);font-weight:700;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;padding:0 12px;border-radius:var(--g-r-pill);background:var(--ok);border:1px solid #9df0bd;color:#04140a;cursor:pointer;}
   .wl-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--g-edge);background:rgba(255,255,255,.06);color:#e8ecf5;font-size:20px;line-height:1;cursor:pointer;}
   @media (max-width:640px){.wl-list{grid-template-columns:1fr;}}
@@ -3782,7 +3783,10 @@
     el.querySelectorAll('[data-tbview]').forEach(function(b){ b.onclick=function(){ var v=b.getAttribute('data-tbview'); if(v!==TBVIEW){ TBVIEW=v; _lastTBSig=null; renderTodayBoard(); } }; });
     el.querySelectorAll('[data-cancnotif]').forEach(function(b){ b.onclick=function(){ cancelNotified(b.getAttribute('data-cancnotif')); }; });
     el.querySelectorAll('[data-rcact]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); reconAct(b.getAttribute('data-rcact'), b.getAttribute('data-rcid')); }; });
-    el.querySelectorAll('[data-wlgive]').forEach(function(b){ b.onclick=function(){ wlGive(b.getAttribute('data-wlgive'), b.getAttribute('data-wlcam')); }; });
+    el.querySelectorAll('[data-wlgive]').forEach(function(b){ b.onclick=function(){
+      var wid=b.getAttribute('data-wlgive'), cam=b.getAttribute('data-wlcam');
+      if(b.getAttribute('data-wlp2')) silvaConfirm(cam+' is a Photo 2 camera. Lend it to this Photo 1 student?', {okLabel:'Lend '+cam}).then(function(ok){ if(ok) wlGive(wid, cam); });
+      else wlGive(wid, cam); }; });
     el.querySelectorAll('[data-wlrm]').forEach(function(b){ b.onclick=function(){ wlRemove(b.getAttribute('data-wlrm')); }; });
     var _smb=el.querySelector('[data-tbsimple]'); if(_smb) _smb.onclick=function(){ try{ sessionStorage.setItem('tbsimple', _smb.getAttribute('data-tbsimple')); }catch(e){} _lastTBSig=null; renderTodayBoard(); };
     el.querySelectorAll('[data-tbsort]').forEach(function(b){ b.onclick=function(){ var s=b.getAttribute('data-tbsort'); if(s!==TBSORT){ TBSORT=s; try{ sessionStorage.setItem('tbsort',s); }catch(e){} _lastTBSig=null; renderTodayBoard(); } }; });
@@ -4521,7 +4525,7 @@
     if(rc) out.push({k:'recon', tone:'recon', tag:'Reconcile', text:rc+' loose end'+(rc>1?'s':'')+' from earlier days to settle.', acts:[['tab','recon']]});
     var rq=pendingGroups().length;
     if(rq) out.push({k:'req', tone:'req', tag:'Requests', text:rq+' request'+(rq>1?'s':'')+' waiting for your OK.', acts:[['tab','requests']]});
-    var wl=waitlistFor(t), fc=freeCamsOn(t);
+    var wl=waitlistFor(t), fc=wlFreeOn(t);
     if(wl.length && fc.length) out.push({k:'wl', tone:'wait', tag:'Wait list', text:wl.length+' on the wait list and '+fc[0]+(fc.length>1?(' + '+(fc.length-1)+' more'):'')+' free.', acts:[['tab','avail']]});
     // info: last rental day coming up (two weeks out), dismissible for the day
     STORE_CLOSINGS.forEach(function(sc){ var days=Math.round((new Date(sc.last+'T00:00:00')-new Date(t+'T00:00:00'))/86400000);
@@ -4650,18 +4654,26 @@
     return viewCams().filter(function(cam){ var a=assetOf(cam); if(a&&a.oos) return false;
       return !(DATA.checkouts||[]).some(function(c){ return c.kind!=='equipment' && c.camera===cam && statusOf(c)!=='returned'
         && (c.out||'')<=day && day<=(c.due||c.out||''); }); }); }
+  // Wait list cameras (Chris 2026-12-07): only PHOTO cameras are ever offered. Photo 1 students get Cams 1-15; a
+  // Photo 2 camera (16-18) is offered to a Photo 1 student only as an "ask first" option with a confirm. Digital Arts
+  // cameras (19-21) are never offered here: they are emergency-only and need Ms. Mankin's OK.
+  function wlPhotoCams(){ var p=DATA.pools||{}, seen={}, out=[]; (p.silva||[]).concat(p.garcia||[]).forEach(function(c){ if(!seen[c]){ seen[c]=1; out.push(c); } }); return out; }
+  function wlFreeOn(day){ var ok=wlPhotoCams(); return freeCamsOn(day).filter(function(c){ return ok.indexOf(c)>=0; }); }
   function waitBodyHtml(line){
-    var free=freeCamsOn(SELDAY), isT=(SELDAY===todayISO());
+    var free=wlFreeOn(SELDAY), isT=(SELDAY===todayISO());
     var top='<div class="wl-free"><span class="wl-free-lab">'+(isT?'Free right now':'Free that day')+'</span>'+
-      (free.length?free.map(function(c){ return '<span class="wl-cam">'+esc(c)+'</span>'; }).join(''):'<span class="wl-none">No cameras free</span>')+'</div>';
+      (free.length?free.map(function(c){ return '<span class="wl-cam">'+esc(c)+(P2.indexOf(c)>=0?' &middot; P2':'')+'</span>'; }).join(''):'<span class="wl-none">No Photo cameras free</span>')+'</div>';
     if(!line.length) return top+'<div class="tb-grid"><div class="tb-empty">No one is on the wait list '+(isT?'today':'that day')+'.</div></div>';
     var rows=line.map(function(w,i){
       var r=(typeof stuBest==='function')?stuBest({student_id:w.student_id}):{};
       var cell=r&&r.sc?fmtPhone(r.sc):'';
       var tm=String(w.created||'').slice(11,16); if(tm){ var h=+tm.slice(0,2), m=tm.slice(3); tm=((h%12)||12)+':'+m+(h<12?' AM':' PM'); }
       var p2ok=(String(w.period||'').replace(/^0+/,'')==='4') || (DATA.p2_grants||[]).indexOf(String(w.student_id))>=0;
-      var fit=free.filter(function(c){ return p2ok || P2.indexOf(c)<0; });   // Photo 2 cameras only go to Photo 2 students
-      var give=fit.length?'<button type="button" class="wl-give" data-wlgive="'+esc(w.id)+'" data-wlcam="'+esc(fit[0])+'">Give '+esc(fit[0])+'</button>':'';
+      var own=(DATA.pools||{})[w.pool]||[];
+      var fit=free.filter(function(c){ return own.indexOf(c)>=0 && (p2ok || P2.indexOf(c)<0); });   // their own pool; Photo 1 never gets a P2 camera automatically
+      var ask=(!fit.length && !p2ok) ? free.filter(function(c){ return P2.indexOf(c)>=0; }) : [];       // Photo 1 with Cams 1-15 full: offer a P2 camera, ask first
+      var give=fit.length?'<button type="button" class="wl-give" data-wlgive="'+esc(w.id)+'" data-wlcam="'+esc(fit[0])+'">Give '+esc(fit[0])+'</button>'
+        :(ask.length?'<button type="button" class="wl-give wl-ask" data-wlgive="'+esc(w.id)+'" data-wlcam="'+esc(ask[0])+'" data-wlp2="1">Offer '+esc(ask[0])+' (P2)</button>':'');
       return '<div class="wl-row"><span class="wl-n">'+(i+1)+'</span>'+
         '<span class="wl-who"><span class="wl-top"><button type="button" class="stulink" data-stu="'+esc(w.student_id)+'">'+esc(wlName(w))+'</button>'+(w.period?' <span class="til-per">P'+esc(w.period)+'</span>':'')+'</span>'+
         '<span class="wl-sub">'+(cell?esc(cell)+' &middot; ':'')+'joined '+esc(tm||'')+'</span></span>'+give+
