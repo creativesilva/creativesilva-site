@@ -105,6 +105,10 @@ Chris's words: *"why don't you always audit to think of things like this, stream
 
 ---
 
+**Photo walk dice games (LOCKED 2026-12-07):** the reusable store game (3D physics die, sound, one second chance, Capture List) is documented in **`PHOTOWALK_GAME_FRAMEWORK.md`**. A new game is ONE JSON file in `pvhs-dashboard/games/` (see its `README.md`); do not hard-code game content in `reserve.html`.
+
+---
+
 ## Design Standard & Self-Audit (NON-NEGOTIABLE, applies to every visual/UI deliverable)
 
 Chris has had to correct the same quality lapses repeatedly. Do NOT make him be your QA. When you build or change anything visual (a dashboard, a card, a page, a tool), hold yourself to his bar and verify it against these shared goals BEFORE you say it is done. "I did something" is not the goal; meeting the standard is.

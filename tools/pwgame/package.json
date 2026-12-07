@@ -1,0 +1,15 @@
+{
+  "name": "pwgame-build",
+  "private": true,
+  "description": "Builds the Photo Walk Game engine (3D dice + sound) into /js/pwgame/. Run: npm install && npm run build",
+  "scripts": {
+    "build": "esbuild src/dice3d.js --bundle --minify --format=esm --target=es2020 --outfile=../../js/pwgame/dice3d.min.js && esbuild src/sfx.js --bundle --minify --format=esm --target=es2020 --outfile=../../js/pwgame/sfx.min.js && node copy-assets.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0",
+    "cannon-es": "^0.20.0",
+    "@3d-dice/dice-box-threejs": "0.0.12",
+    "canvas-confetti": "^1.9.3"
+  }
+}
