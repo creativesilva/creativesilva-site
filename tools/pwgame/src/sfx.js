@@ -30,16 +30,20 @@ export function createSfx(base) {
       const comp = ctx.createDynamicsCompressor(); out.connect(comp); comp.connect(ctx.destination);
       verb = makeVerb(); load();
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume();
+    // iPhone and iPad: playing a tiny silent sound inside the tap is what actually switches audio on
+    try { const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (e) {}
   }
   const ok = () => ctx && !muted;
   function sample(b, vol, rate) {
     if (!ok() || !b) return;
+    api.plays++;
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = rate || 1;
     g.gain.value = vol; s.connect(g); g.connect(out); s.start();
   }
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   function tone(freq, t, dur, vol, type, wet) {
+    api.plays++;
     const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(out); if (wet && verb) g.connect(verb); o.start(t); o.stop(t + dur + 0.05);
@@ -50,9 +54,11 @@ export function createSfx(base) {
     const s = ctx.createBufferSource(); s.buffer = b; return s;
   }
 
-  return {
+  const api = {
     unlock,
     get muted() { return muted; },
+    get running() { return !!ctx && ctx.state === 'running'; },
+    plays: 0,
     setMuted(m) {
       muted = !!m; try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) {}
       if (out) out.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.02);
@@ -82,4 +88,5 @@ export function createSfx(base) {
       tone(2637, t + 0.42, 0.9, 0.03, 'sine', true);
     },
   };
+  return api;
 }

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=45" />
+<link rel="stylesheet" href="/css/store-glass.css?v=46" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -2300,6 +2300,7 @@
   // game from that JSON: rounds scroller, 3D physics die (/js/pwgame/dice3d.min.js), sound (/js/pwgame/sfx.min.js),
   // one server-checked second chance, and the Capture List. Mr. Silva resets students in the Equipment Manager.
   var DICE={sid:null, st:null, busy:false, view:null, reroll:-1, stage:null, sfx:null, mods:null, hold:null};
+  window.__pwState=function(){ return DICE; };   // read-only peek for testing
   function dL(o){ return (o && typeof o==='object') ? (o[LANG]||o.en) : o; }
   function dT(en,es){ return LANG==='es'?es:en; }
   function pwG(){ return (DICE.st && DICE.st.game) || null; }
@@ -2311,6 +2312,7 @@
     var want=USER.id;
     api('/api/camera/dice',{student_id:want, action:'status'}).then(function(j){
       if(!USER || USER.id!==want || DICE.busy) return; var was=!!(DICE.st&&DICE.st.eligible); DICE.st=j||{eligible:false};
+      if(DICE.st.eligible) pwMods().catch(function(){});    // load the die + sound early so the first tap can switch sound on
       if(DICE.st.eligible && !was && !acctEdit && document.getElementById('acctOv').classList.contains('open')) renderAccount();
       if(document.getElementById('diceOv').classList.contains('open')) renderDice();
     }).catch(function(){});
@@ -2331,13 +2333,16 @@
   var SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>';
   function pwMods(){                     // lazy-load the 3D die + sound only when the game opens
     if(DICE.mods) return DICE.mods;
-    DICE.mods=Promise.all([import('/js/pwgame/dice3d.min.js?v=1'), import('/js/pwgame/sfx.min.js?v=1')]).then(function(m){
+    DICE.mods=Promise.all([import('/js/pwgame/dice3d.min.js?v=2'), import('/js/pwgame/sfx.min.js?v=2')]).then(function(m){
       if(!DICE.sfx) DICE.sfx=m[1].createSfx('/js/pwgame/sounds/'); return {dice:m[0]};
     });
     return DICE.mods;
   }
+  // Sound can only switch on inside a real tap. Any tap or key inside the game window switches it on.
+  function pwUnlock(){ if(DICE.sfx) DICE.sfx.unlock(); }
+  ['touchend','pointerup','click','keydown'].forEach(function(ev){ document.addEventListener(ev,function(){ var o=document.getElementById('diceOv'); if(o && o.classList.contains('open')) pwUnlock(); },true); });
   function pwDispose(){ if(DICE.stage){ try{ DICE.stage.dispose(); }catch(e){} DICE.stage=null; } }
-  function openDice(){ DICE.view=null; DICE.reroll=-1; renderDice(); document.getElementById('acctOv').classList.add('under'); open('diceOv'); var bd=document.getElementById('diceBody'); if(bd) bd.scrollTop=0; diceLoad(true); }
+  function openDice(){ pwUnlock(); DICE.view=null; DICE.reroll=-1; renderDice(); document.getElementById('acctOv').classList.add('under'); open('diceOv'); var bd=document.getElementById('diceBody'); if(bd) bd.scrollTop=0; diceLoad(true); }
   function diceSetCard(o){
     return '<div class="dice-set">'+(o.settings||[]).map(function(s){ var v=String(dL(s.v)); return '<span><b'+(v.length>6?' class="sm"':'')+'>'+esc(v)+'</b>'+esc(dL(s.k))+'</span>'; }).join('')+'</div>';
   }
@@ -2351,10 +2356,18 @@
       var cls='pw-roll'+(r?' done':'')+(i===cur?(DICE.reroll===i?' sel':' now'):'')+(can?' can':'');
       var v = r ? '<span class="pw-roll-v">'+esc(dL(o?o.name:''))+'</span>' : '<span class="pw-roll-v dim">'+(i===n?dT('Up next','Sigue'):dT('Locked','Bloqueado'))+'</span>';
       var foot = r ? '<span class="pw-roll-d" aria-hidden="true">'+diceSvg(r.die||1, c, (rnd.die&&rnd.die.pips)||'#fff')+'</span>'+
-        (r.reroll?'<span class="pw-roll-tag">'+dT('Second chance','Segunda oportunidad')+'</span>':(can?'<span class="pw-roll-tag">'+dT('Tap to throw again','Toca para repetir')+'</span>':'')) : '';
+        (r.reroll?'<span class="pw-roll-tag">'+dT('Second chance','Segunda oportunidad')+'</span>':(DICE.reroll===i?'<span class="pw-roll-tag">'+dT('Throwing again','Repitiendo')+'</span>':(can?'<span class="pw-roll-tag">'+dT('Tap to throw again','Toca para repetir')+'</span>':''))) : '';
       return '<button type="button" class="'+cls+'" data-pwr="'+i+'" style="--c:'+c+'"'+(can?'':' tabindex="-1"')+' aria-label="'+esc(dT('Roll','Tiro')+' '+(i+1))+'">'+
         '<span class="pw-roll-k">'+dT('Roll','Tiro')+' '+(i+1)+'</span><span class="pw-roll-c">'+esc(dL(rnd.label))+'</span>'+v+'<span class="pw-roll-f">'+foot+'</span></button>';
     }).join('');
+  }
+  function pwSecondHtml(){            // makes the one second chance impossible to miss
+    var g=pwG(), st=DICE.st||{}, allowed=+g.rerolls||0, left=st.rerolls_left||0, n=(st.rolls||[]).length;
+    if(!allowed || DICE.reroll>=0) return '';
+    if(left<=0) return '<div class="pw-sc used">'+dT('Second chance used.','Ya usaste tu segunda oportunidad.')+'</div>';
+    var tx = n ? dT('Second chance: '+left+' left. Tap any roll above to throw it again.','Segunda oportunidad: te queda '+left+'. Toca un tiro de arriba para repetirlo.')
+               : dT('You get '+left+' second chance. Use it on any roll you do not like.','Tienes '+left+' segunda oportunidad. Úsala en el tiro que no te guste.');
+    return '<div class="pw-sc"><span class="pw-sc-ic" aria-hidden="true">'+diceSvg(2,'#ffd166','#0b1630')+'</span><span>'+tx+'</span></div>';
   }
   function pwListHtml(reveal){
     var g=pwG(), st=DICE.st||{}, rolls=st.rolls||[];
@@ -2392,6 +2405,7 @@
       '<p class="dice-lead">'+esc(dL(g.lead))+'</p>';
     if(st.open===false && !allDone) h+='<p class="dice-note">'+dT('Rolling is closed right now. Ask Mr. Silva.','Los tiros están cerrados por ahora. Pregunta a Mr. Silva.')+'</p>';
     h+='<div class="pw-rolls" id="pwRolls">'+pwRollsHtml()+'</div><div class="pw-dots" id="pwDots">'+g.rounds.map(function(_,i){ return '<i'+(i===(cur<0?n-1:cur)?' class="on"':'')+'></i>'; }).join('')+'</div>';
+    h+=pwSecondHtml();
     if(cur>=0 && st.open!==false) h+=pwPlayHtml(cur);
     if(allDone && DICE.reroll<0 && DICE.view==null) h+=pwListHtml(DICE.reveal);
     DICE.reveal=false;
@@ -2415,9 +2429,10 @@
     if(cur<0 || !document.getElementById('pwPlay')) return;
     var rnd=g.rounds[cur], tray=document.getElementById('pwTray'), act=document.getElementById('pwAct');
     var col=(rnd.die&&rnd.die.body)||'#0fb5ae', pip=(rnd.die&&rnd.die.pips)||'#ffffff';
+    act.disabled=true;
     pwMods().then(function(m){
       if(!document.body.contains(tray)) return;
-      var ld=document.getElementById('pwLoad'); if(ld) ld.remove();
+      var ld=document.getElementById('pwLoad'); if(ld) ld.remove(); act.disabled=false;
       if(m.dice.webglOK()){
         DICE.stage=m.dice.createDiceStage(tray,{onImpact:function(v){ DICE.sfx.impact(v); if(v>5 && navigator.vibrate) navigator.vibrate(12); }, onRattle:function(){ DICE.sfx.rattle(); }});
         DICE.stage.idle(col,pip);
@@ -2425,7 +2440,7 @@
         var fb=document.createElement('div'); fb.className='pw-fall'; fb.id='pwFall'; fb.innerHTML=diceSvg(5,col,pip); tray.appendChild(fb);
       }
     }).catch(function(){ var ld=document.getElementById('pwLoad'); if(ld) ld.textContent=dT('Could not load the die. Check your connection.','No se pudo cargar el dado. Revisa tu conexión.'); });
-    function down(e){ if(e.button>0) return; e.preventDefault(); try{ (e.currentTarget).setPointerCapture(e.pointerId); }catch(x){} pwPress(cur); }
+    function down(e){ if(e.button>0 || act.disabled) return; e.preventDefault(); try{ (e.currentTarget).setPointerCapture(e.pointerId); }catch(x){} pwPress(cur); }
     function up(){ pwRelease(cur); }
     [tray,act].forEach(function(el){ el.addEventListener('pointerdown',down); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); });
     act.addEventListener('click',function(e){ if(e.detail===0){ pwPress(cur); setTimeout(function(){ pwRelease(cur); },600); } });   // keyboard
@@ -2436,7 +2451,7 @@
     var g=pwG(), re=DICE.reroll===i; if(!g) return;
     if(!re && i!==((DICE.st.rolls||[]).length)) return;     // this round is already thrown
     DICE.busy=true; DICE.hold={t:performance.now(), res:null, err:null, released:false, i:i};
-    pwMods().then(function(){ DICE.sfx.unlock(); });
+    pwUnlock();
     var act=document.getElementById('pwAct'), hint=document.getElementById('pwHint');
     if(act){ act.classList.add('hold'); act.textContent=dT('Shaking… let go to throw','Agitando… suelta para lanzar'); }
     if(hint) hint.style.opacity='0';
@@ -2447,7 +2462,7 @@
       if(!j || !j.ok || !j.rolls || !j.rolls[i]) throw new Error((j&&(j.error||(j.closed&&'closed')))||'fail');
       hold.res=j; pwMaybeThrow();
     }).catch(function(err){ hold.err=err; pwMaybeThrow(); });
-    hold.auto=setTimeout(function(){ pwRelease(i); },2400);      // a long hold throws on its own
+    hold.auto=setTimeout(function(){ pwRelease(i); },20000);     // safety only: the die shakes as long as they hold
   }
   function pwRelease(i){ var h=DICE.hold; if(!h || h.released || h.i!==i) return; h.released=true; clearTimeout(h.auto); var act=document.getElementById('pwAct'); if(act) act.classList.remove('hold'); setTimeout(pwMaybeThrow, Math.max(0, 450-(performance.now()-h.t))); }
   function pwMaybeThrow(){
@@ -2468,6 +2483,7 @@
       var res=document.getElementById('pwResult');
       if(res) res.innerHTML='<span class="pw-result-k">'+dT('You rolled a','Sacaste un')+' '+r.die+'</span><span class="pw-result-v">'+esc(dL(o?o.name:''))+'</span>';
       DICE.st=j; var wasRe=DICE.reroll===i; DICE.view=i;
+      var sco=document.querySelector('.pw-sc'); if(sco){ var tmp=document.createElement('div'); tmp.innerHTML=pwSecondHtml(); if(tmp.firstChild) sco.replaceWith(tmp.firstChild); else sco.remove(); }
       var sc=document.getElementById('pwRolls'); if(sc){ sc.innerHTML=pwRollsHtml(); var t=sc.querySelector('[data-pwr="'+i+'"]'); if(t) t.classList.add('pop'); sc.querySelectorAll('.pw-roll').forEach(function(x){ x.classList.remove('can'); }); }
       var tot=g.rounds.length, n=j.rolls.length, last=(n>=tot);
       setTimeout(function(){
@@ -2475,6 +2491,12 @@
         if(act){ act.disabled=false; act.textContent= last ? dT('See my Capture List','Ver mi Lista de Capturas') : (dT('Next: Roll','Sigue: Tiro')+' '+(n+1)); act.onpointerdown=null;
           var nact=act.cloneNode(true); act.parentNode.replaceChild(nact,act);
           nact.onclick=function(){ DICE.view=null; if(last){ DICE.reveal=true; renderDice(); pwFinale(wasRe); } else { renderDice(); var nb=document.getElementById('diceBody'); setTimeout(function(){ pwScrollTo(n,true); },30); } };
+          if((j.rerolls_left||0)>0 && !wasRe && j.open!==false){
+            var sc2=document.createElement('button'); sc2.type='button'; sc2.className='btn ghost pw-act2'; sc2.id='pwSecond';
+            sc2.textContent=dT('Use my second chance','Usar segunda oportunidad');
+            sc2.onclick=function(){ DICE.view=null; DICE.reroll=i; renderDice(); setTimeout(function(){ pwScrollTo(i,true); var p=document.getElementById('pwPlay'); if(p) p.scrollIntoView({behavior:'smooth',block:'nearest'}); },40); };
+            nact.parentNode.insertBefore(sc2, nact.nextSibling);
+          }
         }
         if(!acctEdit) renderAccount();
       }, 900);
