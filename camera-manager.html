@@ -1725,6 +1725,13 @@
   .stu-stat.warn{border-color:rgba(255,122,69,.32);background:rgba(255,122,69,.09);} .stu-stat.warn .n{color:#ffb28a;}
   .stu-stat .k{font-size:.52rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-top:6px;}
   .stu-hist{display:flex;flex-direction:column;gap:6px;}
+  .stu-hentry[data-stuopen]{cursor:pointer;border-radius:12px;transition:background .15s;}
+  .stu-hentry[data-stuopen]:hover{background:rgba(63,240,224,.08);}
+  .stu-hentry[data-stuopen] .stu-hrow::after{content:"\203A";margin-left:auto;padding-left:6px;font-size:1.1rem;color:var(--g-muted,rgba(255,255,255,.5));}
+  .stu-newres{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;margin:4px 0 14px;border-radius:var(--g-r-pill,999px);border:1px solid var(--g-teal-lt,#3ff0e0);
+    background:var(--g-primary,#00b8b8);color:#04110f;font-family:var(--font);font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;}
+  .stu-newres span{font-size:1.2rem;line-height:1;}
+  .stu-newres:hover{filter:brightness(1.08);}
   .stu-hentry{flex:0 0 auto;}   /* Chris 2026-12-03: rows were squeezed flat and unreadable */
   .stu-hrow .late{font-size:.56rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ff9d62;margin-left:6px;}
   .stu-hrow .ontime{font-size:.56rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#62e6a0;margin-left:6px;}
@@ -4043,6 +4050,7 @@
     var sub=['Student # '+esc(sid)]; if(ref.period) sub.push('Period '+esc(ref.period)); if(ref.teacher) sub.push(esc(ref.teacher)); if(ref.course) sub.push(esc(ref.course));
     var h='<div class="stu-hero">'+stuAvatarHtml(sid, ref, _rr)+'<div class="stu-sub">'+sub.join(' &middot; ')+'</div></div>';
     var _lb=leadsById()[sid]; if(_lb){ h+='<div class="stu-leadbadge">Class Lead &middot; '+esc(_lb.role)+' (Per '+esc(_lb.period)+')</div>'; }
+    h+='<button type="button" class="stu-newres" id="stuNewRes"><span aria-hidden="true">+</span> New reservation</button>';   // teacher: reserve ANY camera for this student (Chris 2026-12-07)
     // Effective contact = the newest record's fields, overlaid with any just-saved edit (STU_CONTACT),
     // so a save shows instantly even for a student with no reservation record to carry it.
     var _ov=STU_CONTACT[String(sid)]||{};
@@ -4111,7 +4119,7 @@
       var extra=items.length>1?(' <span class="muted">+'+(items.length-1)+'</span>'):'';
       var _mn=(o.note&&/missing|not returned|damage|lost/i.test(o.note))?o.note:'';
       var _mline=_mn?('<div class="stu-hmiss"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:5px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>'+esc(_mn)+'</div>'):'';
-      return '<div class="stu-hentry'+(_mn?' flagged':'')+'"><div class="stu-hrow"><span class="d">'+fmt(o.out)+' &rarr; '+fmt(o.due)+'</span><span>'+nm+extra+(o.vip?' <span class="vip-chip">VIP</span>':'')+'</span><span class="st '+st+'">'+({reserved:'On Cart',out:'With Student',returned:'Checked In'}[st]||st)+(st==='returned'&&o.returned_date?((String(o.returned_date)>String(o.due) || (String(o.returned_date)===String(o.due) && String(o.returned_at||'')>lunchEndOn(o.due)))?'<span class="late">Late</span>':'<span class="ontime">On time</span>'):'')+'</span></div>'+_mline+'</div>';
+      return '<div class="stu-hentry'+(_mn?' flagged':'')+'" data-stuopen="'+esc(o.id)+'" role="button" tabindex="0" title="Open this reservation"><div class="stu-hrow"><span class="d">'+fmt(o.out)+' &rarr; '+fmt(o.due)+'</span><span>'+nm+extra+(o.vip?' <span class="vip-chip">VIP</span>':'')+'</span><span class="st '+st+'">'+({reserved:'On Cart',out:'With Student',returned:'Checked In'}[st]||st)+(st==='returned'&&o.returned_date?((String(o.returned_date)>String(o.due) || (String(o.returned_date)===String(o.due) && String(o.returned_at||'')>lunchEndOn(o.due)))?'<span class="late">Late</span>':'<span class="ontime">On time</span>'):'')+'</span></div>'+_mline+'</div>';
     }).join('');
     h+='<div class="stu-sec"><div class="stu-sec-h">Reservation history ('+orders.length+')</div><div class="stu-hist">'+(rows||'<div class="cd-empty">No reservations on record yet.</div>')+'</div></div>';
     var b=document.getElementById('stuBody'); b.innerHTML=h;
@@ -4154,7 +4162,14 @@
           .catch(function(){ [].forEach.call(_bb,function(x){ x.disabled=false; }); silvaToast('Could not save. Try again.'); }); }); }; });
     b.querySelectorAll('[data-camdetail]').forEach(function(el){ el.onclick=function(ev){ ev.stopPropagation(); closeStudentProfile(); openCamDetail(el.getAttribute('data-camdetail')); }; });
     b.querySelectorAll('[data-geardetail]').forEach(function(el){ el.onclick=function(ev){ ev.stopPropagation(); closeStudentProfile(); openGearDetail(el.getAttribute('data-geardetail')); }; });
+    // Tap a reservation in the history -> the full reservation card (change dates, swap camera, cancel, check in).
+    // Closing that card comes back to this profile. (Chris 2026-12-07)
+    b.querySelectorAll('[data-stuopen]').forEach(function(el){ function go(){ var id=el.getAttribute('data-stuopen'); if(!findRec(id)) return; STU_BACK=sid; closeStudentProfile(); openReservation(id); }
+      el.onclick=go; el.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
+    var _nr=document.getElementById('stuNewRes'); if(_nr) _nr.onclick=function(){ STU_BACK=sid; closeStudentProfile(); openReserveFor(sid); };
   }
+  var STU_BACK=null;   // a profile to return to when the reservation card / new-reservation window closes
+  function stuBackNow(){ var s=STU_BACK; STU_BACK=null; if(s) setTimeout(function(){ openStudentProfile(s); }, 60); }
   // One delegated handler: a student name anywhere on the console opens that student's profile.
   document.addEventListener('click', function(e){ var el=e.target.closest('[data-stu]'); if(el){ e.preventDefault(); e.stopPropagation(); openStudentProfile(el.getAttribute('data-stu')); } });
   // ===== Student lookup: search any student number (or name on record) -> open that student's full profile =====
@@ -6756,7 +6771,7 @@
     if(cf) cf.onclick=confirmEqWheel;
     if(ov) ov.addEventListener('click',function(e){ if(e.target===ov) closeEqWheel(); });
   })();
-  function closeEdit(){ document.getElementById('editmodal').classList.remove('open'); edId=null; resvId=null; }
+  function closeEdit(){ document.getElementById('editmodal').classList.remove('open'); edId=null; resvId=null; if(typeof stuBackNow==='function') stuBackNow(); }
   (function(){
     var x=document.getElementById('ed-x'); if(x) x.onclick=closeEdit;
     var m=document.getElementById('editmodal'); if(m) m.addEventListener('click',function(e){ if(e.target===m) closeEdit(); });
@@ -7102,6 +7117,21 @@
     resCheckConflicts();
     resmodal.classList.add('open'); setTimeout(function(){ rsid.focus(); },50);
   }
+  // From a student profile: reserve ANY camera (1-21, including Photo 2 and Ms. Mankin's 19-21) for that student.
+  // The teacher has the final say; the date guard still blocks a real double booking. (Chris 2026-12-07)
+  function openReserveFor(sid){
+    openReserve();
+    var all=(DATA.cameras||[]).slice().sort(), mk=(DATA.pools||{}).mankin||[];
+    var out=rout.value, due=rdue.value;
+    var items=all.map(function(c){ var a=assetOf(c), tag=(P2.indexOf(c)>=0?' (Photo 2)':(mk.indexOf(c)>=0?' (Digital Arts)':''));
+      return {value:c, label:c+tag+(a&&a.oos?' · out of service':'')}; });
+    var first=all.filter(function(c){ var a=assetOf(c); return !(a&&a.oos) && !spanConflicts(c,'camera',out,due,null).length; })[0]||all[0]||'';
+    rcam.innerHTML=''; rcamDD=mkDropdown(rcam, items, first, resCheckConflicts);
+    rsid.value=String(sid); lastLookup=''; doLookup();
+    rpick.checked=false;   // a reservation by default; tick "picked up" if you are handing it over right now
+    document.querySelector('#resmodal .mtitle').textContent='New reservation';
+    resCheckConflicts();
+  }
   // Check out / reserve a single gear UNIT on its own (no camera), from the unit's window.
   function openReserveGear(id){ var u=gearUnit(id); if(!u) return;
     resMode='gear'; resGearId=id;
@@ -7116,7 +7146,7 @@
     resCheckConflicts();
     resmodal.classList.add('open'); setTimeout(function(){ rsid.focus(); },50);
   }
-  function closeReserve(){ resmodal.classList.remove('open'); }
+  function closeReserve(){ resmodal.classList.remove('open'); if(typeof stuBackNow==='function') stuBackNow(); }
   document.getElementById('resx').onclick=closeReserve;
   resmodal.addEventListener('click',function(e){ if(e.target===resmodal) closeReserve(); });
 
@@ -7148,7 +7178,8 @@
     var hit=spanConflicts(unit,kind,out,due,null);
     if(hit.length){ var label=(kind==='equipment'?gearLabel(unit):unit); fail(label+' is already booked. '+conflictSummary(hit)+' Pick another'+(kind==='equipment'?' unit':' camera')+' or a shorter return.'); return; }
     var normalDue=(typeof nextSchoolDayISO==='function')?nextSchoolDayISO(out):out;
-    ok(due>normalDue ? ('Free the whole time. Multi-day rental, due back '+fmt(due)+'.') : '');
+    var _dan=(kind==='camera' && ((DATA.pools||{}).mankin||[]).indexOf(unit)>=0) ? ' Digital Arts camera: let Ms. Mankin know.' : '';
+    ok((due>normalDue ? ('Free the whole time. Multi-day rental, due back '+fmt(due)+'.') : '')+_dan);
   }
   rgo.onclick=function(){
     var gearMode=(resMode==='gear');
@@ -7170,7 +7201,7 @@
       .then(function(res){ if(res.ok&&res.j.ok){
           // Teacher-made checkout: email the student the same reservation receipt (quiet, non-blocking).
           try{ var _em=studentEmail(payload); if(_em) sendReservationEmail({student_id:payload.student_id, student_name:lastLabel, camera:payload.camera||'', item:payload.item||'', kind:(gearMode?'equipment':'camera'), out:payload.out, due:payload.due}, _em, (gearMode?gearLabel(resGearId):payload.camera)); }catch(e){ console.warn('Receipt email error:', e); }
-          closeReserve(); return loadBoard().then(reloadCal);
+          closeReserve(); return loadBoard().then(reloadCal).then(function(){ if(stuId) openStudentProfile(stuId); });   // back on the profile: show the new reservation
         } else { resmsg.className='mmsg err show'; resmsg.textContent=(res.j&&res.j.error)||'Could not save.'; } })
       .catch(function(){ resmsg.className='mmsg err show'; resmsg.textContent='Could not reach the server.'; })
       .then(function(){ rgo.disabled=false; rgo.textContent=doneLabel; });
