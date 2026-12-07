@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=49" />
+<link rel="stylesheet" href="/css/store-glass.css?v=50" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -980,7 +980,8 @@
       if(sub) sub.style.display='none';
       var dc=detailContentHtml(pickerItem);
       body.innerHTML='<button type="button" class="pk-back" id="pkDBack">&lsaquo; '+tf('Back to %s', esc(t((CATS[pickerCat]&&CATS[pickerCat].label)||'list')))+'</button>'+dc.html+
-        (dc.free?'<button type="button" class="btn block" id="pkDAdd">'+t('Add to bag')+'</button>':'<button type="button" class="btn block" disabled>'+t('None free for your dates')+'</button>');
+        (dc.free?'<button type="button" class="btn block" id="pkDAdd">'+t('Add to bag')+'</button>':soldOutBtn(pickerItem,'block'));
+      wireWl(body);
       wireUnitWheel(body);
       document.getElementById('pkDBack').onclick=function(){ pickerItem=null; renderPicker(); };
       var pa=document.getElementById('pkDAdd'); if(pa) pa.onclick=function(){ var nm=pickerItem; if(detailUnit){ PICK[nm]=detailUnit; savePick(); } pickerItem=null; renderPicker(); addToBag(nm); };
@@ -1204,6 +1205,18 @@
   function lockReason(it){ if(itemDA(it)) return 'Digital Arts only'; if(it.p2) return 'Photo 2 only'; return 'Ask teacher'; }
 
   // ----- product cards (lock + add states depend on the signed-in student) -----
+  // Wait list (Chris 2026-12-07 fix): when EVERY camera kit this student can rent is booked for their day, a sold-out
+  // camera shows a tappable gold "Join the wait list" button instead of a dead gray one. Gear keeps the gray button.
+  function allCamsFull(){
+    var any=false, full=true;
+    Object.keys(CATS).forEach(function(k){ CATS[k].items.forEach(function(it){ if(!it.img || !camsFor(it.name) || itemLocked(it)) return; any=true; var st=stockFor(it); if(!st || st.free>0) full=false; }); });
+    return any && full;
+  }
+  function soldOutBtn(name, cls){
+    if(camsFor(name) && allCamsFull()) return '<button type="button" class="btn '+(cls||'')+' prod-wl" data-wl="'+encodeURIComponent(name)+'">'+t('Join the wait list')+'</button>';
+    return '<button type="button" class="btn '+(cls||'')+'" disabled>'+t('None free for your dates')+'</button>';
+  }
+  function wireWl(root){ (root||document).querySelectorAll('[data-wl]').forEach(function(b){ b.onclick=function(){ if(!USER){ openSignin(); return; } wlOffer(isoOf(checkout)); }; }); }
   function cardHtml(it){
     var inbag=BAG.indexOf(it.name)>=0;
     var locked=itemLocked(it);
@@ -1216,7 +1229,7 @@
       : (locked
           ? '<button type="button" class="btn sm block prod-locked" data-unlock="'+enc+'">'+t('Locked &middot; ask teacher')+'</button>'
           : (soldOut
-              ? '<button type="button" class="btn sm block" disabled>'+t('None free for your dates')+'</button>'
+              ? soldOutBtn(it.name,'sm block')
               : '<button type="button" class="btn sm block prod-add" data-add="'+enc+'">'+t('Add to bag')+'</button>'));
     // Availability colour (Chris's framework): GREEN = all free, YELLOW = some reserved, RED = none free.
     var stock = st ? '<div class="prod-stock'+(st.free<=0?' out':(st.free<st.total?' low':''))+'">'+st.free+' / '+st.total+' '+t('available')+'</div>' : '<div class="prod-stock prod-stock-empty" aria-hidden="true">&nbsp;</div>';   // empty slot keeps every card the same height
@@ -1234,6 +1247,7 @@
     g.querySelectorAll('[data-remove]').forEach(function(b){ b.onclick=function(){ removeFromBag(decodeURIComponent(b.getAttribute('data-remove'))); }; });
     g.querySelectorAll('[data-unlock]').forEach(function(b){ b.onclick=function(){ openGear(decodeURIComponent(b.getAttribute('data-unlock'))); }; });
     g.querySelectorAll('[data-detail]').forEach(function(b){ b.onclick=function(){ openDetail(decodeURIComponent(b.getAttribute('data-detail'))); }; });
+    wireWl(g);
   }
   var detailUnit=null, detailReturnToBag=false;   // the unit chosen on the open detail; whether Add returns to the bag
   // Build the detail body (image, title, blurb, specs, per-unit picker). Shared by the detail modal AND
@@ -1272,8 +1286,8 @@
     detailReturnToBag=!!fromBag;
     var c=detailContentHtml(name);
     var addBtn = c.free ? '<button type="button" class="btn block" id="detailAdd">'+(fromBag?t('Save this one'):t('Add to bag'))+'</button>'
-                        : '<button type="button" class="btn block" disabled>'+t('None free for your dates')+'</button>';
-    var bd=document.getElementById('detailBody'); bd.innerHTML=c.html+addBtn;
+                        : soldOutBtn(name,'block');
+    var bd=document.getElementById('detailBody'); bd.innerHTML=c.html+addBtn; wireWl(bd);
     // Number wheel + Add button side by side (Chris 2026-12-02): numbers are 2 digits, so a slim wheel sits
     // left of the button with the label across the top. Saves height so everything fits on a phone.
     (function(){ var up=bd.querySelector('.unit-pick'), btn=bd.lastElementChild, lab=up&&up.querySelector('.unit-pick-lab');
