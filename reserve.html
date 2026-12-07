@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=47" />
+<link rel="stylesheet" href="/css/store-glass.css?v=48" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -2355,7 +2355,7 @@
       var can=!!(r && left>0 && !DICE.busy && st.open!==false);
       var cls='pw-roll'+(r?' done':'')+(i===cur?(DICE.reroll===i?' sel':' now'):'')+(can?' can':'');
       var v = r ? '<span class="pw-roll-v">'+esc(dL(o?o.name:''))+'</span>' : '<span class="pw-roll-v dim">'+(i===n?dT('Up next','Sigue'):dT('Locked','Bloqueado'))+'</span>';
-      var foot = r ? '<span class="pw-roll-d" aria-hidden="true">'+diceSvg(r.die||1, c, (rnd.die&&rnd.die.pips)||'#fff')+'</span>'+
+      var foot = r ? '<span></span>'+
         (r.reroll?'<span class="pw-roll-tag">'+dT('Second chance','Segunda oportunidad')+'</span>':(DICE.reroll===i?'<span class="pw-roll-tag">'+dT('Throwing again','Repitiendo')+'</span>':(can?'<span class="pw-roll-tag">'+dT('Tap to throw again','Toca para repetir')+'</span>':''))) : '';
       return '<button type="button" class="'+cls+'" data-pwr="'+i+'" style="--c:'+c+'"'+(can?'':' tabindex="-1"')+' aria-label="'+esc(dT('Roll','Tiro')+' '+(i+1))+'">'+
         '<span class="pw-roll-k">'+dT('Roll','Tiro')+' '+(i+1)+'</span><span class="pw-roll-c">'+esc(dL(rnd.label))+'</span>'+v+'<span class="pw-roll-f">'+foot+'</span></button>';
@@ -2387,8 +2387,8 @@
       (re?dT('Second chance','Segunda oportunidad')+' · ':'')+dT('Roll','Tiro')+' '+(i+1)+' · '+esc(dL(rnd.label))+'</span>'+
       (re?'<button type="button" class="pw-cancel" id="pwCancel">'+dT('Keep my roll','Me quedo con mi tiro')+'</button>':'')+'</div>';
     if(re) h+='<p class="pw-warn">'+dT('You only get one second chance. The new roll replaces the old one, even if you like it less.','Solo tienes una segunda oportunidad. El nuevo tiro reemplaza al anterior, aunque te guste menos.')+'</p>';
-    h+='<div class="pw-legend" id="pwLegend">'+rnd.options.map(function(o){
-      return '<div class="pw-opt" data-opt="'+esc(o.id)+'"><span class="pw-opt-d" aria-hidden="true">'+(o.faces||[]).map(function(f){ return diceSvg(f, c, (rnd.die&&rnd.die.pips)||'#fff'); }).join('')+'</span><span class="pw-opt-n">'+(o.faces||[]).join(dT(' or ',' o '))+'</span><span>'+esc(dL(o.name))+'</span></div>';
+    h+='<div class="pw-legend-k">'+dT('The die picks one of these','El dado elige uno de estos')+'</div><div class="pw-legend" id="pwLegend">'+rnd.options.map(function(o){
+      return '<div class="pw-opt" data-opt="'+esc(o.id)+'"><span>'+esc(dL(o.name))+'</span></div>';
     }).join('')+'</div>';
     h+='<div class="pw-tray" id="pwTray"><div class="pw-load" id="pwLoad">'+dT('Loading the die…','Cargando el dado…')+'</div><div class="pw-hint" id="pwHint">'+dT('Hold to shake · let go to throw','Mantén para agitar · suelta para lanzar')+'</div></div>'+
       '<div class="pw-result" id="pwResult" aria-live="polite"></div>'+
@@ -2481,7 +2481,7 @@
       if(DICE.sfx) DICE.sfx.chime();
       document.querySelectorAll('#pwLegend .pw-opt').forEach(function(el){ var hit=el.getAttribute('data-opt')===r.concept; el.classList.toggle('hit',hit); el.classList.toggle('miss',!hit); });
       var res=document.getElementById('pwResult');
-      if(res) res.innerHTML='<span class="pw-result-k">'+dT('You rolled a','Sacaste un')+' '+r.die+'</span><span class="pw-result-v">'+esc(dL(o?o.name:''))+'</span>';
+      if(res) res.innerHTML='<span class="pw-result-k">'+dT('Your concept','Tu concepto')+'</span><span class="pw-result-v">'+esc(dL(o?o.name:''))+'</span>';
       DICE.st=j; var wasRe=DICE.reroll===i; DICE.view=i;
       var sco=document.querySelector('.pw-sc'); if(sco){ var tmp=document.createElement('div'); tmp.innerHTML=pwSecondHtml(); if(tmp.firstChild) sco.replaceWith(tmp.firstChild); else sco.remove(); }
       var sc=document.getElementById('pwRolls'); if(sc){ sc.innerHTML=pwRollsHtml(); var t=sc.querySelector('[data-pwr="'+i+'"]'); if(t) t.classList.add('pop'); sc.querySelectorAll('.pw-roll').forEach(function(x){ x.classList.remove('can'); }); }
