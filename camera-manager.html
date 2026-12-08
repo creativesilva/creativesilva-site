@@ -2759,9 +2759,12 @@
     <div class="mhead"><span class="mtitle" id="caTitle">Hold a card</span><button class="mx" id="cax" aria-label="Close">&times;</button></div>
     <div class="mbody">
       <p class="retsub" id="caSub">Type the student&#39;s ID number to hold their memory card in this slot. They have 24 hours to offload before it&#39;s ready to format.</p>
+      <label class="chk ca-unk"><input type="checkbox" id="caUnk" /> <span>Owner unknown (found card)</span></label>
+      <div id="caIdWrap">
       <label for="caId">Student ID number</label>
       <input type="text" id="caId" inputmode="numeric" autocomplete="off" placeholder="Student ID" />
       <div class="ca-who" id="caWho"></div>
+      </div>
       <label for="caNote">Card note (optional)</label>
       <input type="text" id="caNote" placeholder="e.g. 32GB SanDisk; asked me to hold it" />
       <div class="mmsg" id="caMsg"></div>
@@ -6132,7 +6135,8 @@
     return p[p.length-1]+', '+p.slice(0,p.length-1).join(' '); }
   function walletCardHtml(i, c){
     var rem=cardHoursLeft(c.held_at), expired=(rem<=0);
-    var nm=esc(lastFirst(c.student_name));
+    var unknown=!c.student_id && (!c.student_name || /^unknown/i.test(c.student_name));
+    var nm=unknown?'Unknown owner':esc(lastFirst(c.student_name));
     var sid=c.student_id?esc(String(c.student_id)):'';
     var per=(c.period!=null && String(c.period).trim()!=='')?('<span class="wslot-per">Period '+esc(('0'+String(c.period).trim()).slice(-2))+'</span>'):'';
     var meta=(c.from_camera?('from '+esc(c.from_camera)+' &middot; '):'')+'held '+fmtHeld(c.held_at);
@@ -6146,7 +6150,7 @@
       (c.note?'<div class="wslot-meta">'+esc(c.note)+'</div>':'');
     if(expired){
       info+='<div class="wslot-format"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Format card</div>'+
-            '<div class="wslot-fmtsub">Pull &amp; format it, or reach out to the student.</div>';
+            '<div class="wslot-fmtsub">'+(unknown?'Pull &amp; format it, or check its photos to find the owner.':'Pull &amp; format it, or reach out to the student.')+'</div>';
     } else {
       info+='<div class="wslot-count ok">'+rem+'h left to offload</div>';
     }
@@ -6349,6 +6353,7 @@
     caSlot=slot; caName='';
     document.getElementById('caTitle').textContent='Hold a card · Slot '+slot;
     document.getElementById('caId').value=''; document.getElementById('caNote').value='';
+    var _u=document.getElementById('caUnk'); if(_u){ _u.checked=false; document.getElementById('caIdWrap').hidden=false; }
     var who=document.getElementById('caWho'); who.textContent=''; who.className='ca-who';
     var msg=document.getElementById('caMsg'); msg.className='mmsg'; msg.textContent='';
     document.getElementById('cardaddmodal').classList.add('open');
@@ -6357,6 +6362,7 @@
   function closeAdHocCard(){ document.getElementById('cardaddmodal').classList.remove('open'); caSlot=null; }
   (function(){
     var x=document.getElementById('cax'); if(x) x.onclick=closeAdHocCard;
+    var uk=document.getElementById('caUnk'); if(uk) uk.onchange=function(){ document.getElementById('caIdWrap').hidden=uk.checked; var m=document.getElementById('caMsg'); m.className='mmsg'; m.textContent=''; };
     var m=document.getElementById('cardaddmodal'); if(m) m.addEventListener('click',function(e){ if(e.target===m) closeAdHocCard(); });
     var idf=document.getElementById('caId');
     if(idf) idf.addEventListener('input',function(){
@@ -6377,7 +6383,9 @@
     var g=document.getElementById('caGo'); if(g) g.onclick=function(){
       if(!caSlot) return;
       var msg=document.getElementById('caMsg'), v=document.getElementById('caId').value.replace(/\D/g,'');
-      if(v.length<5){ msg.className='mmsg err show'; msg.textContent='Enter the student ID number.'; return; }
+      var unk=!!(document.getElementById('caUnk')||{}).checked;   // found card, owner unknown (Chris 2026-12-08)
+      if(unk){ v=''; caName='Unknown owner'; }
+      else if(v.length<5){ msg.className='mmsg err show'; msg.textContent='Enter the student ID number, or tick Owner unknown.'; return; }
       g.disabled=true; g.textContent='Holding…';
       camAPI('/api/camera/card_hold',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({slot:caSlot,student_id:v,student_name:caName,note:document.getElementById('caNote').value.trim()})})
         .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
