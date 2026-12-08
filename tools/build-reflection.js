@@ -595,7 +595,7 @@ const DOCS = [
     ] },
 
   // Blind Roll (Photography 2A, Period 4): film-style photo walk, screen taped shut, dice-picked
-  // concepts, partners share one camera, Friday reveal + Guess the Spot. Delivered as Pages docs.
+  // concepts, partners share one camera, RAW only. Delivered as Pages docs.
   { ...EN, outfile: 'Blind-Roll-Reflection-EN.docx', title: 'Blind Roll: Reflection', subtitle: PVHS_EN('Photography 2A'),
     instructions: 'Write in full sentences. Be honest. There are no wrong answers.', questions: [
       'No Screen: How did it feel to capture with only the viewfinder and no screen?',
