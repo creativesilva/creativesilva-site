@@ -22,6 +22,7 @@ ZIP_ES=f"{SITE}/assets/templates/panorama/Panorama-Project-Folder-ES.zip"
 IMG=f"{SITE}/assets/images/panorama"
 HERO=f"{IMG}/panorama-hero-v1.jpg"
 HAVE_HERO=False
+S2_FLOAT=f"{IMG}/panorama-step02-float-v1.jpg"
 
 OVER=f"{PREFIX}-panorama-overview.html"
 S2=f"{PREFIX}-panorama-step02-capture-contact.html"
@@ -241,9 +242,10 @@ def step02():
                          ("Toma la siguiente foto.","Repite hasta tener 5 fotos.")])
                 + note("Si no traslapas lo suficiente, Lightroom no puede unir tus fotos."))
             h+=card("LA CAMINATA / 3 PANOR&Aacute;MICAS","Captura Tus Panor&aacute;micas",
-                steps([("Arma el tr&iacute;pode:","el Grip lo pone firme y nivelado."),
+                float_right(S2_FLOAT,"Varias fotos separadas de unas monta&ntilde;as unidas en una sola panor&aacute;mica","Fotos separadas se unen en una panor&aacute;mica. Necesitas 5. Una 6.&ordf; es opcional.")
+                + steps([("Arma el tr&iacute;pode:","el Grip lo pone firme y nivelado."),
                        ("Pon la c&aacute;mara horizontal:","con los ajustes recomendados."),
-                       ("Empieza a la izquierda:","toma 5 fotos de izquierda a derecha, con traslape."),
+                       ("Empieza a la izquierda:","toma 5 fotos de izquierda a derecha, con traslape. Una 6.&ordf; foto es opcional."),
                        ("Cambia de lugar:","captura 3 panor&aacute;micas en total, en lugares diferentes.")]))
             h+=card("DESCARGA Y CONTACTO / 12-UP","Arma Tu Hoja de Contacto 12-Up",
                 steps([("Copia tus fotos:","conecta la tarjeta y copia tus archivos RAW a la carpeta <strong>RAW Images</strong> de tu carpeta del proyecto."),
@@ -270,9 +272,10 @@ def step02():
                          ("Take the next frame.","Repeat until you have 5 frames.")])
                 + note("If you do not overlap enough, Lightroom cannot stitch your frames."))
             h+=card("THE WALK / 3 PANORAMAS","Capture Your Panoramas",
-                steps([("Set up the tripod:","the Grip makes it steady and level."),
+                float_right(S2_FLOAT,"Several separate frames of mountains merged into one panorama","Separate frames merge into one panorama. You need 5. A 6th is optional.")
+                + steps([("Set up the tripod:","the Grip makes it steady and level."),
                        ("Turn the camera horizontal:","with the recommended settings."),
-                       ("Start on the left:","take 5 frames from left to right, with overlap."),
+                       ("Start on the left:","take 5 frames from left to right, with overlap. A 6th frame is optional."),
                        ("Move to a new place:","capture 3 panoramas in all, in different places.")]))
             h+=card("OFFLOAD &amp; CONTACT / 12-UP","Build Your 12-Up Contact Sheet",
                 steps([("Copy your frames:","connect the card and copy your RAW files into the <strong>RAW Images</strong> folder in your project folder."),
