@@ -407,9 +407,17 @@ def wrap_page(title, nav_inner, top_html, bottom):
 # ---------- overview (Step 01) ----------
 SHARE_ASSETS_URL=f"{SITE}/share/share-your-assets/"
 SHARE_ASSETS_PDF=f"{SITE}/assets/course-documents/Share-Your-Assets-Illustrator.pdf"
-def share_assets_card(es):
+def share_assets_card(es, early=True):
     # Creative Cloud Libraries: served EARLY (Overview) because partners share logos, mascots,
     # colors, and fonts the whole time they design (Chris, 2026-12-08).
+    if not early:
+        if es:
+            return resources_card("Comparte Tus Recursos",
+                para("Usa tu <strong>Biblioteca de Creative Cloud</strong> compartida mientras dise&ntilde;as. Tu logo, mascota, colores y fuentes est&aacute;n ah&iacute; para los dos, as&iacute; tus paneles combinan.")
+                + reslink(SHARE_ASSETS_URL,"Ver la Gu&iacute;a") + reslink(SHARE_ASSETS_PDF,"Gu&iacute;a en PDF"), True)
+        return resources_card("Share Your Assets",
+            para("Use your shared <strong>Creative Cloud Library</strong> while you design. Your logo, mascot, colors, and fonts are there for both of you, so your panels match.")
+            + reslink(SHARE_ASSETS_URL,"View the Handout") + reslink(SHARE_ASSETS_PDF,"Handout PDF"), False)
     if es:
         return resources_card("Comparte Tus Recursos",
             para("T&uacute; y tu compa&ntilde;ero van a compartir logos, mascotas, colores y fuentes durante todo el dise&ntilde;o. Una <strong>Biblioteca de Creative Cloud</strong> compartida lo hace f&aacute;cil. Cr&eacute;enla ahora, antes de empezar a dise&ntilde;ar.")
@@ -662,6 +670,7 @@ def digital_design():
                    ("Clean and readable","keep small words easy to read on the real printed box."),
                    ("Make it look real","treat it like a real product and a real job.")])
         + para("Use <strong>MagicSchool AI</strong> to draft fun text for your box, then edit it to match your brand voice. Use <strong>Adobe Firefly</strong> or <strong>Photoshop</strong> for images, then place them into your Illustrator panel."))
+    en+=share_assets_card(False, early=False)
     en+=card("Panel contents","What Goes on Each Side",
         bullets([("Front","cereal name or logo, company name, tagline, main claim, and the mascot or a big main image."),
                  ("Back","a short story or mission, bullet points (no long paragraphs), a small logo, and an optional game or QR code."),
@@ -702,6 +711,7 @@ def digital_design():
                    ("Limpio y legible","que las palabras peque&ntilde;as se lean f&aacute;cil en la caja impresa."),
                    ("Que se vea real","tr&aacute;talo como un producto real y un trabajo real.")])
         + para("Usa <strong>MagicSchool AI</strong> para redactar texto divertido, luego ed&iacute;talo para que combine con la voz de tu marca. Usa <strong>Adobe Firefly</strong> o <strong>Photoshop</strong> para im&aacute;genes, luego col&oacute;calas en tu panel de Illustrator."))
+    es+=share_assets_card(True, early=False)
     es+=card("Contenido de los paneles","Qu&eacute; Va en Cada Lado",
         bullets([("Frente","nombre del cereal o logo, nombre de la compa&ntilde;&iacute;a, eslogan, afirmaci&oacute;n principal, y la mascota o una imagen grande."),
                  ("Atr&aacute;s","una historia o misi&oacute;n corta, vi&ntilde;etas (sin p&aacute;rrafos largos), un logo peque&ntilde;o y un juego o c&oacute;digo QR opcional."),
