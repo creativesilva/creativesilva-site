@@ -422,14 +422,14 @@ def share_assets_card(es, early=True):
         return resources_card("Comparte Tus Recursos",
             para("T&uacute; y tu compa&ntilde;ero van a compartir logos, mascotas, colores y fuentes durante todo el dise&ntilde;o. Una <strong>Biblioteca de Creative Cloud</strong> compartida lo hace f&aacute;cil. Cr&eacute;enla ahora, antes de empezar a dise&ntilde;ar.")
             + bullets([("Todo en un lugar:","tu logo, mascota, colores y fuentes viven en una biblioteca que los dos pueden abrir."),
-                       ("Siempre combinan:","cuando tu compa&ntilde;ero agrega o cambia algo, t&uacute; lo recibes en Illustrator."),
-                       ("Sin enviar archivos:","arrastra un recurso del panel Libraries directo a tu panel.")], accent="#8b5cf6")
+                       ("Siempre combinan:","todo lo que tu compa&ntilde;ero agrega aparece en tu panel Libraries."),
+                       ("Mant&eacute;n Option al arrastrar:","as&iacute; tienes tu propia copia para editar. Es la mejor forma.")], accent="#8b5cf6")
             + reslink(SHARE_ASSETS_URL,"Ver la Gu&iacute;a") + reslink(SHARE_ASSETS_PDF,"Gu&iacute;a en PDF"), True)
     return resources_card("Share Your Assets",
         para("You and your partner will share logos, mascots, colors, and fonts the whole time you design. A shared <strong>Creative Cloud Library</strong> makes that easy. Set it up now, before you start designing.")
         + bullets([("One place for everything:","your logo, mascot, colors, and fonts live in one library you both can open."),
-                   ("Always matching:","when your partner adds or changes an asset, you get it in Illustrator."),
-                   ("No sending files:","drag an asset from the Libraries panel right onto your panel.")], accent="#8b5cf6")
+                   ("Always matching:","everything your partner adds shows up in your Libraries panel."),
+                   ("Hold Option when you drag:","you get your own copy to edit. This is the best way.")], accent="#8b5cf6")
         + reslink(SHARE_ASSETS_URL,"View the Handout") + reslink(SHARE_ASSETS_PDF,"Handout PDF"), False)
 
 def overview():

@@ -32,7 +32,7 @@ from silva_framework import ban_check  # shared guard: em dashes + banned words
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "assets", "course-documents")
 LOGO = os.path.join(ROOT, "assets", "PV_Square_Logo.png")
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = next((c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome") if os.path.exists(c)), "google-chrome")
 
 # The public standalone page (teachers outside PVHS open this link).
 SHARE_DIR = os.path.join(ROOT, "share", "share-your-assets")
@@ -104,15 +104,15 @@ EN = {
             "Then click the blue invite button.",
         ]),
         ("Your Partner Opens It", [
-            "Your partner gets an email invite. They click the link in it. They can also open the "
-            "<b>Creative Cloud</b> app and click the bell icon.",
-            "They click <b>Accept</b>. Your library shows up in their panel. Now they can drag your logo "
-            "straight onto their artboard.",
+            "Your partner gets an email invite and clicks the link. Or they open the <b>Creative Cloud</b> "
+            "app and click the bell.",
+            "They click <b>Accept</b>. To use an asset, hold <b>Option</b> and drag it onto the artboard. "
+            "That makes their own copy to edit. This is the best way.",
         ]),
     ],
     "remember_label": "Remember",
     "remember": [
-        ("It stays live.", "Change the logo in your library and it changes for your partner too."),
+        ("Option makes it yours.", "Your copy stays the same. With no Option, it stays linked: when the owner changes it, yours changes too."),
         ("Fonts have to match.", "An Adobe font will work for your partner. A font you installed yourself will not."),
         ("Only the owner can delete it.", "If you delete the library, it is gone for everyone in it."),
     ],
@@ -150,15 +150,15 @@ ES = {
             "Luego haz clic en el bot&oacute;n azul de invitaci&oacute;n.",
         ]),
         ("Tu Compa&ntilde;ero La Abre", [
-            "Tu compa&ntilde;ero recibe una invitaci&oacute;n por correo. Hace clic en el enlace. Tambi&eacute;n puede "
-            "abrir la app <b>Creative Cloud</b> y hacer clic en el icono de campana.",
-            "Hace clic en <b>Accept</b>. Tu biblioteca aparece en su panel. Ya puede arrastrar tu logotipo "
-            "directo a su mesa de trabajo.",
+            "Tu compa&ntilde;ero recibe una invitaci&oacute;n por correo y hace clic en el enlace. O abre la app "
+            "<b>Creative Cloud</b> y hace clic en la campana.",
+            "Hace clic en <b>Accept</b>. Para usar un recurso, mantiene <b>Option</b> y lo arrastra a la mesa "
+            "de trabajo. As&iacute; tiene su propia copia para editar. Es la mejor forma.",
         ]),
     ],
     "remember_label": "Recuerda",
     "remember": [
-        ("Est&aacute; en vivo.", "Si cambias el logotipo en tu biblioteca, tambi&eacute;n cambia para tu compa&ntilde;ero."),
+        ("Option la hace tuya.", "Tu copia no cambia. Sin Option, queda enlazada: si el due&ntilde;o la cambia, la tuya cambia tambi&eacute;n."),
         ("Las fuentes deben coincidir.", "Una fuente de Adobe s&iacute; funciona para tu compa&ntilde;ero. "
                                          "Una fuente que t&uacute; instalaste no funciona."),
         ("Solo el due&ntilde;o puede borrarla.", "Si borras la biblioteca, se borra para todos."),
