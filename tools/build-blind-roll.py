@@ -15,8 +15,8 @@ ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),".."))
 AREA="Photography Folder"
 MOD="14"; LABEL="Photography 2A"; PREFIX="photo2"
 STORE=f"{SITE}/reserve.html"
-ZIP_EN=f"{SITE}/assets/templates/blind-roll/Blind-Roll-Project-Folder-EN.zip"
-ZIP_ES=f"{SITE}/assets/templates/blind-roll/Blind-Roll-Project-Folder-ES.zip"
+ZIP_EN=f"{SITE}/assets/templates/blind-roll/Blind-Roll-Project-Folder-EN.zip?v=2"
+ZIP_ES=f"{SITE}/assets/templates/blind-roll/Blind-Roll-Project-Folder-ES.zip?v=2"
 
 # Image slots stay OFF until the V.E.R.A. images are placed. A missing image renders nothing.
 HERO=f"{SITE}/assets/images/blind-roll/blind-roll-hero-v1.jpg"
