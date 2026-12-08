@@ -405,6 +405,19 @@ def wrap_page(title, nav_inner, top_html, bottom):
     return _sf.wrap_page(title, nav_inner, top_html, bottom)
 
 # ---------- overview (Step 01) ----------
+SHARE_ASSETS_URL=f"{SITE}/share/share-your-assets/"
+SHARE_ASSETS_PDF=f"{SITE}/assets/course-documents/Share-Your-Assets-Illustrator.pdf"
+def share_assets_card(es):
+    # Creative Cloud Libraries: partners share the logo, mascot, colors, and fonts from ONE library.
+    if es:
+        return resources_card("Comparte Tus Recursos",
+            para("Pon tu logo, tu mascota, tus colores y tus fuentes en una <strong>Biblioteca de Creative Cloud</strong> y comp&aacute;rtela con tu compa&ntilde;ero. As&iacute; los dos usan exactamente los mismos recursos en Illustrator.")
+            + reslink(SHARE_ASSETS_URL,"Ver la Gu&iacute;a") + reslink(SHARE_ASSETS_PDF,"Gu&iacute;a en PDF"), True)
+    return resources_card("Share Your Assets",
+        para("Put your logo, mascot, colors, and fonts in a <strong>Creative Cloud Library</strong> and share it with your partner. Then you both use the exact same assets in Illustrator.")
+        + reslink(SHARE_ASSETS_URL,"View the Handout") + reslink(SHARE_ASSETS_PDF,"Handout PDF"), False)
+
+
 def overview():
     # ---- EN ----
     en=banner("Module 10 &bull; Step 01","Cereal Box Group Project",
@@ -423,6 +436,7 @@ def overview():
         + roles_split(False)
         + note("Every student turns in their own copy on Canvas for each step. No group member skips a submission.")
         + onedrive_share(False))
+    en+=share_assets_card(False)
     en+=card("How It Works / Your Plan","Six Steps to Finish",
         para("Here is your plan. You are on Step 01 now: read this page, pick your lane, and download your project folder. Here are the six steps that follow.")
         + roadmap_list(False))
@@ -448,6 +462,7 @@ def overview():
         + roles_split(True)
         + note("Cada estudiante entrega su propia copia en Canvas en cada paso. Ning&uacute;n integrante se salta una entrega.")
         + onedrive_share(True))
+    es+=share_assets_card(True)
     es+=card("C&Oacute;MO FUNCIONA / TU PLAN","Seis Pasos para Terminar",
         para("Aqu&iacute; est&aacute; tu plan. Est&aacute;s en el Paso 01 ahora: lee esta p&aacute;gina, elige tu categor&iacute;a y descarga tu carpeta del proyecto. Aqu&iacute; est&aacute;n los seis pasos que siguen.")
         + roadmap_list(True))
@@ -621,18 +636,6 @@ def concept_sketch():
     es+=next_up("SIGUIENTE &middot; PASO 05 - Dise&ntilde;o Digital","Arma tus tres paneles aprobados en Adobe Illustrator.")
     return wrap_page(f"Step 4: Concept Sketch | Cereal Box Group Project | {CT} | PVHS", nav("Step 04",dots_for(3),step_topnav(3)), top_wrap(en,es), step_bottom(3))
 
-SHARE_ASSETS_URL=f"{SITE}/share/share-your-assets/"
-SHARE_ASSETS_PDF=f"{SITE}/assets/course-documents/Share-Your-Assets-Illustrator.pdf"
-def share_assets_card(es):
-    # Creative Cloud Libraries: partners share the logo, mascot, colors, and fonts from ONE library.
-    if es:
-        return resources_card("Comparte Tus Recursos",
-            para("Pon tu logo, tu mascota, tus colores y tus fuentes en una <strong>Biblioteca de Creative Cloud</strong> y comp&aacute;rtela con tu compa&ntilde;ero. As&iacute; los dos usan exactamente los mismos recursos en Illustrator.")
-            + reslink(SHARE_ASSETS_URL,"Ver la Gu&iacute;a") + reslink(SHARE_ASSETS_PDF,"Gu&iacute;a en PDF"), True)
-    return resources_card("Share Your Assets",
-        para("Put your logo, mascot, colors, and fonts in a <strong>Creative Cloud Library</strong> and share it with your partner. Then you both use the exact same assets in Illustrator.")
-        + reslink(SHARE_ASSETS_URL,"View the Handout") + reslink(SHARE_ASSETS_PDF,"Handout PDF"), False)
-
 # ---------- Step 05: Digital Design ----------
 def digital_design():
     en=banner("Module 10 &bull; Step 05","Digital Design","Design. Export. Build the print template.","#espanol","Clic para Espa&ntilde;ol",hicon=HICON_DESIGN)
@@ -653,7 +656,6 @@ def digital_design():
                    ("Clean and readable","keep small words easy to read on the real printed box."),
                    ("Make it look real","treat it like a real product and a real job.")])
         + para("Use <strong>MagicSchool AI</strong> to draft fun text for your box, then edit it to match your brand voice. Use <strong>Adobe Firefly</strong> or <strong>Photoshop</strong> for images, then place them into your Illustrator panel."))
-    en+=share_assets_card(False)
     en+=card("Panel contents","What Goes on Each Side",
         bullets([("Front","cereal name or logo, company name, tagline, main claim, and the mascot or a big main image."),
                  ("Back","a short story or mission, bullet points (no long paragraphs), a small logo, and an optional game or QR code."),
@@ -694,7 +696,6 @@ def digital_design():
                    ("Limpio y legible","que las palabras peque&ntilde;as se lean f&aacute;cil en la caja impresa."),
                    ("Que se vea real","tr&aacute;talo como un producto real y un trabajo real.")])
         + para("Usa <strong>MagicSchool AI</strong> para redactar texto divertido, luego ed&iacute;talo para que combine con la voz de tu marca. Usa <strong>Adobe Firefly</strong> o <strong>Photoshop</strong> para im&aacute;genes, luego col&oacute;calas en tu panel de Illustrator."))
-    es+=share_assets_card(True)
     es+=card("Contenido de los paneles","Qu&eacute; Va en Cada Lado",
         bullets([("Frente","nombre del cereal o logo, nombre de la compa&ntilde;&iacute;a, eslogan, afirmaci&oacute;n principal, y la mascota o una imagen grande."),
                  ("Atr&aacute;s","una historia o misi&oacute;n corta, vi&ntilde;etas (sin p&aacute;rrafos largos), un logo peque&ntilde;o y un juego o c&oacute;digo QR opcional."),
