@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Build the BLIND ROLL module (Photography 2A only, Period 4). Council Log ENTRY 047.
+# Build the BLIND ROLL module (Photography 2A only, Period 4). Council Log (see the Blind Roll entry).
 # A film-style photo walk on a digital camera: the rear screen is taped shut, students work only
 # through the viewfinder and the light meter, in Manual mode, RAW + JPEG. A dice game in the student
 # equipment store picks 3 concepts (8 frames each, 24 total). Partners share one camera kit: one
