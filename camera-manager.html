@@ -2307,6 +2307,7 @@
   .ho-when{font-size:.82rem;color:var(--g-muted);}
   .ho-pick{height:40px;border-radius:999px;border:1px solid #9df0bd;background:var(--ok,#2ecc8f);color:#04140a;font-family:var(--font);font-weight:700;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;}
   @media (max-width:640px){ .ho-row{grid-template-columns:1fr 110px;} .ho-what,.ho-when{grid-column:1;} .ho-pick{grid-column:2;grid-row:1/4;} }
+  .wl-carry{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:999px;font-size:.6rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(124,92,255,.22);color:#c9b8ff;border:1px solid rgba(124,92,255,.45);vertical-align:middle;}
   .att-cam{position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f5b301;color:#1a1200;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 12px rgba(245,179,1,.7);z-index:2;}
   /* Photo walk game teacher list (2026-12-07): same panel as See Log. */
   .att-dice-ic{font-size:1.15rem;line-height:1;}
@@ -4817,7 +4818,7 @@
       var give=fit.length?'<button type="button" class="wl-give" data-wlgive="'+esc(w.id)+'" data-wlcam="'+esc(fit[0])+'">Give '+esc(fit[0])+'</button>'
         :(ask.length?'<button type="button" class="wl-give wl-ask" data-wlgive="'+esc(w.id)+'" data-wlcam="'+esc(ask[0])+'" data-wlp2="1">Offer '+esc(ask[0])+' (P2)</button>':'');
       return '<div class="wl-row"><span class="wl-n">'+(i+1)+'</span>'+
-        '<span class="wl-who"><span class="wl-top"><button type="button" class="stulink" data-stu="'+esc(w.student_id)+'">'+esc(wlName(w))+'</button>'+(w.period?' <span class="til-per">P'+esc(w.period)+'</span>':'')+'</span>'+
+        '<span class="wl-who"><span class="wl-top"><button type="button" class="stulink" data-stu="'+esc(w.student_id)+'">'+esc(wlName(w))+'</button>'+(w.period?' <span class="til-per">P'+esc(w.period)+'</span>':'')+(w.carried_from?' <span class="wl-carry" title="Waiting since '+esc(w.carried_from)+'">Carried over</span>':'')+'</span>'+
         '<span class="wl-sub">'+(cell?esc(cell)+' &middot; ':'')+'joined '+esc(tm||'')+'</span></span>'+give+
         '<button type="button" class="wl-x" data-wlrm="'+esc(w.id)+'" aria-label="Remove from wait list" title="Remove">&times;</button></div>'; }).join('');
     return top+'<div class="wl-list">'+rows+'</div>';
