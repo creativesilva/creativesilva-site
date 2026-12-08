@@ -614,6 +614,24 @@ const DOCS = [
       'Trabajo en Equipo: ¿Cómo se ayudaron tú y tu compañero en la caminata?',
       'Como Película: ¿Qué te enseñó esto sobre planear una foto antes de presionar el botón del obturador?',
     ] },
+  { ...EN, outfile: 'Panorama-Reflection-EN.docx', title: 'Panorama: Reflection', subtitle: PVHS_EN('Photography 1A'),
+    instructions: 'Write in full sentences. Be honest. There are no wrong answers.', questions: [
+      'Your Two Places: Where did you make your two best panoramas? Why did you pick those places?',
+      'The Pan: How did you move the camera from left to right so the five frames overlapped?',
+      'Camera Operator and Grip: What was your job in each role? Which role did you like more, and why?',
+      'The Merge: What happened when Lightroom stitched your frames? Did any panorama not merge? What do you think went wrong?',
+      'Your Best Panorama: What makes it your strongest one? Think about the view, the light, and how sharp it is.',
+      'Next Time: What would you do differently on your next panorama?',
+    ] },
+  { ...ES, outfile: 'Panorama-Reflection-ES.docx', title: 'Panorámica: Reflexión', subtitle: PVHS_ES('Fotografía 1A'),
+    instructions: 'Escribe en oraciones completas. Sé honesto. No hay respuestas incorrectas.', questions: [
+      'Tus Dos Lugares: ¿Dónde hiciste tus dos mejores panorámicas? ¿Por qué elegiste esos lugares?',
+      'El Paneo: ¿Cómo moviste la cámara de izquierda a derecha para que las cinco fotos se traslaparan?',
+      'Operador de Cámara y Grip: ¿Cuál fue tu trabajo en cada rol? ¿Cuál rol te gustó más y por qué?',
+      'La Unión: ¿Qué pasó cuando Lightroom unió tus fotos? ¿Alguna panorámica no se unió? ¿Qué crees que salió mal?',
+      'Tu Mejor Panorámica: ¿Qué la hace la más fuerte? Piensa en la vista, la luz y qué tan nítida está.',
+      'La Próxima Vez: ¿Qué harías diferente en tu próxima panorámica?',
+    ] },
 ];
 
 (async () => { const ONLY = process.env.ONLY; for (const d of DOCS) if (!ONLY || d.outfile.startsWith(ONLY)) await buildDoc(d); })();
