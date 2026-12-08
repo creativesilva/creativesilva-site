@@ -593,6 +593,27 @@ const DOCS = [
       'Qué Fue Difícil: ¿Cuál fue la parte más difícil de trabajar con un objeto sorpresa y cómo la resolviste?',
       'Como un Profesional: ¿En qué se parece lo que hiciste a lo que hace un fotógrafo de producto en su trabajo?',
     ] },
+
+  // Blind Roll (Photography 2A, Period 4): film-style photo walk, screen taped shut, dice-picked
+  // concepts, partners share one camera, Friday reveal + Guess the Spot. Delivered as Pages docs.
+  { ...EN, outfile: 'Blind-Roll-Reflection-EN.docx', title: 'Blind Roll: Reflection', subtitle: PVHS_EN('Photography 2A'),
+    instructions: 'Write in full sentences. Be honest. There are no wrong answers.', questions: [
+      'No Screen: How did it feel to capture with only the viewfinder and no screen?',
+      'Your Concepts: Which three concepts did the dice give you? Which one was easiest, and which was hardest?',
+      'The Light Meter: Tell about one frame where you went brighter or darker on purpose. Why did you do it?',
+      'The Reveal: What surprised you most when you saw your 24 frames for the first time?',
+      'Working Together: How did you and your partner help each other on the walk?',
+      'Like Film: What did this teach you about planning a photo before you press the shutter button?',
+    ] },
+  { ...ES, outfile: 'Blind-Roll-Reflection-ES.docx', title: 'Tiro a Ciegas: Reflexión', subtitle: PVHS_ES('Fotografía 2A'),
+    instructions: 'Escribe en oraciones completas. Sé honesto. No hay respuestas incorrectas.', questions: [
+      'Sin Pantalla: ¿Cómo se sintió capturar solo con el visor y sin pantalla?',
+      'Tus Conceptos: ¿Qué tres conceptos te dieron los dados? ¿Cuál fue el más fácil y cuál el más difícil?',
+      'El Medidor de Luz: Cuenta de una foto donde subiste o bajaste la exposición a propósito. ¿Por qué lo hiciste?',
+      'La Revelación: ¿Qué te sorprendió más al ver tus 24 fotos por primera vez?',
+      'Trabajo en Equipo: ¿Cómo se ayudaron tú y tu compañero en la caminata?',
+      'Como Película: ¿Qué te enseñó esto sobre planear una foto antes de presionar el botón del obturador?',
+    ] },
 ];
 
-(async () => { for (const d of DOCS) await buildDoc(d); })();
+(async () => { const ONLY = process.env.ONLY; for (const d of DOCS) if (!ONLY || d.outfile.startsWith(ONLY)) await buildDoc(d); })();
