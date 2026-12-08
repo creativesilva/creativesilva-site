@@ -20,7 +20,12 @@ ZIP_ES=f"{SITE}/assets/templates/blind-roll/Blind-Roll-Project-Folder-ES.zip"
 
 # Image slots stay OFF until the V.E.R.A. images are placed. A missing image renders nothing.
 HERO=f"{SITE}/assets/images/blind-roll/blind-roll-hero-v1.jpg"
-HAVE_HERO=False
+HAVE_HERO=True
+IMG=f"{SITE}/assets/images/blind-roll"
+OV_FLOAT=f"{IMG}/blind-roll-overview-float-v1.jpg"
+S2_FLOAT=f"{IMG}/blind-roll-step02-float-v1.jpg"
+S3_FLOAT=f"{IMG}/blind-roll-step03-float-v1.jpg"
+S4_FLOAT=f"{IMG}/blind-roll-step04-float-v1.jpg"
 HAVE_DOWNLOADS=True
 
 OVER=f"{PREFIX}-blind-roll-overview.html"
@@ -164,9 +169,10 @@ def overview():
                 para("Los fot&oacute;grafos que usaban pel&iacute;cula no pod&iacute;an ver sus fotos hasta despu&eacute;s. Ten&iacute;an que confiar en su medidor de luz, sus ajustes y su ojo. Esta semana vas a trabajar igual.")
                 + para("Tiras los dados para sacar <strong>tres conceptos</strong>. Luego capturas <strong>24 fotos</strong> con la pantalla cerrada. Ves tus fotos por primera vez cuando las importas a Lightroom Classic.")
                 + film_strip(True)
-                + (framed(HERO,"Estudiantes en una caminata de fotos con la c&aacute;mara pegada al ojo") if HAVE_HERO else ""))
+                + (framed(HERO,"Dos estudiantes miran la pantalla de la c&aacute;mara cubierta con cinta frente a la Academia de Artes de PV") if HAVE_HERO else ""))
             h+=card("LAS REGLAS / COMO UN ROLLO DE PEL&Iacute;CULA","Las Reglas",
-                bullets([("24 fotos en total:","8 de cada uno de tus 3 conceptos."),
+                float_right(OV_FLOAT,"La Academia de Artes de PV al atardecer con colores de pel&iacute;cula","Colores de pel&iacute;cula: el look que le dar&aacute;s a tus fotos.")
+                + bullets([("24 fotos en total:","8 de cada uno de tus 3 conceptos."),
                          ("Sin pantalla:","sin ver fotos y sin borrar."),
                          ("Solo modo manual:","t&uacute; eliges cada ajuste."),
                          ("Conf&iacute;a en el medidor:","usa el medidor de luz en el visor.")]))
@@ -193,9 +199,10 @@ def overview():
                 para("Photographers who used film could not see their photos until later. They had to trust their light meter, their settings, and their eye. This week, you work the same way.")
                 + para("You roll the dice to get <strong>three concepts</strong>. Then you capture <strong>24 frames</strong> with your screen closed. You see your photos for the first time when you import them into Lightroom Classic.")
                 + film_strip(False)
-                + (framed(HERO,"Students on a photo walk with the camera up to their eye") if HAVE_HERO else ""))
+                + (framed(HERO,"Two students look at a camera screen covered with masking tape in front of the PV Academy of Arts") if HAVE_HERO else ""))
             h+=card("THE RULES / LIKE A ROLL OF FILM","The Rules",
-                bullets([("24 frames total:","8 for each of your 3 concepts."),
+                float_right(OV_FLOAT,"The PV Academy of Arts at sunset in film colors","Film colors: the look you will give your photos.")
+                + bullets([("24 frames total:","8 for each of your 3 concepts."),
                          ("No screen:","no playback and no deleting."),
                          ("Manual mode only:","you choose every setting."),
                          ("Trust the meter:","use the light meter in the viewfinder.")]))
@@ -242,7 +249,8 @@ def step02():
                 steps([("Copia solo tus 24 fotos:","conecta la tarjeta y copia tus archivos RAW."),
                        ("Gu&aacute;rdalas:","en la carpeta <strong>RAW Images</strong> de tu carpeta del proyecto.")]))
             h+=card("HOJA 12-UP / TU PRIMERA MIRADA","Arma Tu Hoja de Contacto 12-Up",
-                steps([("Importa tus 24 fotos:","a Lightroom Classic. Esta es tu primera mirada. Sin borrar."),
+                float_right(S2_FLOAT,"Un estudiante revisa sus fotos en Lightroom Classic en una iMac del laboratorio","Tu primera mirada pasa en Lightroom.")
+                + steps([("Importa tus 24 fotos:","a Lightroom Classic. Esta es tu primera mirada. Sin borrar."),
                        ("Elige el ajuste 12-Up:","en el m&oacute;dulo Print, en tus User Templates."),
                        ("Imprime a archivo:","haz clic en <strong>Print to File</strong>. Sale un JPG de alta resoluci&oacute;n."),
                        ("S&uacute;bela:","a esta tarea de Canvas.")])
@@ -267,7 +275,8 @@ def step02():
                 steps([("Copy only your 24 frames:","connect the card and copy your RAW files."),
                        ("Save them:","in the <strong>RAW Images</strong> folder in your project folder.")]))
             h+=card("12-UP / YOUR FIRST LOOK","Build Your 12-Up Contact Sheet",
-                steps([("Import your 24 frames:","into Lightroom Classic. This is your first look. No deleting."),
+                float_right(S2_FLOAT,"A student looks through his frames in Lightroom Classic on an iMac in the lab","Your first look happens in Lightroom.")
+                + steps([("Import your 24 frames:","into Lightroom Classic. This is your first look. No deleting."),
                        ("Choose the 12-Up preset:","in the Print module, under your User Templates."),
                        ("Print to file:","click <strong>Print to File</strong>. You get a high-resolution JPG."),
                        ("Upload it:","to this Canvas assignment.")])
@@ -283,7 +292,8 @@ def step03():
         if es:
             h=banner(f"M&oacute;dulo {MOD} &bull; Paso 03","Selecci&oacute;n y Edici&oacute;n","Selecciona tus 6 mejores fotos y ed&iacute;talas con el preset de pel&iacute;cula.","#top","Back to English", HICON_DESIGN)
             h+=type_card("edit","Paso 03 &middot; Edita","Dale un Look de Pel&iacute;cula",
-                para("Selecciona tus <strong>6 mejores</strong> fotos y ed&iacute;talas desde RAW con el <strong>preset de pel&iacute;cula Blind Roll</strong>. Est&aacute; en tu carpeta del proyecto."))
+                float_right(S3_FLOAT,"Manos de un estudiante editando una foto de la Academia de Artes de PV en Lightroom Classic","Aplica el preset, luego ajusta un poco.")
+                + para("Selecciona tus <strong>6 mejores</strong> fotos y ed&iacute;talas desde RAW con el <strong>preset de pel&iacute;cula Blind Roll</strong>. Est&aacute; en tu carpeta del proyecto."))
             h+=deliverables_box(True,[("6 fotos editadas:","cada una exportada como JPG de alta resoluci&oacute;n."),
                                       ("1 hoja de contacto 6-Up:","JPG de alta resoluci&oacute;n, con tus 6 fotos finales.")],files=7)
             h+=card("EDITA / SIMPLE","Cuatro Pasos",
@@ -296,7 +306,8 @@ def step03():
         else:
             h=banner(f"Module {MOD} &bull; Step 03","Cull &amp; Edit","Select your 6 strongest frames and edit them with the film preset.","#espanol","Clic para Espa&ntilde;ol", HICON_DESIGN)
             h+=type_card("edit","Step 03 &middot; Edit","Give It a Film Look",
-                para("Select your <strong>6 strongest</strong> frames and edit them from RAW with the <strong>Blind Roll Film preset</strong>. It is in your project folder."))
+                float_right(S3_FLOAT,"A student's hands editing a photo of the PV Academy of Arts in Lightroom Classic","Apply the preset, then adjust a little.")
+                + para("Select your <strong>6 strongest</strong> frames and edit them from RAW with the <strong>Blind Roll Film preset</strong>. It is in your project folder."))
             h+=deliverables_box(False,[("6 edited photos:","each one exported as a high-resolution JPG."),
                                        ("1 contact sheet (6-Up):","high-resolution JPG, showing your final 6.")],files=7)
             h+=card("EDIT / KEEP IT SIMPLE","Four Moves",
@@ -316,7 +327,8 @@ def step04():
         if es:
             h=banner(f"M&oacute;dulo {MOD} &bull; Paso 04","Reflexi&oacute;n","Cuenta c&oacute;mo te fue trabajar sin pantalla.","#top","Back to English", HICON_REFLECT)
             h+=type_card("reflection","Paso 04 &middot; Reflexiona","Completa la Reflexi&oacute;n",
-                para("Abre el documento de reflexi&oacute;n en <strong>Pages</strong>. Est&aacute; en tu carpeta del proyecto. Escribe en oraciones completas y s&eacute; honesto.")
+                float_right(S4_FLOAT,"Un estudiante escribe su reflexi&oacute;n en su iPad con teclado en una mesa del campus","Escribe tu reflexi&oacute;n en tu iPad.")
+                + para("Abre el documento de reflexi&oacute;n en <strong>Pages</strong>. Est&aacute; en tu carpeta del proyecto. Escribe en oraciones completas y s&eacute; honesto.")
                 + bullets([("Sin pantalla:","&iquest;c&oacute;mo se sinti&oacute; trabajar solo con el visor?"),
                            ("El medidor:","&iquest;cu&aacute;ndo subiste o bajaste la exposici&oacute;n a prop&oacute;sito?"),
                            ("Tu primera mirada:","&iquest;qu&eacute; te sorprendi&oacute; al ver tus fotos?")]))
@@ -325,7 +337,8 @@ def step04():
         else:
             h=banner(f"Module {MOD} &bull; Step 04","Reflection","Tell how it went working with no screen.","#espanol","Clic para Espa&ntilde;ol", HICON_REFLECT)
             h+=type_card("reflection","Step 04 &middot; Reflect","Complete the Reflection",
-                para("Open the reflection document in <strong>Pages</strong>. It is in your project folder. Write in full sentences and be honest.")
+                float_right(S4_FLOAT,"A student types his reflection on his iPad keyboard case at a campus table","Type your reflection on your iPad.")
+                + para("Open the reflection document in <strong>Pages</strong>. It is in your project folder. Write in full sentences and be honest.")
                 + bullets([("No screen:","how did it feel to work with only the viewfinder?"),
                            ("The meter:","when did you go brighter or darker on purpose?"),
                            ("Your first look:","what surprised you when you saw your photos?")]))
