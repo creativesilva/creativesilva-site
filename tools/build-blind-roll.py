@@ -23,6 +23,12 @@ HERO=f"{SITE}/assets/images/blind-roll/blind-roll-hero-v1.jpg"
 HAVE_HERO=True
 IMG=f"{SITE}/assets/images/blind-roll"
 S2_FLOAT=f"{IMG}/blind-roll-step02-float-v2.jpg"
+FILM_ROLL=f"{IMG}/blind-roll-film-roll-v1.png"
+def film_roll(alt):
+    # Cutout object (transparent PNG): no teal frame, sized small and centered in the float column.
+    return ('<!--FLOAT-->'
+      f'<img src="{FILM_ROLL}" alt="{alt}" style="display:block;width:100%;max-width:240px;height:auto;margin:0 auto;" />'
+      '<!--/FLOAT-->')
 S3_FLOAT=f"{IMG}/blind-roll-step03-float-v1.jpg"
 S4_FLOAT=f"{IMG}/blind-roll-step04-float-v1.jpg"
 HAVE_DOWNLOADS=True
@@ -230,7 +236,8 @@ def step02():
         if es:
             h=banner(f"M&oacute;dulo {MOD} &bull; Paso 02","Captura y Contacto","Captura tus 24 fotos solo con el visor, luego arma tu hoja de contacto 12-Up.","#top","Back to English", HICON_PHOTO_WALK)
             h+=type_card("photo-walk","Paso 02 &middot; Captura","Tu C&aacute;mara Es Ahora una C&aacute;mara de Pel&iacute;cula",
-                para("La pantalla de tu c&aacute;mara est&aacute; cerrada con cinta. Desde ahora, solo tienes el <strong>visor</strong> y tu <strong>medidor de luz</strong>.")
+                film_roll("Un rollo de pel&iacute;cula de 35 mm con 24 exposiciones")
+                + para("La pantalla de tu c&aacute;mara est&aacute; cerrada con cinta. Desde ahora, solo tienes el <strong>visor</strong> y tu <strong>medidor de luz</strong>.")
                 + para("Trabajas en pareja con <strong>una c&aacute;mara</strong>. Un compa&ntilde;ero captura hoy. Ma&ntilde;ana cambian. El compa&ntilde;ero que no captura ayuda: lee la Lista de Capturas y cuenta las fotos."))
             h+=deliverables_box(True,[("Hoja de contacto 12-Up:","tus 24 fotos sin editar, en JPG de alta resoluci&oacute;n (24 fotos llenan 2 p&aacute;ginas).")],files=2)
             h+=camera_card(True)
@@ -256,7 +263,8 @@ def step02():
         else:
             h=banner(f"Module {MOD} &bull; Step 02","Capture &amp; Contact","Capture your 24 frames with only the viewfinder, then build your 12-Up contact sheet.","#espanol","Clic para Espa&ntilde;ol", HICON_PHOTO_WALK)
             h+=type_card("photo-walk","Step 02 &middot; Capture","Your Camera Is Now a Film Camera",
-                para("Your camera screen is closed and taped. From now on, all you have is the <strong>viewfinder</strong> and your <strong>light meter</strong>.")
+                film_roll("A 35mm roll of film with 24 exposures")
+                + para("Your camera screen is closed and taped. From now on, all you have is the <strong>viewfinder</strong> and your <strong>light meter</strong>.")
                 + para("You work with a partner and <strong>one camera</strong>. One partner captures today. You switch tomorrow. The partner who is not capturing helps: read the Capture List and count the frames."))
             h+=deliverables_box(False,[("12-Up contact sheet:","your 24 unedited frames, as high-resolution JPGs (24 frames fill 2 pages).")],files=2)
             h+=camera_card(False)
