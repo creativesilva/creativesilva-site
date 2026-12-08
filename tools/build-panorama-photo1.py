@@ -20,7 +20,7 @@ ZIP_ES=f"{SITE}/assets/templates/panorama/Panorama-Project-Folder-ES.zip"
 
 # Hero stays OFF until the V.E.R.A. image is placed. A missing image renders nothing.
 IMG=f"{SITE}/assets/images/panorama"
-HERO=f"{IMG}/panorama-hero-v1.jpg"
+HERO=f"{IMG}/panorama-hero-v2.jpg"
 HAVE_HERO=True
 S2_FLOAT=f"{IMG}/panorama-step02-float-v1.jpg"
 
@@ -173,7 +173,7 @@ def overview():
             h+=type_card("overview","Paso 01 &middot; Resumen","Haz una Foto Extra Ancha",
                 para("Una <strong>panor&aacute;mica</strong> es una foto extra ancha. La haces con <strong>5 fotos</strong> tomadas de izquierda a derecha. Luego Lightroom las une en una sola foto.")
                 + para("Trabajas en pareja con una Canon EOS R50 en un <strong>tr&iacute;pode</strong>. Uno es el <strong>Operador de C&aacute;mara</strong> y el otro es el <strong>Grip</strong>.")
-                + (framed(HERO,"Dos estudiantes de pie detrDos estudiantes de fotograf&iacute;a hacen una panor&aacute;mica con una c&aacute;mara en un tr&iacute;pode en el campusaacute;s de una cDos estudiantes de fotograf&iacute;a hacen una panor&aacute;mica con una c&aacute;mara en un tr&iacute;pode en el campusaacute;mara en un trDos estudiantes de fotograf&iacute;a hacen una panor&aacute;mica con una c&aacute;mara en un tr&iacute;pode en el campusiacute;pode que apunta a la Academia de Artes de PV") if HAVE_HERO else ""))
+                + (framed(HERO,"Dos estudiantes revisan la pantalla de una c&aacute;mara en un tr&iacute;pode frente a la Academia de Artes de PV") if HAVE_HERO else ""))
             h+=card("EL PLAN / DOS D&Iacute;AS","Tu Plan",
                 bullets([("D&iacute;a 1:","un compa&ntilde;ero es el Operador de C&aacute;mara. El otro es el Grip."),
                          ("D&iacute;a 2:","cambian de rol. El Grip ahora es el Operador de C&aacute;mara."),
@@ -198,7 +198,7 @@ def overview():
             h+=type_card("overview","Step 01 &middot; Overview","Make One Extra-Wide Photo",
                 para("A <strong>panorama</strong> is an extra-wide photo. You make it with <strong>5 frames</strong> taken from left to right. Then Lightroom joins them into one photo.")
                 + para("You work with a partner and a Canon EOS R50 on a <strong>tripod</strong>. One of you is the <strong>Camera Operator</strong>. The other is the <strong>Grip</strong>.")
-                + (framed(HERO,"Two students stand behind a camera on a tripod aimed at the PV Academy of Arts") if HAVE_HERO else ""))
+                + (framed(HERO,"Two students check the screen of a camera on a tripod in front of the PV Academy of Arts") if HAVE_HERO else ""))
             h+=card("THE PLAN / TWO DAYS","Your Plan",
                 bullets([("Day 1:","one partner is the Camera Operator. The other is the Grip."),
                          ("Day 2:","you switch roles. The Grip is now the Camera Operator."),
