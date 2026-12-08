@@ -22,7 +22,6 @@ ZIP_ES=f"{SITE}/assets/templates/blind-roll/Blind-Roll-Project-Folder-ES.zip"
 HERO=f"{SITE}/assets/images/blind-roll/blind-roll-hero-v1.jpg"
 HAVE_HERO=True
 IMG=f"{SITE}/assets/images/blind-roll"
-OV_FLOAT=f"{IMG}/blind-roll-overview-float-v1.jpg"
 S2_FLOAT=f"{IMG}/blind-roll-step02-float-v1.jpg"
 S3_FLOAT=f"{IMG}/blind-roll-step03-float-v1.jpg"
 S4_FLOAT=f"{IMG}/blind-roll-step04-float-v1.jpg"
@@ -171,8 +170,7 @@ def overview():
                 + film_strip(True)
                 + (framed(HERO,"Dos estudiantes miran la pantalla de la c&aacute;mara cubierta con cinta frente a la Academia de Artes de PV") if HAVE_HERO else ""))
             h+=card("LAS REGLAS / COMO UN ROLLO DE PEL&Iacute;CULA","Las Reglas",
-                float_right(OV_FLOAT,"La Academia de Artes de PV al atardecer con colores de pel&iacute;cula","Colores de pel&iacute;cula: el look que le dar&aacute;s a tus fotos.")
-                + bullets([("24 fotos en total:","8 de cada uno de tus 3 conceptos."),
+                bullets([("24 fotos en total:","8 de cada uno de tus 3 conceptos."),
                          ("Sin pantalla:","sin ver fotos y sin borrar."),
                          ("Solo modo manual:","t&uacute; eliges cada ajuste."),
                          ("Conf&iacute;a en el medidor:","usa el medidor de luz en el visor.")]))
@@ -201,8 +199,7 @@ def overview():
                 + film_strip(False)
                 + (framed(HERO,"Two students look at a camera screen covered with masking tape in front of the PV Academy of Arts") if HAVE_HERO else ""))
             h+=card("THE RULES / LIKE A ROLL OF FILM","The Rules",
-                float_right(OV_FLOAT,"The PV Academy of Arts at sunset in film colors","Film colors: the look you will give your photos.")
-                + bullets([("24 frames total:","8 for each of your 3 concepts."),
+                bullets([("24 frames total:","8 for each of your 3 concepts."),
                          ("No screen:","no playback and no deleting."),
                          ("Manual mode only:","you choose every setting."),
                          ("Trust the meter:","use the light meter in the viewfinder.")]))
