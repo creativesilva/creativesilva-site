@@ -300,7 +300,7 @@ def step03():
             h+=card("UNE / EN LIGHTROOM","Une Tus 5 Fotos",
                 steps([("Selecciona las 5 fotos:","en el m&oacute;dulo Library, haz clic en la primera foto. Mant&eacute;n <strong>Shift</strong> y haz clic en la quinta."),
                        ("Abre Photo Merge:","en el men&uacute; de arriba, elige <strong>Photo &gt; Photo Merge &gt; Panorama</strong>."),
-                       ("Elige Cylindrical:","y marca <strong>Auto Crop</strong> para limpiar las orillas."),
+                       ("Elige Cylindrical:","marca <strong>Fill Edges</strong> para rellenar los espacios vac&iacute;os, y marca <strong>Auto Crop</strong> para limpiar las orillas."),
                        ("Haz clic en Merge:","Lightroom hace una foto nueva: tu panor&aacute;mica.")])
                 + note("&iquest;No se une? Las fotos no se traslapan lo suficiente. Prueba otra de tus panor&aacute;micas."))
             h+=card("EDITA / SIMPLE","Pule y Exporta",
@@ -317,7 +317,7 @@ def step03():
             h+=card("STITCH / IN LIGHTROOM","Stitch Your 5 Frames",
                 steps([("Select the 5 frames:","in the Library module, click the first frame. Hold <strong>Shift</strong> and click the fifth."),
                        ("Open Photo Merge:","in the top menu, choose <strong>Photo &gt; Photo Merge &gt; Panorama</strong>."),
-                       ("Choose Cylindrical:","and check <strong>Auto Crop</strong> to clean up the edges."),
+                       ("Choose Cylindrical:","check <strong>Fill Edges</strong> to fill in the empty spaces, and check <strong>Auto Crop</strong> to clean up the edges."),
                        ("Click Merge:","Lightroom makes a new photo: your panorama.")])
                 + note("Will not stitch? The frames do not overlap enough. Try another one of your panoramas."))
             h+=card("EDIT / KEEP IT SIMPLE","Polish and Export",
