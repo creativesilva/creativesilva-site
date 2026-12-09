@@ -3,7 +3,7 @@
 # A film-style photo walk on a digital camera: the rear screen is taped shut, students work only
 # through the viewfinder and the light meter, in Manual mode, RAW. A dice game in the student
 # equipment store picks 3 concepts (8 frames each, 24 total). Partners share one camera kit: one
-# partner captures on Day 1, they switch on Day 2. Final 6 are edited with ONE Fujifilm-inspired film preset.
+# partner captures on Day 1, they switch on Day 2. Final 6 are edited with ONE of 3 film presets Mr. Silva curated (Blind Roll Film, Leica Kodachrome, Fuji Light and Airy).
 # Pages: Step 01 Overview (ungraded, dice game link + downloads) + Step 02 Capture & Contact +
 # Step 03 Cull & Edit + Step 04 Reflection (each graded). Regular framework format (Mr. Silva,
 # 2026-12-08): RAW only, no JPEG workflow, no due-date calendar (due dates flex).
@@ -15,8 +15,8 @@ ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),".."))
 AREA="Photography Folder"
 MOD="14"; LABEL="Photography 2A"; PREFIX="photo2"
 STORE=f"{SITE}/reserve.html"
-ZIP_EN=f"{SITE}/assets/templates/blind-roll/Blind-Roll-Project-Folder-EN.zip?v=2"
-ZIP_ES=f"{SITE}/assets/templates/blind-roll/Blind-Roll-Project-Folder-ES.zip?v=2"
+ZIP_EN=f"{SITE}/assets/templates/blind-roll/Blind-Roll-Project-Folder-EN.zip?v=3"
+ZIP_ES=f"{SITE}/assets/templates/blind-roll/Blind-Roll-Project-Folder-ES.zip?v=3"
 
 # Image slots stay OFF until the V.E.R.A. images are placed. A missing image renders nothing.
 HERO=f"{SITE}/assets/images/blind-roll/blind-roll-hero-v1.jpg"
@@ -154,16 +154,32 @@ def store_button(es):
 def downloads_block(es):
     if es:
         heading="Descarga Tus Archivos"
-        lead=("Descarga la carpeta del proyecto Blind Roll. Adentro tienes una carpeta <strong>RAW Images</strong>, el <strong>preset de pel&iacute;cula</strong> para Lightroom Classic y tu documento de <strong>reflexi&oacute;n</strong> de Pages.")
+        lead=("Descarga la carpeta del proyecto Blind Roll. Adentro tienes una carpeta <strong>RAW Images</strong>, los <strong>3 presets de pel&iacute;cula</strong> que eligi&oacute; Mr. Silva para Lightroom Classic y tu documento de <strong>reflexi&oacute;n</strong> de Pages.")
         btn=dl_link(ZIP_ES,"Carpeta del Proyecto Blind Roll (ZIP)",row=True)
     else:
         heading="Download Your Files"
-        lead=("Download the Blind Roll project folder. Inside you have a <strong>RAW Images</strong> folder, the <strong>film preset</strong> for Lightroom Classic, and your Pages <strong>reflection</strong> document.")
+        lead=("Download the Blind Roll project folder. Inside you have a <strong>RAW Images</strong> folder, the <strong>3 film presets</strong> Mr. Silva curated for Lightroom Classic, and your Pages <strong>reflection</strong> document.")
         btn=dl_link(ZIP_EN,"Blind Roll Project Folder (ZIP)",row=True)
     return ('<div style="background:linear-gradient(180deg,rgba(255,107,26,0.12) 0%,rgba(255,107,26,0.03) 100%);border:1px solid rgba(255,107,26,0.30);border-left:6px solid #FF6B1A;padding:30px;overflow:hidden;position:relative;margin-bottom:24px;">'
       + section_header(DL_ICON, heading, "#FF6B1A", "#ffb27c") + para(lead)
       + f'<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">{btn}</div>'
       + folder_note(es, AREA) + '</div>')
+
+def presets_card(es):
+    # Mr. Silva's 3 curated film presets (2026-12-09). One look per roll, like real film.
+    if es:
+        return resources_card("Los 3 Presets de Pel&iacute;cula",
+            para("Mr. Silva eligi&oacute; estos <strong>3 presets</strong> para que explores el look de pel&iacute;cula. Est&aacute;n en la carpeta <strong>Film Presets</strong> de tu proyecto.")
+            + bullets([("Blind Roll Film:","sombras verde azulado y luces c&aacute;lidas, con colores de pel&iacute;cula Fuji."),
+                       ("Leica Kodachrome:","rojos profundos, cielos azules y sombras oscuras, como la pel&iacute;cula Kodachrome."),
+                       ("Fuji Light and Airy:","suave, claro y pastel, como pel&iacute;cula Fuji con mucha luz.")], accent="#8b5cf6")
+            + note("Prueba los 3. Luego elige uno y &uacute;salo en tus 6 fotos, as&iacute; tu rollo se ve como una sola pel&iacute;cula."), True)
+    return resources_card("The 3 Film Presets",
+        para("Mr. Silva curated these <strong>3 presets</strong> for you to use and explore the film look. They are in the <strong>Film Presets</strong> folder in your project folder.")
+        + bullets([("Blind Roll Film:","teal shadows and warm highlights, with Fuji film color."),
+                   ("Leica Kodachrome:","deep reds, blue skies, and rich dark shadows, like Kodachrome film."),
+                   ("Fuji Light and Airy:","soft, bright, and pastel, like Fuji film with lots of light.")], accent="#8b5cf6")
+        + note("Try all 3. Then pick one and use it on all 6 photos, so your roll looks like one film."), False)
 
 # ================= STEP 01: Overview (ungraded) =================
 def overview():
@@ -188,10 +204,11 @@ def overview():
                          ("Guarda tu lista:","toca <strong>Guardar en Fotos</strong> para guardar tu Lista de Capturas.")])
                 + store_button(True))
             if HAVE_DOWNLOADS: h+=downloads_block(True)
+            h+=presets_card(True)
             h+=card("C&Oacute;MO FUNCIONA / TU PLAN","De los Dados a Tus 6 Finales",
                 para("Ahora est&aacute;s en el Paso 01. Trabajas en pareja con <strong>una c&aacute;mara</strong>. Un compa&ntilde;ero captura el primer d&iacute;a y cambian al d&iacute;a siguiente.")
                 + bullets([("Paso 02 &middot; Captura y Contacto:","captura tus 24 fotos y arma tu hoja de contacto 12-Up."),
-                           ("Paso 03 &middot; Selecci&oacute;n y Edici&oacute;n:","edita tus 6 mejores con el preset de pel&iacute;cula."),
+                           ("Paso 03 &middot; Selecci&oacute;n y Edici&oacute;n:","edita tus 6 mejores con uno de los 3 presets de pel&iacute;cula."),
                            ("Paso 04 &middot; Reflexi&oacute;n:","cuenta c&oacute;mo te fue sin pantalla.")]))
             h+=standards_box(True, STANDARDS)
             h+=resources_card("Palabras Clave", vocab_grid("Conoce Estas Palabras",
@@ -217,10 +234,11 @@ def overview():
                          ("Save your list:","tap <strong>Save to Photos</strong> to keep your Capture List.")])
                 + store_button(False))
             if HAVE_DOWNLOADS: h+=downloads_block(False)
+            h+=presets_card(False)
             h+=card("HOW THIS WORKS / YOUR PLAN","From the Dice to Your Final 6",
                 para("You are on Step 01 now. You work with a partner and <strong>one camera</strong>. One partner captures on the first day, and you switch the next day.")
                 + bullets([("Step 02 &middot; Capture &amp; Contact:","capture your 24 frames and build your 12-Up contact sheet."),
-                           ("Step 03 &middot; Cull &amp; Edit:","edit your best 6 with the film preset."),
+                           ("Step 03 &middot; Cull &amp; Edit:","edit your best 6 with one of the 3 film presets."),
                            ("Step 04 &middot; Reflection:","tell how it went with no screen.")]))
             h+=standards_box(False, STANDARDS)
             h+=resources_card("Key Words", vocab_grid("Know These Words",
@@ -259,7 +277,7 @@ def step02():
                        ("Imprime a archivo:","haz clic en <strong>Print to File</strong>. Sale un JPG de alta resoluci&oacute;n."),
                        ("S&uacute;bela:","a esta tarea de Canvas.")])
                 + cs_note_12up(True))
-            h+=next_up("SIGUIENTE &middot; PASO 03 - Selecci&oacute;n y Edici&oacute;n","Selecciona tus 6 mejores fotos y ed&iacute;talas con el preset de pel&iacute;cula.")
+            h+=next_up("SIGUIENTE &middot; PASO 03 - Selecci&oacute;n y Edici&oacute;n","Selecciona tus 6 mejores fotos y ed&iacute;talas con un preset de pel&iacute;cula.")
         else:
             h=banner(f"Module {MOD} &bull; Step 02","Capture &amp; Contact","Capture your 24 frames with only the viewfinder, then build your 12-Up contact sheet.","#espanol","Clic para Espa&ntilde;ol", HICON_PHOTO_WALK)
             h+=type_card("photo-walk","Step 02 &middot; Capture","Your Camera Is Now a Film Camera",
@@ -286,7 +304,7 @@ def step02():
                        ("Print to file:","click <strong>Print to File</strong>. You get a high-resolution JPG."),
                        ("Upload it:","to this Canvas assignment.")])
                 + cs_note_12up(False))
-            h+=next_up("UP NEXT &middot; STEP 03 - Cull &amp; Edit","Select your 6 strongest frames and edit them with the film preset.")
+            h+=next_up("UP NEXT &middot; STEP 03 - Cull &amp; Edit","Select your 6 strongest frames and edit them with a film preset.")
         return h
     n,b=page_nav(1)
     return wrap_page(f"Step 2: Capture and Contact | Blind Roll | {LABEL} | PVHS", n, top_wrap(side(False),side(True)), b)
@@ -295,29 +313,31 @@ def step02():
 def step03():
     def side(es):
         if es:
-            h=banner(f"M&oacute;dulo {MOD} &bull; Paso 03","Selecci&oacute;n y Edici&oacute;n","Selecciona tus 6 mejores fotos y ed&iacute;talas con el preset de pel&iacute;cula.","#top","Back to English", HICON_DESIGN)
+            h=banner(f"M&oacute;dulo {MOD} &bull; Paso 03","Selecci&oacute;n y Edici&oacute;n","Selecciona tus 6 mejores fotos y ed&iacute;talas con un preset de pel&iacute;cula.","#top","Back to English", HICON_DESIGN)
             h+=type_card("edit","Paso 03 &middot; Edita","Dale un Look de Pel&iacute;cula",
-                float_right(S3_FLOAT,"Manos de un estudiante editando una foto de la Academia de Artes de PV en Lightroom Classic","Aplica el preset, luego ajusta un poco.")
-                + para("Selecciona tus <strong>6 mejores</strong> fotos y ed&iacute;talas desde RAW con el <strong>preset de pel&iacute;cula Blind Roll</strong>. Est&aacute; en tu carpeta del proyecto."))
+                float_right(S3_FLOAT,"Manos de un estudiante editando una foto de la Academia de Artes de PV en Lightroom Classic","Elige un preset, luego ajusta un poco.")
+                + para("Selecciona tus <strong>6 mejores</strong> fotos y ed&iacute;talas desde RAW con <strong>uno de los 3 presets de pel&iacute;cula</strong>. Est&aacute;n en tu carpeta del proyecto."))
             h+=deliverables_box(True,[("6 fotos editadas:","cada una exportada como JPG de alta resoluci&oacute;n."),
                                       ("1 hoja de contacto 6-Up:","JPG de alta resoluci&oacute;n, con tus 6 fotos finales.")],files=7)
+            h+=presets_card(True)
             h+=card("EDITA / SIMPLE","Cuatro Pasos",
-                steps([("Instala el preset:","en el m&oacute;dulo Develop, haz clic en <strong>+</strong> junto a Presets y elige <strong>Import Presets</strong>. Elige el archivo .xmp de tu carpeta."),
-                       ("Apl&iacute;calo:","haz clic en <strong>Blind Roll Film</strong> en cada una de tus 6 fotos."),
+                steps([("Instala los presets:","en el m&oacute;dulo Develop, haz clic en <strong>+</strong> junto a Presets y elige <strong>Import Presets</strong>. Elige los 3 archivos .xmp de tu carpeta <strong>Film Presets</strong>."),
+                       ("Elige uno:","pru&eacute;balos en el grupo <strong>Blind Roll</strong>. Luego aplica el mismo preset en tus 6 fotos."),
                        ("Ajusta un poco:","exposici&oacute;n y recorte, nada m&aacute;s."),
                        ("Exporta:","tus 6 fotos como JPG. Luego haz tu hoja 6-Up con <strong>Print to File</strong>.")])
                 + cs_note_6up(True))
             h+=next_up("SIGUIENTE &middot; PASO 04 - Reflexi&oacute;n","Cuenta c&oacute;mo te fue trabajar sin pantalla.")
         else:
-            h=banner(f"Module {MOD} &bull; Step 03","Cull &amp; Edit","Select your 6 strongest frames and edit them with the film preset.","#espanol","Clic para Espa&ntilde;ol", HICON_DESIGN)
+            h=banner(f"Module {MOD} &bull; Step 03","Cull &amp; Edit","Select your 6 strongest frames and edit them with a film preset.","#espanol","Clic para Espa&ntilde;ol", HICON_DESIGN)
             h+=type_card("edit","Step 03 &middot; Edit","Give It a Film Look",
-                float_right(S3_FLOAT,"A student's hands editing a photo of the PV Academy of Arts in Lightroom Classic","Apply the preset, then adjust a little.")
-                + para("Select your <strong>6 strongest</strong> frames and edit them from RAW with the <strong>Blind Roll Film preset</strong>. It is in your project folder."))
+                float_right(S3_FLOAT,"A student's hands editing a photo of the PV Academy of Arts in Lightroom Classic","Pick a preset, then adjust a little.")
+                + para("Select your <strong>6 strongest</strong> frames and edit them from RAW with <strong>one of the 3 film presets</strong>. They are in your project folder."))
             h+=deliverables_box(False,[("6 edited photos:","each one exported as a high-resolution JPG."),
                                        ("1 contact sheet (6-Up):","high-resolution JPG, showing your final 6.")],files=7)
+            h+=presets_card(False)
             h+=card("EDIT / KEEP IT SIMPLE","Four Moves",
-                steps([("Install the preset:","in the Develop module, click <strong>+</strong> next to Presets and choose <strong>Import Presets</strong>. Pick the .xmp file in your folder."),
-                       ("Apply it:","click <strong>Blind Roll Film</strong> on each of your 6 photos."),
+                steps([("Install the presets:","in the Develop module, click <strong>+</strong> next to Presets and choose <strong>Import Presets</strong>. Pick the 3 .xmp files in your <strong>Film Presets</strong> folder."),
+                       ("Pick one:","try them in the <strong>Blind Roll</strong> group. Then apply the same preset to all 6 photos."),
                        ("Adjust a little:","exposure and crop, nothing more."),
                        ("Export:","your 6 photos as JPGs. Then make your 6-Up with <strong>Print to File</strong>.")])
                 + cs_note_6up(False))
