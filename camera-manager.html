@@ -2377,16 +2377,14 @@
     .att-logacts{padding:12px 13px 14px;}
     .att-logrow{grid-template-columns:1.9rem minmax(0,1fr) 3.9rem 1.9rem 4.7rem;gap:6px;padding:7px 8px;font-size:.82rem;}
     .att-logrow.att-loghd{padding:2px 8px;}
-    .att-copybtn,.att-dlbtn{font-size:.8rem;}
+    .att-copybtn{font-size:.8rem;}
   }
   .att-logempty{padding:24px 10px;text-align:center;line-height:1.6;font-family:var(--body);font-size:.95rem;color:var(--g-muted);}
   .att-logacts{flex:0 0 auto;display:flex;gap:10px;padding:14px 20px 18px;border-top:1px solid var(--g-edge-soft);}
-  .att-copybtn,.att-dlbtn{flex:1 1 auto;height:46px;font-family:var(--font);font-weight:700;font-size:.86rem;letter-spacing:.03em;border-radius:var(--g-r-md,12px);cursor:pointer;transition:filter .16s,background .16s,border-color .16s,color .16s;}
+  .att-copybtn{flex:1 1 auto;height:46px;font-family:var(--font);font-weight:700;font-size:.86rem;letter-spacing:.03em;border-radius:var(--g-r-md,12px);cursor:pointer;transition:filter .16s,background .16s,border-color .16s,color .16s;}
   .att-copybtn{background:var(--g-teal-lt);color:#04110f;border:none;}
   .att-copybtn:hover{filter:brightness(1.08);}
   .att-copybtn.ok{background:#8ff0bf;}
-  .att-dlbtn{background:var(--g-glass-quiet);color:#dfeeee;border:1px solid var(--g-edge-soft);}
-  .att-dlbtn:hover{border-color:rgba(0,184,184,.5);color:#fff;}
   /* Attendance log: period tabs + date picker so Mr. Silva can browse the whole semester's history, not just today (Chris 2026-12-01). */
   .att-logctl{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--g-edge-soft);}
   .att-logptabs{display:inline-flex;gap:6px;flex-wrap:wrap;}
@@ -7895,7 +7893,7 @@
     return {roster:roster, ex:ex, counts:c, present:roster.length-(c.A+c.T+c.L)};
   }
   // ---- Aeries handoff (Chris 2026-12-10) ----
-  // "Copy for Aeries" builds ONE markdown file Chris pastes into chat; Claude opens Aeries in Chrome and logs it.
+  // "Aeries Handoff" builds ONE markdown file Chris pastes into chat; Claude opens Aeries in Chrome and logs it.
   // Stacking: on today's date it includes every earlier period that has started and was never copied, plus the
   // period on screen, oldest first. Copied periods are remembered per day (localStorage att_aeries_<date>), so
   // the next copy only carries what is new. A past date copies just that one period.
@@ -7938,13 +7936,15 @@
     L.push('Aeries date: '+attAeriesDate(date)+' · Periods: '+periods.join(', '));
     L.push('Aeries: '+ATT_AERIES_URL);
     L.push('');
-    L.push('Steps for Claude:');
-    L.push('1. Open the Aeries link in Chrome (MacBook Air). Set the date to '+attAeriesDate(date)+' and pick each period below.');
-    L.push('2. Match every student by ID. The Aeries # is only a backup check.');
-    L.push('3. Tick only the listed code: A = Absent, T = Tardy (under 30 min), L = Late (30 min or more). Each tick saves.');
-    L.push('4. If a box is already ticked, leave it. Never untick. Do not mark anyone who is not listed.');
-    L.push('5. A period with no exceptions: click "Submit Attendance/Unmarked Students Are Present".');
-    L.push('6. Reload, confirm the marks stuck, then reply with a short report per period.');
+    var data={date:attAeriesDate(date), p:{}, draft:[]};
+    periods.forEach(function(p){ data.p[p]=attLogData(p, date).ex.map(function(r){ return [String(r.sid), r.mark]; }); if(!attLogFinalized(p, date)) data.draft.push(p); });
+    L.push('Steps for Claude (Aeries tab, MacBook Air Chrome):');
+    L.push('1. Load the logger: fetch(\'https://www.creativesilva.com/tools/aeries-log.js\').then(r=>r.text()).then(eval)');
+    L.push('2. Per period: silvaAeries.go(date, period) until "ready", then silvaAeries.apply(list). An empty list submits everyone Present.');
+    L.push('3. Reload, run silvaAeries.check(list), then report per period. Never untick. Ask first about any DRAFT period.');
+    L.push('Codes: A = Absent, T = Tardy (under 30 min), L = Late (30 min or more). Match by student ID.');
+    L.push('');
+    L.push('AERIES-DATA: '+JSON.stringify(data));
     periods.forEach(function(p){ L.push(''); L.push(attAeriesSection(p, date)); });
     return L.join('\n');
   }
@@ -7955,12 +7955,6 @@
     function ok(){ attAeriesMarkCopied(date, stack); if(btn){ btn.textContent=stack.length>1?('Copied '+stack.length+' periods'):'Copied'; btn.classList.add('ok'); setTimeout(function(){ btn.classList.remove('ok'); attAeriesLabel(); },1400); } }
     try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(md).then(ok, function(){ attCopyFallback(md); ok(); }); return; } }catch(e){}
     attCopyFallback(md); ok();
-  }
-  function attDownloadLog(period, date){
-    date=date||attToday();
-    var stack=attAeriesStack(period, date), md=attBuildMarkdown(period, date, stack), blob=new Blob([md],{type:'text/markdown'}), url=URL.createObjectURL(blob);
-    var a=document.createElement('a'); a.href=url; a.download=date+'_Aeries_Roll_P'+stack.join('-P')+'.md'; document.body.appendChild(a); a.click();
-    setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){} },120);
   }
   function attCloseLog(){ var ov=document.querySelector('.att-logmodal'); if(ov){ if(ov._attkey) document.removeEventListener('keydown', ov._attkey); try{ document.body.removeChild(ov); }catch(e){} } }
   // The report: a receipt-style exceptions list + Aeries export. Portaled to <body> so it floats above the
@@ -8032,7 +8026,7 @@
         '</div>'+
       '</div>'+
       '<div class="att-logbody" id="attLogBody"></div>'+
-      '<div class="att-logacts"><button type="button" class="att-copybtn" data-attcopy="1">Copy for Aeries</button><button type="button" class="att-dlbtn" data-attdl="1">Download .md</button></div>'+
+      '<div class="att-logacts"><button type="button" class="att-copybtn" data-attcopy="1">Aeries Handoff</button></div>'+
     '</div>';
     document.body.appendChild(ov);
     ATT_LOG_EDITSET=null;
@@ -8043,7 +8037,6 @@
     ov.querySelector('#attLogCalBtn').onclick=function(e){ e.stopPropagation(); attLogDatePicker(this); };
     ov.querySelector('#attLogLock').onclick=function(e){ e.stopPropagation(); attLogToggleLock(); };
     ov.querySelector('[data-attcopy]').onclick=function(){ attCopyLog(ATT_LOG_PERIOD, ATT_LOG_DATE, this); };
-    ov.querySelector('[data-attdl]').onclick=function(){ attDownloadLog(ATT_LOG_PERIOD, ATT_LOG_DATE); };
     ov._attkey=function(e){ if(e.key==='Escape'){ var m=document.getElementById('attStMenu'), p=document.getElementById('attLogCal'); if(m) m.remove(); else if(p) p.remove(); else done(); } };
     document.addEventListener('keydown', ov._attkey);
     requestAnimationFrame(function(){ ov.classList.add('open'); });
@@ -8051,11 +8044,11 @@
   }
   // Fill the open log for ATT_LOG_PERIOD + ATT_LOG_DATE (period tabs / date button re-call this). A past day
   // not yet loaded shows a one-line loader while it fetches, then re-renders.
-  // Copy button names what it will carry, e.g. "Copy for Aeries · P01, P02, P04" when earlier periods stack.
+  // Handoff button names what it will carry, e.g. "Aeries Handoff · P01, P02, P04" when earlier periods stack.
   function attAeriesLabel(){
     var ov=document.querySelector('.att-logmodal'); if(!ov) return; var b=ov.querySelector('[data-attcopy]'); if(!b) return;
     var st=attAeriesStack(ATT_LOG_PERIOD, ATT_LOG_DATE||attToday());
-    b.textContent=st.length>1?('Copy for Aeries · P'+st.join(', P')):'Copy for Aeries';
+    b.textContent=st.length>1?('Aeries Handoff · P'+st.join(', P')):'Aeries Handoff';
   }
   function attRenderLog(){
     var ov=document.querySelector('.att-logmodal'); if(!ov) return;
