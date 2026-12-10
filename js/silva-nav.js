@@ -85,7 +85,8 @@
       { name: 'Monochromatic Photography',  url: '/curriculum/shared/photo1-monochromatic-photography-overview.html' },
       { name: 'The Important Person Project', url: '/curriculum/shared/photo1-important-person-overview.html' },
       { name: 'Master Photographer',          url: '/curriculum/shared/photo1-master-photographer-overview.html' },
-      { name: 'Mystery Item',                 url: '/curriculum/shared/photo1-mystery-item-overview.html' }
+      { name: 'Mystery Item',                 url: '/curriculum/shared/photo1-mystery-item-overview.html' },
+      { name: 'Panorama',                     url: '/curriculum/shared/photo1-panorama-overview.html' }
     ]},
     { course: 'Photography 2A', modules: [
       { name: 'Composition Photo Walk', url: '/curriculum/shared/photo2-composition-overview.html' },
@@ -102,7 +103,8 @@
       { name: 'Monochromatic Photography',  url: '/curriculum/shared/photo2-monochromatic-photography-overview.html' },
       { name: 'The Important Person Project', url: '/curriculum/shared/photo2-important-person-overview.html' },
       { name: 'Master Photographer',          url: '/curriculum/shared/photo2-master-photographer-overview.html' },
-      { name: 'Mystery Item',                 url: '/curriculum/shared/photo2-mystery-item-overview.html' }
+      { name: 'Mystery Item',                 url: '/curriculum/shared/photo2-mystery-item-overview.html' },
+      { name: 'Blind Roll',                   url: '/curriculum/shared/photo2-blind-roll-overview.html' }
     ]}
   ];
 
@@ -339,6 +341,10 @@
      '/curriculum/shared/photo1-mystery-item-step02-capture-contact.html',
      '/curriculum/shared/photo1-mystery-item-step03-cull-edit.html',
      '/curriculum/shared/photo1-mystery-item-step04-reflection.html'],
+    ['/curriculum/shared/photo1-panorama-overview.html',
+     '/curriculum/shared/photo1-panorama-step02-capture-contact.html',
+     '/curriculum/shared/photo1-panorama-step03-cull-edit.html',
+     '/curriculum/shared/photo1-panorama-step04-reflection.html'],
     ['/curriculum/photo2/photo2a-home.html',
      '/curriculum/photo2/photo2a-course-overview.html',
      '/curriculum/photo2/photo2a-syllabus.html'],
@@ -407,7 +413,11 @@
     ['/curriculum/shared/photo2-mystery-item-overview.html',
      '/curriculum/shared/photo2-mystery-item-step02-capture-contact.html',
      '/curriculum/shared/photo2-mystery-item-step03-cull-edit.html',
-     '/curriculum/shared/photo2-mystery-item-step04-reflection.html']
+     '/curriculum/shared/photo2-mystery-item-step04-reflection.html'],
+    ['/curriculum/shared/photo2-blind-roll-overview.html',
+     '/curriculum/shared/photo2-blind-roll-step02-capture-contact.html',
+     '/curriculum/shared/photo2-blind-roll-step03-cull-edit.html',
+     '/curriculum/shared/photo2-blind-roll-step04-reflection.html']
   ];
 
   var SEQUENCE = [];
