@@ -7830,8 +7830,8 @@
   }
   function attPrintIcon(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14.5h10V21H7z"/></svg>'; }
   // Substitute seating chart (Chris 2026-12-10): one landscape letter page. Left = the room grid with every
-  // student's name at their seat; right = an alphabetical roll list (Aeries #, name, seat, A/T boxes) the sub
-  // can mark. Opens in a new tab with a Print button. Lock status is NOT printed (the padlock says it).
+  // student's name at their seat; right = a seat-order list (seat, name, student ID); bottom = the
+  // phone-pocket policy. No photos (students can swap seats). Opens in a new tab with a Print button. Lock status is NOT printed (the padlock says it).
   function attPrintSeating(period){
     var meta=attPeriodMeta(period), lay=ATT_LAYOUTS[meta.room]||{cols:'1fr',grid:[]}, roster=attRoster(period), t=attPeriodTimes(period);
     var bySeat={}; roster.forEach(function(s){ bySeat[String(parseInt(s.seat,10))]=s; });
@@ -7846,30 +7846,31 @@
         return '<div class="seat"><em>'+esc(cell)+'</em><b>'+esc(attName1(st))+'</b><span>'+esc(attName2(st))+'</span></div>';
       }).join('')+'</div>';
     }).join('');
-    // Sub roll list in SEAT order, seat # on the left (Chris 2026-12-10); the Aeries # sits in the far-right column.
-    var list=roster.slice().sort(function(a,b){ return (parseInt(a.seat,10)||999)-(parseInt(b.seat,10)||999); }).map(function(st){ return '<tr><td class="n">'+esc(String(parseInt(st.seat,10)||''))+'</td><td>'+esc((st.last||'')+', '+attName1(st))+'</td><td class="bx"></td><td class="bx"></td><td class="ae">'+esc(st.aeries)+'</td></tr>'; }).join('');
+    // Sub reference list in SEAT order: seat #, name, student ID (Chris 2026-12-10). Subs take roll in Aeries on an
+    // iPad, so no check boxes or roll instructions; the page is a seating check plus the phone policy.
+    var list=roster.slice().sort(function(a,b){ return (parseInt(a.seat,10)||999)-(parseInt(b.seat,10)||999); }).map(function(st){ return '<tr><td class="n">'+esc(String(parseInt(st.seat,10)||''))+'</td><td>'+esc((st.last||'')+', '+attName1(st))+'</td><td class="ae">'+esc(st.sid)+'</td></tr>'; }).join('');
     var when=attLongDate(attToday());
     var html='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Seating Chart P'+esc(period)+'</title><style>'+
       '@page{size:letter landscape;margin:.35in;} *{box-sizing:border-box;} body{font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color:#111;margin:0;padding:18px;}'+
       '.bar{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:3px solid #007474;padding-bottom:6px;margin-bottom:10px;}'+
       'h1{font-size:22px;margin:0;color:#007474;} .sub{font-size:12.5px;color:#005757;font-weight:700;margin-top:2px;} .dt{font-size:11.5px;color:#666;text-align:right;}'+
       '.pbtn{font:700 13px -apple-system,Helvetica,Arial;background:#007474;color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;margin-bottom:4px;}'+
-      '.wrap{display:grid;grid-template-columns:1fr 2.75in;gap:14px;align-items:start;}'+
+      '.wrap{display:grid;grid-template-columns:1fr 2.9in;gap:14px;align-items:start;}'+
       '.room{border:1.5px solid #c9dede;border-radius:8px;padding:8px;} .row{display:grid;gap:5px;margin-bottom:5px;} .sp{height:14px;}'+
-      '.seat{border:1.5px solid #007474;border-radius:6px;height:.78in;padding:3px 4px;display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative;overflow:hidden;}'+
+      '.seat{border:1.5px solid #007474;border-radius:6px;height:.82in;padding:3px 4px;display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative;overflow:hidden;}'+
       '.seat em{position:absolute;top:2px;left:4px;font-style:normal;font-size:9.5px;font-weight:700;color:#005757;}'+
       '.seat b{font-size:12px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .seat span{font-size:10px;line-height:1.15;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'+
       '.seat.vac{border:1.5px dashed #bbb;color:#999;} .seat i{font-size:9.5px;font-style:normal;color:#999;} .seat.desk{background:#e6f3f3;border-color:#005757;} .seat.desk i{color:#005757;}'+
-      'table{width:100%;border-collapse:collapse;font-size:10.5px;} th{background:#007474;color:#fff;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;padding:4px 3px;text-align:left;}'+
-      'td{border-bottom:1px solid #dde9e9;padding:3px 3px;height:.2in;} td.n{text-align:center;color:#005757;font-weight:700;width:.28in;} td.bx{width:.26in;border-left:1px solid #dde9e9;} td.ae{text-align:center;color:#888;font-size:9.5px;width:.42in;border-left:1px solid #dde9e9;} th.c{text-align:center;}'+
-      '.key{font-size:10px;color:#444;margin-top:6px;line-height:1.35;} .key b{color:#FF6B00;}'+
+      'table{width:100%;border-collapse:collapse;font-size:10.5px;} th{background:#007474;color:#fff;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;padding:4px 3px;text-align:left;white-space:nowrap;}'+
+      'td{border-bottom:1px solid #dde9e9;padding:2px 3px;height:.205in;} td.n{text-align:center;color:#005757;font-weight:700;width:.28in;} td.bx{width:.26in;border-left:1px solid #dde9e9;} td.ae{text-align:center;color:#555;width:.7in;border-left:1px solid #dde9e9;} th.c{text-align:center;}'+
+      '.policy{margin-top:12px;border:1.5px solid #FF6B00;border-left:6px solid #FF6B00;border-radius:6px;padding:7px 10px;font-size:11.5px;line-height:1.4;color:#222;} .policy b{color:#FF6B00;}'+
       '@media print{.pbtn{display:none;} body{padding:0;}}'+
       '</style></head><body>'+
       '<div class="bar"><div><h1>Seating Chart &middot; Period '+esc(period)+'</h1><div class="sub">'+esc(meta.course)+' &middot; Room '+esc(meta.room)+' &middot; '+esc(attHM12(t.s))+' - '+esc(attHM12(t.e))+' &middot; Mr. Silva</div></div>'+
       '<div class="dt"><button class="pbtn" onclick="window.print()">Print</button><br>'+esc(when)+' &middot; '+roster.length+' students</div></div>'+
-      '<div class="wrap"><div class="room">'+grid+'</div>'+
-      '<div><table><thead><tr><th class="c">Seat</th><th>Student</th><th class="c">A</th><th class="c">T</th><th class="c">Aeries</th></tr></thead><tbody>'+list+'</tbody></table>'+
-      '<div class="key"><b>Substitute:</b> mark <b>A</b> if absent, <b>T</b> if tardy. Leave blank if present. Please leave this sheet for Mr. Silva.</div></div></div>'+
+      '<div class="wrap"><div><div class="room">'+grid+'</div>'+'<div class="policy"><b>Phone Policy:</b> Students must place their phones in the wall pocket chart, in the pocket numbered to match their assigned workstation, for the entire period. Please enforce this policy and confirm students are seated at their assigned workstations. Thank you. &middot; Mr. Silva</div>'+'</div>'+
+      '<div><table><thead><tr><th class="c">Seat</th><th>Student</th><th class="c">Student ID</th></tr></thead><tbody>'+list+'</tbody></table>'+
+       '</div></div>'+
       '</body></html>';
     var w=window.open('','_blank'); if(!w){ silvaToast('Allow pop-ups to print the seating chart.'); return; }
     w.document.open(); w.document.write(html); w.document.close();
