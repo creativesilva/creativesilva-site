@@ -107,6 +107,8 @@ Chris's words: *"why don't you always audit to think of things like this, stream
 
 **Photo walk dice games (LOCKED 2026-12-07):** the reusable store game (3D physics die, sound, one second chance, Capture List) is documented in **`PHOTOWALK_GAME_FRAMEWORK.md`**. A new game is ONE JSON file in `pvhs-dashboard/games/` (see its `README.md`); do not hard-code game content in `reserve.html`.
 
+**Aeries attendance handoff (LOCKED 2026-12-10):** the Equipment Manager Attendance Log has ONE button, **Aeries Handoff** (no download). It copies a markdown file that stacks every earlier period of the day not yet handed off, plus the one on screen, and carries an `AERIES-DATA:` JSON line. Chris pastes it into chat; Claude opens `https://santamariajuhsd.aeries.net/teacher/TeacherAttendance.aspx` in **Chrome on the MacBook Air**, loads **`tools/aeries-log.js`** (`fetch(...).then(r=>r.text()).then(eval)`), and per period runs `silvaAeries.go(date, period)` → `apply(list)` → reload → `check(list)`. Match by student ID, never untick, ask before logging a DRAFT period, an empty list = "Submit Attendance/Unmarked Students Are Present." Aeries codes: **A** Absent, **T** Tardy under 30 min, **L** Late 30+ min (X/Y unused). Ticking a box saves on its own. End with a short per-period report. No screenshots unless something fails.
+
 ---
 
 ## Design Standard & Self-Audit (NON-NEGOTIABLE, applies to every visual/UI deliverable)
