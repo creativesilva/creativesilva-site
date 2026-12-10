@@ -36,6 +36,7 @@
   }
   async function apply(list){
     var out=[], s=status();
+    if(!s.students) return {result:'NOT ON A CLASS ROSTER (logged out?)', status:s};
     if(!list||!list.length){
       var b=[].slice.call(document.querySelectorAll('input,button,a,span,div')).filter(function(e){ return e.offsetParent!==null && e.children.length===0 && /Unmarked Students Are Present/i.test(e.value||e.textContent); })[0];
       if(!b) return {period:s.period, result:'no-exceptions: submit button not visible (already submitted?)', missing:s.missing};
@@ -62,7 +63,7 @@
       if(want[sid]){ if(m.indexOf(want[sid])<0) bad.push(sid+' wants '+want[sid]+' has '+(m||'none')); }
       else if(m) extra.push(sid+' has '+m);
     });
-    return {period:s.period, date:s.date, ok:!bad.length, wrong:bad, otherMarks:extra, missing:s.missing};
+    return {period:s.period, date:s.date, ok:(s.students>0 && !bad.length), students:s.students, wrong:bad, otherMarks:extra, missing:s.missing};
   }
   window.silvaAeries={status:status, go:go, apply:apply, check:check};
   return 'silvaAeries ready';
