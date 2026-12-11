@@ -720,6 +720,24 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(150,235,245,.45);border:3px 
 .bag-vip-tx span{color:rgba(255,255,255,.72);}
 .bag-vip-n{font-size:.74rem;color:#ffd166;font-weight:700;white-space:nowrap;}
 .resv-pill.vip{margin-right:6px;color:#1a1200;background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#b8860b);border:0;}
+/* Apply Rewards on an existing reservation + the VIP celebration (Chris 2026-12-11) */
+.bag-vip:not(.on):not(.off){border-color:rgba(245,197,66,.6);box-shadow:0 0 0 0 rgba(245,197,66,.4);animation:vipNudge 2.4s ease-out 2;}
+.resv-vip{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;width:100%;margin:10px 0 4px;padding:11px 14px;border-radius:var(--g-r-md);
+  border:1px solid rgba(245,197,66,.6);background:linear-gradient(100deg,rgba(60,46,8,.94),rgba(24,20,8,.94));color:#fff;font:inherit;text-align:left;cursor:pointer;min-height:48px;}
+.resv-vip:hover{box-shadow:0 0 18px rgba(245,197,66,.30);}
+.resv-vip-tx{display:flex;flex-direction:column;min-width:0;font-size:.82rem;} .resv-vip-tx b{font-size:.95rem;color:#ffd166;} .resv-vip-tx span{color:rgba(255,255,255,.75);}
+.resv-vipconfirm{border-color:rgba(245,197,66,.5);} .resv-vipconfirm>span{color:#ffd166;} .resv-vipyes{background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#b8860b)!important;color:#1a1200!important;border:0!important;}
+@keyframes vipNudge{0%{box-shadow:0 0 0 0 rgba(245,197,66,.45);}100%{box-shadow:0 0 0 14px rgba(245,197,66,0);}}
+.vip-celeb{position:fixed;inset:0;z-index:480;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,8,20,.72);opacity:0;transition:opacity .3s ease;cursor:pointer;}
+.vip-celeb.show{opacity:1;}
+.vip-celeb-in{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;transform:scale(.8);transition:transform .45s cubic-bezier(.2,1.4,.4,1);}
+.vip-celeb.show .vip-celeb-in{transform:scale(1);}
+.vip-celeb-card{position:relative;width:min(300px,72vw);aspect-ratio:1.586;border-radius:16px;overflow:hidden;box-shadow:0 0 40px rgba(245,197,66,.55),0 18px 50px rgba(0,0,0,.5);animation:vipFlip 1s cubic-bezier(.2,.9,.3,1) both;}
+.vip-celeb-card img{width:100%;height:100%;object-fit:cover;display:block;}
+.vip-celeb-t{font-family:var(--font-head);font-weight:700;font-size:1.9rem;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(135deg,#fff1b8,#f5c542 45%,#e8e8ec 75%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:8px;}
+.vip-celeb-s{font-size:1.02rem;color:#fff;} .vip-celeb-h{font-size:.78rem;color:rgba(255,255,255,.6);margin-top:6px;}
+@keyframes vipFlip{0%{transform:perspective(900px) rotateY(-180deg) scale(.6);opacity:0;}60%{opacity:1;}100%{transform:perspective(900px) rotateY(0) scale(1);opacity:1;}}
+@media (prefers-reduced-motion:reduce){.vip-celeb-card{animation:none;} .bag-vip{animation:none!important;}}
 .sov.under > .sheet{visibility:hidden;}   /* profile hides under My Rewards so it never shows through the glass */
 /* Language picker sized to its words, not the card (Chris 2026-12-03: "seems excessive") */
 .lang-seg{display:inline-grid;grid-template-columns:auto auto;width:auto;gap:2px;padding:3px;}

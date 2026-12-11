@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/store.css?v=56" />
-<link rel="stylesheet" href="/css/store-glass.css?v=50" />
+<link rel="stylesheet" href="/css/store-glass.css?v=53" />
 <link rel="stylesheet" href="/css/store-glass-7.css?v=5" />
 <!-- Live PVHS school calendar (next school day + the pickup/return time windows). Mirrored to creativesilva.com in production. -->
 <script src="https://creativesilva.github.io/pvhs_tools/schedule-data.js"></script>
@@ -595,7 +595,7 @@
     'Hold up to 3 passes. Unused passes expire at the end of the semester.':'Puedes tener hasta 3 pases. Los pases sin usar vencen al final del semestre.',
     'One pass per rental. Camera kits only.':'Un pase por renta. Solo kits de cámara.',
     'Only 2 VIP rentals can be out at a time.':'Solo 2 rentas VIP pueden estar fuera a la vez.',
-    'Use VIP Pass':'Usar Pase VIP','Keep it one extra school day. Return %s.':'Quédatelo un día de clases más. Devuélvelo el %s.',
+    'Use VIP Pass':'Usar Pase VIP','Apply Rewards':'Usar Premios','VIP Pass applied!':'¡Pase VIP activado!','Use 1 VIP Pass? Return %s instead of %s.':'¿Usar 1 Pase VIP? Devuélvelo el %s en vez del %s.','Yes, use it':'Sí, úsalo','Not now':'Ahora no','Keep your camera until %s.':'Quédate con tu cámara hasta el %s.','Tap anywhere to close.':'Toca para cerrar.','Could not apply your VIP Pass. Try again.':'No se pudo usar tu Pase VIP. Inténtalo otra vez.','Keep it one extra school day. Return %s.':'Quédatelo un día de clases más. Devuélvelo el %s.',
     'VIP Pass on':'Pase VIP activado','Return %s with your VIP Pass.':'Devuélvelo el %s con tu Pase VIP.',
     'Two VIP rentals are already out. Try again tomorrow.':'Ya hay 2 rentas VIP fuera. Inténtalo mañana.',
     'You have %s':'Tienes %s','Turn off':'Quitar','See all':'Ver todo','VIP':'VIP',
@@ -1589,7 +1589,7 @@
     var rv=document.getElementById('bagReserve'); if(rv) rv.onclick=submitReservation;
     var sv=document.getElementById('bagSave'); if(sv) sv.onclick=saveModify;
     var cmb=document.getElementById('bagCancelMod'); if(cmb) cmb.onclick=cancelModify;
-    var vT=document.getElementById('bagVip'); if(vT) vT.onclick=function(){ VIP_ON=!VIP_ON; renderDates(); rerender(); renderBag(); };
+    var vT=document.getElementById('bagVip'); if(vT) vT.onclick=function(){ VIP_ON=!VIP_ON; renderDates(); rerender(); renderBag(); if(VIP_ON) vipConfetti(false); };
     var mOpen=document.getElementById('bagMultiOpen'); if(mOpen) mOpen.onclick=function(){ multiOpen=!multiOpen; renderBag(); };   // accordion toggle
     var mClear=document.getElementById('bagMultiClear'); if(mClear) mClear.onclick=function(){ MULTI=null; MULTI_REASON=''; multiOpen=false; renderDates(); rerender(); renderBag(); };
     var mReason=document.getElementById('bagMultiReason'); if(mReason) mReason.addEventListener('input',function(){ MULTI_REASON=mReason.value; });
@@ -1661,8 +1661,10 @@
                     requested:resolved.filter(function(r){return r.req;}).map(disp),
                     checkout:new Date(checkout), returnDay:new Date(returnDay), pickup:pickup, returnTime:returnTime,
                     merged:results.some(function(r){ return r && r.merged; }) };   // joined a reservation they already had that day (Chris 2026-12-03)
+      var _vipUsed=VIP_ON && results.some(function(r){ return r && r.ok; });
       BAG=[]; saveBag(); REQ={}; saveReq(); VIP_ON=false; MULTI=null; MULTI_REASON=''; multiOpen=false; STYLUS_DAYS=1; if(USER){ USER.holdRequest=false; saveUser(); }
       updateBag(); refreshAccount(); close('bagOv'); showReceipt(summary); loadCal(); rerender(); if(USER) loadMyReservations();   // refresh the VIP balance
+      if(_vipUsed) vipCelebrate(isoOf(new Date(returnDay)));
     }).catch(function(){ setBagMsg(t('Could not reach the server. Try again.'), true); if(rv){ rv.disabled=false; rv.textContent=t(lbl); } });
   }
   // ===== Reservation pass (save to Photos) =====
@@ -2129,7 +2131,7 @@
     if(r.pool_full && !VIP_ON) return '<div class="bag-vip off"><span class="bag-vip-chip">'+t('VIP Pass')+'</span><span class="bag-vip-tx">'+t('Two VIP rentals are already out. Try again tomorrow.')+'</span></div>';
     return '<button type="button" class="bag-vip'+(VIP_ON?' on':'')+'" id="bagVip" aria-pressed="'+(VIP_ON?'true':'false')+'">'+
       '<span class="bag-vip-chip">'+t('VIP Pass')+'</span>'+
-      '<span class="bag-vip-tx"><b>'+(VIP_ON?t('VIP Pass on'):t('Use VIP Pass'))+'</b><span>'+esc(VIP_ON?tf('Return %s with your VIP Pass.', rdl):tf('Keep it one extra school day. Return %s.', rdl))+'</span></span>'+
+      '<span class="bag-vip-tx"><b>'+(VIP_ON?t('VIP Pass on'):t('Apply Rewards'))+'</b><span>'+esc(VIP_ON?tf('Return %s with your VIP Pass.', rdl):tf('Keep it one extra school day. Return %s.', rdl))+'</span></span>'+
       '<span class="bag-vip-n">'+(VIP_ON?t('Turn off'):esc(tf('You have %s', vipBalance())))+'</span></button>';
   }
   function vipExpiry(R){ var e=String((R.sr&&R.sr.expires)||''); if(!e) return ''; var p=e.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]);   // last day of the semester, from the PVHS calendar (server)
@@ -2285,18 +2287,69 @@
       var pending=(r.approved===false), pickedUp=(r.status==='out');
       var pill = pending?'<span class="resv-pill pend">'+t('Waiting for OK')+'</span>':(pickedUp?'<span class="resv-pill out">'+t('Picked up')+'</span>':'<span class="resv-pill ok">'+t('Reserved')+'</span>');
       if(r.vip) pill='<span class="resv-pill vip">VIP</span>'+pill;   // VIP Pass rental
-      var action='';
+      var action='', vipBtn='';
+      if(vipCanApply(r)){
+        var nd=vipNextDue(r);
+        vipBtn = (confirmingVip===r.id)
+          ? '<div class="resv-confirm resv-vipconfirm"><span>'+esc(tf('Use 1 VIP Pass? Return %s instead of %s.', fmtResvDate(nd), fmtResvDate(r.due)))+'</span><div class="resv-confirm-btns"><button type="button" class="btn sm resv-vipyes" data-vipyes="'+esc(r.id)+'">'+t('Yes, use it')+'</button><button type="button" class="btn sm ghost" data-vipno="1">'+t('Not now')+'</button></div></div>'
+          : '<button type="button" class="resv-vip" data-vipapply="'+esc(r.id)+'"><span class="bag-vip-chip">'+t('VIP Pass')+'</span><span class="resv-vip-tx"><b>'+t('Apply Rewards')+'</b><span>'+esc(tf('Keep it one extra school day. Return %s.', fmtResvDate(nd)))+' &middot; '+esc(tf('You have %s', vipBalance()))+'</span></span></button>';
+      }
       if(!pickedUp){
         action = (confirmingCancel===r.id)
           ? '<div class="resv-confirm"><span>'+t('Cancel this reservation?')+'</span><div class="resv-confirm-btns"><button type="button" class="btn sm" data-cxyes="'+esc(r.id)+'">'+t('Yes, cancel')+'</button><button type="button" class="btn sm ghost" data-cxno="1">'+t('Keep it')+'</button></div></div>'
           : '<div class="resv-btns"><button type="button" class="btn sm resv-mod" data-mod="'+esc(r.id)+'">'+t('Modify')+'</button><button type="button" class="btn sm ghost resv-cancel" data-cx="'+esc(r.id)+'">'+t('Cancel')+'</button></div>';
       } else { action='<div class="resv-note">'+t('Picked up. Return it to Mr. Silva when you are done.')+'</div>'; }
       return '<div class="resv-card"><div class="resv-top"><span class="resv-dates">'+fmtResvDate(r.out)+' &rarr; '+fmtResvDate(r.due)+'</span>'+pill+'</div>'+
-        '<div class="resv-items">'+esc(resvItemsLabel(r))+'</div>'+action+'</div>';
+        '<div class="resv-items">'+esc(resvItemsLabel(r))+'</div>'+vipBtn+action+'</div>';
     }).join('') : '<div class="acct-resv-empty">'+(MYRESV.err?t('Could not load your reservations. Try again.'):t('You have no reservations right now.'))+'</div>';
     var histBlock = h.length ? ('<details class="resv-hist"><summary class="resv-hsum">'+tf('Past reservations (%s)', h.length)+'</summary>'+
       h.map(function(r){ return '<div class="resv-hline"><span class="resv-hdate">'+fmtResvDate(r.out)+' &rarr; '+fmtResvDate(r.due)+'</span><span class="resv-hitems">'+esc(resvItemsLabel(r))+'</span></div>'; }).join('')+'</details>') : '';
     return '<div class="acct-sec"><div class="acct-sec-t">'+t('My reservations')+'</div>'+rows+histBlock+'</div>';
+  }
+  // ===== Apply Rewards on an existing reservation (Chris 2026-12-11) =====
+  // Shown only when the student holds a VIP Pass: a camera-kit reservation (reserved or picked up, approved,
+  // not already VIP) can spend one pass to add one school day. The server re-checks everything.
+  var confirmingVip=null;
+  function vipNextDue(r){ var p=String(r.due||r.out||'').split('-'); return isoOf(nextSchoolDay(new Date(+p[0],+p[1]-1,+p[2]))); }
+  function vipCanApply(r){
+    if(!USER || !rwEligible() || vipBalance()<1 || r.vip || r.approved===false || r.status==='returned') return false;
+    if(!(r.items||[]).some(function(it){ return it.kind!=='equipment'; })) return false;
+    var exp=String((MYRESV&&MYRESV.rewards&&MYRESV.rewards.expires)||''); if(exp && vipNextDue(r)>exp) return false;   // never into finals week
+    var rp=(MYRESV&&MYRESV.rewards)||{}; return !rp.pool_full;
+  }
+  function doVipApply(id){
+    var r=((MYRESV&&MYRESV.active)||[]).filter(function(z){ return z.id===id; })[0]; if(!r) return;
+    var nd=vipNextDue(r); confirmingVip=null;
+    api('/api/camera/vip_apply',{student_id:USER.id, id:id, due:nd}).then(function(j){
+      if(j&&j.ok){ vipCelebrate(j.due||nd); MYRESV=null; renderAccount(); loadMyReservations(); loadCal(); }
+      else { toast((j&&j.error)||t('Could not apply your VIP Pass. Try again.')); renderAccount(); }
+    }).catch(function(){ toast(t('Could not apply your VIP Pass. Try again.')); renderAccount(); });
+  }
+  // Gold + silver confetti. big=true is the full celebration (several bursts); false is a quick pop.
+  function vipConfetti(big){
+    var gold=['#f5c542','#ffd166','#d4af37','#fff1b8'], silver=['#e8e8ec','#c0c0c8','#a8a9ad','#ffffff'];
+    function boom(){ try{
+      var C=window.confetti, z=500;
+      C({particleCount:big?140:60, spread:big?100:70, startVelocity:big?48:36, origin:{y:.62}, colors:gold.concat(silver), zIndex:z, scalar:big?1.15:1});
+      if(big){
+        setTimeout(function(){ C({particleCount:90, angle:60, spread:65, origin:{x:0,y:.75}, colors:gold, zIndex:z, scalar:1.1}); C({particleCount:90, angle:120, spread:65, origin:{x:1,y:.75}, colors:silver, zIndex:z, scalar:1.1}); },260);
+        setTimeout(function(){ C({particleCount:120, spread:160, startVelocity:30, origin:{y:.35}, colors:gold.concat(silver), zIndex:z, ticks:260, shapes:['circle','square']}); },650);
+      }
+    }catch(e){} }
+    if(window.confetti) boom(); else { var s=document.createElement('script'); s.src='/js/pwgame/confetti.browser.js'; s.onload=boom; document.head.appendChild(s); }
+  }
+  // The big moment: the gold VIP card flips in over a dark backdrop with gold + silver confetti.
+  function vipCelebrate(dueIso){
+    vipConfetti(true);
+    var old=document.getElementById('vipCeleb'); if(old) old.remove();
+    var p=String(dueIso||'').split('-'), dl=(p.length===3)?fmtResvDate(dueIso):'';
+    var card = VIP_ART.ok ? '<img src="'+VIP_ART.front+'" alt="" draggable="false">' : '<div class="vipc-css front"><span class="vipc-chip"></span><span class="vipc-t">VIP PASS</span><span class="vipc-s">EXTRA DAY RENTAL</span></div>';
+    var el=document.createElement('div'); el.id='vipCeleb'; el.className='vip-celeb'; el.setAttribute('role','status');
+    el.innerHTML='<div class="vip-celeb-in"><div class="vip-celeb-card">'+card+'</div><div class="vip-celeb-t">'+t('VIP Pass applied!')+'</div>'+(dl?'<div class="vip-celeb-s">'+esc(tf('Keep your camera until %s.', dl))+'</div>':'')+'<div class="vip-celeb-h">'+t('Tap anywhere to close.')+'</div></div>';
+    document.body.appendChild(el);
+    requestAnimationFrame(function(){ el.classList.add('show'); });
+    function done(){ el.classList.remove('show'); setTimeout(function(){ el.remove(); },350); }
+    el.onclick=done; setTimeout(done,5200);
   }
   function doCancelResv(id){
     confirmingCancel=null;
@@ -2689,6 +2742,9 @@
       diceLoad();
       document.getElementById('acctLogout').onclick=function(){ USER=null; saveUser(); refreshAccount(); close('acctOv'); rerender(); toast(t('Logged out.')); openSignin(); };   // back to the required sign-in gate
       b.querySelectorAll('[data-cx]').forEach(function(x){ x.onclick=function(){ confirmingCancel=x.getAttribute('data-cx'); renderAccount(); }; });
+      b.querySelectorAll('[data-vipapply]').forEach(function(x){ x.onclick=function(){ confirmingVip=x.getAttribute('data-vipapply'); confirmingCancel=null; renderAccount(); }; });
+      b.querySelectorAll('[data-vipno]').forEach(function(x){ x.onclick=function(){ confirmingVip=null; renderAccount(); }; });
+      b.querySelectorAll('[data-vipyes]').forEach(function(x){ x.onclick=function(){ doVipApply(x.getAttribute('data-vipyes')); }; });
       b.querySelectorAll('[data-cxno]').forEach(function(x){ x.onclick=function(){ confirmingCancel=null; renderAccount(); }; });
       b.querySelectorAll('[data-cxyes]').forEach(function(x){ x.onclick=function(){ doCancelResv(x.getAttribute('data-cxyes')); }; });
       b.querySelectorAll('[data-mod]').forEach(function(x){ x.onclick=function(){ var id=x.getAttribute('data-mod'); var r=((MYRESV&&MYRESV.active)||[]).filter(function(z){return z.id===id;})[0]; if(r) modifyReservation(r); }; });
