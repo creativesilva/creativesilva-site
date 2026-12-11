@@ -3,7 +3,7 @@
    on Mr. Silva's MacBook Air Chrome. Claude loads it with one call:
      fetch('https://www.creativesilva.com/tools/aeries-log.js').then(r=>r.text()).then(eval)
    Data comes from the AERIES-DATA line of the Equipment Manager "Aeries Handoff" markdown:
-     {"date":"12/10/2026","p":{"01":[["377300","A"],["377794","T"]],"02":[]},"draft":[]}
+     {"date":"12/10/2026","p":{"01":[["123456","A"],["654321","T"]],"02":[]},"draft":[]}
    Per period:  silvaAeries.go(date, period)  -> 'ready' or 'loading' (page posts back; call again after load)
                 silvaAeries.apply(list)       -> ticks each [studentId, code]; empty list = submit all present
                 (reload) silvaAeries.check(list) -> confirms marks stuck + Aeries "missing" banner
