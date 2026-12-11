@@ -250,6 +250,8 @@
   .tb-tg.in.on{background:var(--teal);color:#04110f;} .tb-tg.in.on .tb-tgn{background:rgba(0,0,0,.2);color:#04110f;}
   .tb-tg.checked.on{background:var(--orange);color:#2a1300;} .tb-tg.checked.on .tb-tgn{background:rgba(0,0,0,.2);color:#2a1300;}
   .tb-tg.avail{color:#86e0a6;}
+  .tb-tg.activity{color:#9fdcff;} .tb-tg.activity.on{background:#5ab8e8;color:#04121c;} .tb-tg.activity.on .tb-tgn{background:rgba(0,0,0,.42);color:#fff;}
+  .actseg-q{padding:12px 2px 2px;} .actlist-q{max-height:none;padding:12px 0 4px;}
   .tb-tg.avail.on{background:var(--ok);color:#04140a;} .tb-tg.avail.on .tb-tgn{background:rgba(0,0,0,.2);color:#04140a;}
   /* Overdue (red) + Requests (purple) tabs ALWAYS forecast their section color in the label + count square (like Outgoing=gold, Incoming=teal, Available=green). The .hot state adds a background tint when something is waiting; .on is the active view (rules last so they win). */
   .tb-tg.overdue{color:#d49b94;} .tb-tg.overdue.hot{color:#ff9a8a;background:rgba(224,64,58,.12);}
@@ -3707,7 +3709,7 @@
     var nOverdue=odCall.length;   // Overdue tab count = late RESERVATIONS (a camera + its tripod is 1, matching the 1 row shown; Chris 2026-12-04)
     var nCanceled=canceledInScope().length;                    // locked-day cancellations awaiting a "Notified"
     var _rc=reconResvs(), _rcx=reconClashes(), nRecon=_rc.length+_rcx.length;
-    var view=(TBVIEW==='in'||TBVIEW==='overdue'||TBVIEW==='avail'||TBVIEW==='recon'||TBVIEW==='requests'||(TBVIEW==='canceled'&&nCanceled>0))?TBVIEW:'out';
+    var view=(TBVIEW==='in'||TBVIEW==='overdue'||TBVIEW==='avail'||TBVIEW==='recon'||TBVIEW==='requests'||TBVIEW==='activity'||(TBVIEW==='canceled'&&nCanceled>0))?TBVIEW:'out';
     var inv=(view==='avail')?availInventory():null;
     var availCameras=(SELECTED_POOL==='mankin') ? gearPoolIds().filter(function(id){ var u=gearUnit(id); return u&&u.type==='apple_pencil'&&gearState(id)==='avail'; }).length : availCountOnDay(todayISO());  // Mankin's Available badge = free iPad styluses, her focus
     var active=(view==='out')?out:(view==='in'?chk:[]), q=TBQ[view]||'', selMode=TBSEL[view];
@@ -3718,7 +3720,8 @@
     var invSig=inv?inv.map(function(r){ return r.key+r.avail+'/'+r.total+':'+r.units.map(function(u){return u.state+(u.rec?('~'+(u.rec.student_id||u.rec.student_name||'')):'');}).join('.'); }).join('|'):'';
     var _wlNow=waitlistFor(SELDAY);
     var qSig='|call'+odCall.map(function(c){return c.id+resvStatusGroup(c);}).join('.')+'|miss'+miss.map(function(c){return c.id;}).join('.');
-    var sig=(SIMPLE?'SIMPLE':view)+'|rc'+_rc.map(function(c){ return c.id+resvItems(c).map(function(x){return reconReason(x)+statusOf(x);}).join(''); }).join('.')+'x'+_rcx.length+'|wl'+_wlNow.map(function(w){return w.id;}).join('.')+(view==='avail'?('|fc'+freeCamsOn(SELDAY).join('.')):'')+'|'+TBSORT+'|'+SELDAY+'|'+q+'|'+(selMode?'S':'')+'|'+Object.keys(TBSELSET[view]||{}).length+qSig+'|n'+nOut+'.'+nIn+'.'+nOverdue+'.'+nReq+'.'+nCanceled+'|'+(SIMPLE?('so'+listSig(out,'out')+'|sc'+listSig(chk,'in')):listSig(active,view))+'|req'+pend.map(function(g){return g[0].id;}).join('.')+'|av'+(TBAVCAT||'')+'|'+invSig;
+    if(view==='activity') actFetch(false);
+    var sig=(view==='activity'?('act'+ACT_AT+ACT_GROUP+'|'):'')+(SIMPLE?'SIMPLE':view)+'|rc'+_rc.map(function(c){ return c.id+resvItems(c).map(function(x){return reconReason(x)+statusOf(x);}).join(''); }).join('.')+'x'+_rcx.length+'|wl'+_wlNow.map(function(w){return w.id;}).join('.')+(view==='avail'?('|fc'+freeCamsOn(SELDAY).join('.')):'')+'|'+TBSORT+'|'+SELDAY+'|'+q+'|'+(selMode?'S':'')+'|'+Object.keys(TBSELSET[view]||{}).length+qSig+'|n'+nOut+'.'+nIn+'.'+nOverdue+'.'+nReq+'.'+nCanceled+'|'+(SIMPLE?('so'+listSig(out,'out')+'|sc'+listSig(chk,'in')):listSig(active,view))+'|req'+pend.map(function(g){return g[0].id;}).join('.')+'|av'+(TBAVCAT||'')+'|'+invSig;
     if(sig===_lastTBSig && el.innerHTML) return; _lastTBSig=sig;
     // ----- header: title + help + day stepper (Outgoing/Incoming only; Checked out + Available are "right now") -----
     var dayL=isT?'Today':(dowShort(SELDAY)+' '+fmtMDY(SELDAY).replace(/(\d{2})(\d{2})$/,'$2')), _past=(SELDAY<todayISO());   // 2-digit year: 11/2/26
@@ -3749,6 +3752,7 @@
       tg('avail','Wait List',_wlNow.length)+   // replaces Available (Chris 2026-12-04: never used it); free cameras ride the top of this tab
       '<button type="button" class="tb-tg recon'+(view==='recon'?' on':'')+(nRecon>0?' hot':'')+'" data-tbview="recon">Reconcile <span class="tb-tgn'+(nRecon>0?' tb-tgn-rc':'')+'">'+nRecon+'</span></button>'+
       '<button type="button" class="tb-tg requests'+(view==='requests'?' on':'')+(nReq>0?' hot':'')+'" data-tbview="requests">Requests <span class="tb-tgn'+(nReq>0?' tb-tgn-req':'')+'">'+nReq+'</span></button>'+
+      tg('activity','Activity',actTodayCount())+   // Recent Activity ledger as a Queue tab, count = today's transactions (Chris 2026-12-11)
       // Cancellations tab: ONLY rendered when there is something to address; it glows/pulses to be worked, and
       // vanishes again once every card is cleared with Notified. (Chris 2026-11-11)
       (nCanceled>0?('<button type="button" class="tb-tg canceled'+(view==='canceled'?' on':'')+'" data-tbview="canceled">Cancellations <span class="tb-tgn tb-tgn-canc">'+nCanceled+'</span></button>'):'')+
@@ -3768,6 +3772,8 @@
           : '<div class="tb-grid"><div class="tb-empty">Nothing overdue right now.</div></div>');
     } else if(view==='canceled'){                              // Cancellations: locked-day reservations to notify; each clears on Notified
       body=canceledBodyHtml();
+    } else if(view==='activity'){                              // Activity: the 20-day transaction ledger (one line per rental action)
+      body=actSegHtml()+'<div class="actlist actlist-q">'+actListHtml()+'</div>';
     } else {
       var groups=[]; active.forEach(function(c){ var its=lineItemsFor(c,view,isT); if(its.length) groups.push({c:c,items:its}); });
       total=groups.reduce(function(n,g){ return n+bundleLineCount(g.items); },0);
@@ -3820,10 +3826,11 @@
         '<div class="tb-simplesec sim-in"><div class="tb-simplehd"><span>Incoming</span></div>'+gridFor(chk,'in')+'</div>';
     } else {
       el.innerHTML=head+toggle+
-        ((view==='avail'||view==='recon'||view==='requests'||view==='overdue') ? body
+        ((view==='avail'||view==='recon'||view==='requests'||view==='overdue'||view==='activity') ? body
           : (search+body+bulk));
     }
     el.querySelectorAll('[data-tbview]').forEach(function(b){ b.onclick=function(){ var v=b.getAttribute('data-tbview'); if(v!==TBVIEW){ TBVIEW=v; _lastTBSig=null; renderTodayBoard(); } }; });
+    el.querySelectorAll('[data-actgrp]').forEach(function(b){ b.onclick=function(){ actSetGroup(b.getAttribute('data-actgrp')); }; });
     el.querySelectorAll('[data-cancnotif]').forEach(function(b){ b.onclick=function(){ cancelNotified(b.getAttribute('data-cancnotif')); }; });
     el.querySelectorAll('[data-rcact]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); reconAct(b.getAttribute('data-rcact'), b.getAttribute('data-rcid')); }; });
     el.querySelectorAll('[data-wlgive]').forEach(function(b){ b.onclick=function(){
@@ -4298,19 +4305,24 @@
       '<span class="act-items">'+esc(items.join(' + '))+detail+'</span>'+
     '</div>';
   }
-  function actRender(){
-    var host=document.getElementById('actList'); if(!host) return;
-    if(!ACT_EVENTS){ host.innerHTML='<div class="act-empty">Loading&#8230;</div>'; actFetch(true); return; }
+  function actListHtml(){
+    if(!ACT_EVENTS){ actFetch(true); return '<div class="act-empty">Loading&#8230;</div>'; }
     var rows=actTxns().filter(function(r){ return ACT_GROUP==='all' || r.action===ACT_GROUP; });
-    if(!rows.length){ host.innerHTML='<div class="act-empty">Nothing logged in the last 20 days.</div>'; return; }
+    if(!rows.length) return '<div class="act-empty">Nothing logged in the last 20 days.</div>';
     var days=[], byDay={};
     rows.forEach(function(r){ var k=actDayKey(r.t); if(!byDay[k]){ byDay[k]=[]; days.push(k); } byDay[k].push(r); });
-    host.innerHTML=days.map(function(k){
+    return days.map(function(k){
       return '<div class="actgrp"><div class="actgrp-h"><span class="actgrp-lab">'+esc(actDayLabel(k))+'</span><span class="actgrp-n">'+byDay[k].length+'</span></div>'+
              byDay[k].map(actRowHtml).join('')+'</div>';
     }).join('');
   }
-  function actSetGroup(g){ ACT_GROUP=g; var p=document.getElementById('actPanel'); if(p) p.querySelectorAll('[data-actgrp]').forEach(function(b){ var on=b.getAttribute('data-actgrp')===g; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); }); actRender(); }
+  function actTodayCount(){ if(!ACT_EVENTS) return ''; var k=actDayKey(Date.now()/1000); return actTxns().filter(function(r){ return actDayKey(r.t)===k; }).length; }
+  function actSegHtml(){ return '<div class="actseg actseg-q" role="tablist" aria-label="Filter activity">'+[['all','All'],['pickup','Picked Up'],['return','Checked In'],['reserve','Reserved'],['noshow','No-Shows']].map(function(x){ var on=ACT_GROUP===x[0]; return '<button type="button" class="actseg-b'+(on?' on':'')+'" data-actgrp="'+x[0]+'" aria-pressed="'+on+'">'+x[1]+'</button>'; }).join('')+'</div>'; }
+  function actRender(){
+    var host=document.getElementById('actList'); if(host) host.innerHTML=actListHtml();
+    if(TBVIEW==='activity'){ _lastTBSig=null; try{ renderTodayBoard(); }catch(e){} }
+  }
+  function actSetGroup(g){ ACT_GROUP=g; document.querySelectorAll('[data-actgrp]').forEach(function(b){ var on=b.getAttribute('data-actgrp')===g; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); }); actRender(); }
   function actSetOpen(o){ ACT_OPEN=o; var p=document.getElementById('actPanel'), btn=document.getElementById('actBtn'); if(p){ p.hidden=!o; } if(btn){ btn.classList.toggle('on',o); btn.setAttribute('aria-expanded',o?'true':'false'); } if(o){ actFetch(true); actRender(); } }
   (function(){
     var btn=document.getElementById('actBtn'); if(btn) btn.onclick=function(){ actSetOpen(!ACT_OPEN); };
