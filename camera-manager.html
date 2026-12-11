@@ -722,18 +722,20 @@
   .actgrp-h{display:flex;align-items:center;gap:9px;margin:0 0 8px;padding-left:9px;border-left:2px solid var(--g-teal-lt);}
   .actgrp-lab{font-family:var(--font);font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--g-teal-lt);}
   .actgrp-n{font-size:.55rem;color:var(--g-muted);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill,999px);padding:1px 7px;}
-  .actrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 12px;border:1px solid var(--g-edge-soft);border-left:3px solid var(--g-gold,#f5b301);border-radius:var(--g-r-sm,8px);background:var(--g-glass-quiet);margin-bottom:6px;}
+  .actrow{display:grid;grid-template-columns:5.6em 5.2em 7.4em minmax(9em,1.1fr) minmax(0,2fr);align-items:center;column-gap:12px;padding:8px 12px;border:1px solid var(--g-edge-soft);border-left:3px solid var(--g-edge);border-radius:var(--g-r-sm,8px);background:var(--g-glass-quiet);margin-bottom:5px;font-variant-numeric:tabular-nums;}
   .actrow:last-child{margin-bottom:0;}
-  .act-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;}
-  .act-item{font-family:var(--font);font-weight:700;font-size:.82rem;color:var(--g-text);}
-  .act-item.camnum{color:var(--g-teal-lt);cursor:pointer;}
-  .act-who .stulink{font-size:.9rem;}
-  .act-per{margin-left:2px;font-size:.58rem;font-weight:700;letter-spacing:.06em;color:var(--g-muted);border:1px solid var(--g-edge-soft);border-radius:var(--g-r-pill,999px);padding:1px 6px;}
+  .act-time{font-size:.78rem;color:var(--g-muted);white-space:nowrap;}
+  .act-tx{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.74rem;color:var(--g-teal-lt);white-space:nowrap;}
+  .act-chip{justify-self:start;font-family:var(--font);font-weight:700;font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:var(--g-r-pill,999px);border:1px solid var(--g-edge-soft);white-space:nowrap;}
+  .act-name{font-weight:600;font-size:.86rem;color:var(--g-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .act-items{font-size:.8rem;color:var(--g-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .act-kit{font-size:.73rem;color:var(--g-muted);}
-  .act-dates{flex:0 0 auto;font-size:.76rem;color:var(--g-muted);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;}
-  .act-arr{color:var(--g-teal-lt);margin:0 3px;}
-  .act-empty{color:var(--g-muted);font-size:.86rem;padding:10px 2px;}
-  @media (max-width:640px){ .actrow{flex-direction:column;align-items:flex-start;gap:5px;} .act-dates{text-align:left;} }
+  .act-empty{color:var(--g-muted);font-size:.85rem;padding:6px 2px;}
+  .actrow.act-pickup{border-left-color:var(--orange,#ff8a3d);} .act-pickup .act-chip{color:#ffb28a;border-color:rgba(255,138,61,.5);}
+  .actrow.act-return{border-left-color:var(--ok,#3ddc84);} .act-return .act-chip{color:#8ff0b0;border-color:rgba(61,220,132,.5);}
+  .actrow.act-reserve{border-left-color:var(--g-gold,#f5b301);} .act-reserve .act-chip{color:#ffd889;border-color:rgba(245,179,1,.5);}
+  .actrow.act-noshow,.actrow.act-cancel{border-left-color:var(--red,#e0403a);} .act-noshow .act-chip,.act-cancel .act-chip{color:#ff9a8a;border-color:rgba(224,64,58,.5);}
+  @media (max-width:640px){ .actrow{grid-template-columns:5em 4.8em 1fr;row-gap:3px;} .act-name{grid-column:1 / 3;} .act-items{grid-column:3;} }
   /* Fuzzy autocomplete dropdown under the board student search */
   .cmctrl-search{position:relative;}
   .stubar-ac{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:var(--g-glass,#0b1414);border:1px solid var(--g-edge);border-radius:var(--g-r-md,12px);box-shadow:var(--g-shadow-sm),var(--g-spec);backdrop-filter:var(--g-blur);-webkit-backdrop-filter:var(--g-blur);max-height:300px;overflow-y:auto;padding:5px;}
@@ -2555,17 +2557,18 @@
     </div>
   </div>
   <!-- The student lookup now lives centered inside the Reservations bar (rendered in the board head). -->
-  <!-- Recent Activity: bank-app list of closed (picked up -> returned) checkouts, last 14 days, grouped. (Chris 2026-12-02) -->
+  <!-- Recent Activity: ledger of every transaction (one row per rental action, with a transaction # and time), rolling 20 days. (Chris 2026-12-11) -->
   <div class="actpanel" id="actPanel" hidden>
     <div class="actpanel-head">
-      <div class="actpanel-ttl"><span class="actpanel-code">Activity</span><span class="actpanel-title">Recent Activity</span><span class="actpanel-win">Closed checkouts &middot; last 14 days</span></div>
+      <div class="actpanel-ttl"><span class="actpanel-code">Activity</span><span class="actpanel-title">Recent Activity</span><span class="actpanel-win">Every transaction &middot; last 20 days</span></div>
       <button type="button" class="actpanel-x" id="actClose" aria-label="Close recent activity">&times;</button>
     </div>
     <div class="actseg" role="tablist" aria-label="Group activity by">
-      <button type="button" class="actseg-b on" data-actgrp="date" aria-pressed="true">By Date</button>
-      <button type="button" class="actseg-b" data-actgrp="equip" aria-pressed="false">By Equipment</button>
-      <button type="button" class="actseg-b" data-actgrp="student" aria-pressed="false">By Student</button>
-      <button type="button" class="actseg-b" data-actgrp="period" aria-pressed="false">By Period</button>
+      <button type="button" class="actseg-b on" data-actgrp="all" aria-pressed="true">All</button>
+      <button type="button" class="actseg-b" data-actgrp="pickup" aria-pressed="false">Picked Up</button>
+      <button type="button" class="actseg-b" data-actgrp="return" aria-pressed="false">Checked In</button>
+      <button type="button" class="actseg-b" data-actgrp="reserve" aria-pressed="false">Reserved</button>
+      <button type="button" class="actseg-b" data-actgrp="noshow" aria-pressed="false">No-Shows</button>
     </div>
     <div class="actlist" id="actList"></div>
   </div>
@@ -4250,66 +4253,65 @@
   })();
   (function(){ var x=document.getElementById('stux'); if(x) x.onclick=closeStudentProfile; var m=document.getElementById('stumodal'); if(m) m.addEventListener('click',function(e){ if(e.target===m) closeStudentProfile(); }); })();
 
-  // ===== Recent Activity: a bank-app log of CLOSED checkouts (picked up -> returned) over the last 14 days,
-  // pool-scoped, grouped By Date / By Equipment / By Student / By Period. Reads the live feed; no backend
-  // change. Cameras carry their returned kit add-ons tagged in-line; independently-returned gear is its own
-  // transaction and sorts after the cameras in By Equipment. (Chris 2026-12-02) =====
-  var ACT_OPEN=false, ACT_GROUP='date';
+  // ===== Recent Activity: a LEDGER of every transaction, pool-scoped, rolling 20 days (Chris 2026-12-11).
+  // Source = the server audit log (/api/camera/events?days=20). One row per rental action: the lines of one
+  // rental (camera + its kit, same transaction id, same action, within 2 minutes) fold into ONE row.
+  // Each row is a single horizontal line: time | TX # | action | student | items. Date dividers between days.
+  var ACT_OPEN=false, ACT_GROUP='all', ACT_EVENTS=null, ACT_AT=0, ACT_LOADING=false;
   var ACT_WDAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  function actWindowStart(){ return new Date(Date.now()-14*864e5).toISOString().slice(0,10); }
-  function actFmtDay(iso){ if(!iso) return ''; var d=new Date(iso+'T00:00:00'); if(isNaN(d.getTime())) return fmt(iso); return ACT_WDAY[d.getDay()]+' '+fmt(iso); }
-  function actCamNum(label){ var n=parseInt(String(label||'').replace(/\D/g,''),10); return isNaN(n)?999:n; }
-  function actPerLabel(p){ p=String(p||'').trim(); return p?('P'+('0'+p.replace(/\D/g,'')).slice(-2)):''; }
-  // One closed transaction per returned camera (with its returned kit add-ons folded in) or per
-  // independently-returned gear unit.
-  function actTxns(){
-    var start=actWindowStart();
-    var closed=(DATA.checkouts||[]).filter(function(c){ return statusOf(c)==='returned' && resvInScope(c) && String(c.returned_date||'')>=start; });
-    var txns=[];
-    closed.forEach(function(c){
-      if(c.kind==='equipment' && String(c.group||'').trim()) return;   // bundled gear: shown under its camera
-      var isCam=c.kind!=='equipment';
-      var kit=isCam ? (DATA.checkouts||[]).filter(function(e){ return e.kind==='equipment' && e.group===c.id; }).map(function(e){ return gearLabel(e.item); }) : [];
-      txns.push({ rec:c, isCam:isCam,
-        label:isCam?(c.camera||''):gearLabel(c.item), item:isCam?(c.camera||''):(c.item||''),
-        num:isCam?actCamNum(c.camera):(1000+actCamNum(gearLabel(c.item))),
-        sid:String(c.student_id||''), name:nameOf(c), period:String(c.period||''),
-        out:String(c.out||''), ret:String(c.returned_date||''), kit:kit });
-    });
-    return txns;
+  var ACT_LABEL={reserve:'Reserved',pickup:'Picked Up',return:'Checked In',noshow:'No-Show',cancel:'Canceled',delete:'Canceled',edit:'Edited',waitlist:'Wait List',lock:'Locked',unlock:'Unlocked'};
+  function actTxNo(tx){ var m=String(tx||'').match(/\d{6,}/); return m?('#'+m[0].slice(-6)):''; }
+  function actDayKey(t){ var d=new Date((t||0)*1000); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function actDayLabel(k){ var d=new Date(k+'T00:00:00'), now=new Date(); var y=new Date(now); y.setDate(now.getDate()-1);
+    if(d.toDateString()===now.toDateString()) return 'Today'; if(d.toDateString()===y.toDateString()) return 'Yesterday';
+    return ACT_WDAY[d.getDay()]+' '+fmt(k); }
+  function actTime(t){ try{ return new Date((t||0)*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } }
+  function actFetch(force){
+    if(ACT_LOADING) return; if(!force && ACT_EVENTS && Date.now()-ACT_AT<30000) return;
+    if(DEMO){ ACT_EVENTS=demoEvents(); ACT_AT=Date.now(); actRender(); return; }
+    ACT_LOADING=true;
+    camAPI('/api/camera/events?days=20&pool='+encodeURIComponent(SELECTED_POOL),{cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ ACT_EVENTS=(d&&d.events)||[]; ACT_AT=Date.now(); ACT_LOADING=false; actRender(); })
+      .catch(function(){ ACT_LOADING=false; var h=document.getElementById('actList'); if(h && !ACT_EVENTS) h.innerHTML='<div class="act-empty">Could not load recent activity.</div>'; });
   }
-  function actRowHtml(t, showItem){
-    var item='';
-    if(showItem){ item = t.isCam
-        ? '<span class="act-item camnum" data-camdetail="'+esc(t.label)+'">'+esc(t.label)+'</span>'
-        : '<span class="act-item" data-geardetail="'+esc(t.item)+'" style="cursor:pointer">'+esc(t.label)+'</span>'; }
-    var who='<span class="act-who"><button type="button" class="stulink" data-stu="'+esc(t.sid)+'">'+esc(t.name)+'</button>'+(t.period?'<span class="act-per">'+esc(actPerLabel(t.period))+'</span>':'')+'</span>';
-    var kit=t.kit.length?' <span class="act-kit">+ '+t.kit.map(esc).join(', ')+'</span>':'';
-    var dates='<span class="act-dates">Picked Up '+esc(fmt(t.out))+' <span class="act-arr">&rarr;</span> Checked In '+esc(fmt(t.ret))+'</span>';
-    return '<div class="actrow"><div class="act-left">'+(item?item+' ':'')+who+kit+'</div>'+dates+'</div>';
+  // Fold one rental's lines (same tx + action, within 2 min) into a single transaction row.
+  function actTxns(){
+    var rows=[], open={};
+    (ACT_EVENTS||[]).forEach(function(e){   // newest first
+      var a=String(e.action||'').toLowerCase(); if(a==='delete') a='cancel';
+      var key=(e.tx||('n:'+(e.student||'')))+'|'+a, r=open[key];
+      if(r && Math.abs(r.t-(e.t||0))<=120){ if(e.item && r.items.indexOf(e.item)<0) r.items.push(e.item); return; }
+      r={t:e.t||0, action:a, tx:e.tx||'', student:e.student||'', items:e.item?[e.item]:[], detail:e.detail||''};
+      open[key]=r; rows.push(r);
+    });
+    return rows;
+  }
+  function actRowHtml(r){
+    var items=r.items.slice().sort(function(x,y){ var cx=/^cam/i.test(x), cy=/^cam/i.test(y); return cx===cy?x.localeCompare(y,undefined,{numeric:true}):(cx?-1:1); });
+    var detail=(r.detail && r.detail!=='request')?(' <span class="act-kit">'+esc(r.detail)+'</span>'):(r.detail==='request'?' <span class="act-kit">request</span>':'');
+    return '<div class="actrow act-'+esc(r.action)+'">'+
+      '<span class="act-time">'+esc(actTime(r.t))+'</span>'+
+      '<span class="act-tx">'+esc(actTxNo(r.tx)||'')+'</span>'+
+      '<span class="act-chip">'+esc(ACT_LABEL[r.action]||r.action)+'</span>'+
+      '<span class="act-name">'+esc(r.student||'')+'</span>'+
+      '<span class="act-items">'+esc(items.join(' + '))+detail+'</span>'+
+    '</div>';
   }
   function actRender(){
     var host=document.getElementById('actList'); if(!host) return;
-    var txns=actTxns();
-    if(!txns.length){ host.innerHTML='<div class="act-empty">No closed checkouts in the last 14 days.</div>'; return; }
-    var mode=ACT_GROUP, showItem=(mode!=='equip'), groups=[], byKey={};
-    function grp(key,label,sort,sortName){ if(byKey[key]) return byKey[key]; var g={key:key,label:label,sort:sort,sortName:sortName||'',items:[]}; byKey[key]=g; groups.push(g); return g; }
-    txns.forEach(function(t){
-      if(mode==='date'){ grp(t.ret, actFmtDay(t.ret), -(new Date((t.ret||'1970-01-01')+'T00:00:00').getTime()||0)).items.push(t); }
-      else if(mode==='equip'){ grp(t.label||t.item, t.label||t.item, t.num).items.push(t); }
-      else if(mode==='student'){ var sl=t.name+(t.period?' · '+actPerLabel(t.period):''); grp(t.sid||t.name, sl, 0, t.name).items.push(t); }
-      else { var pk=t.period?actPerLabel(t.period):'~'; grp(pk, t.period?('Period '+('0'+t.period.replace(/\D/g,'')).slice(-2)):'No period', t.period?+t.period.replace(/\D/g,''):999).items.push(t); }
-    });
-    if(mode==='student') groups.sort(function(a,b){ return a.sortName.localeCompare(b.sortName); });
-    else groups.sort(function(a,b){ return a.sort-b.sort; });
-    groups.forEach(function(g){ g.items.sort(function(a,b){ return a.ret>b.ret?-1:(a.ret<b.ret?1:a.num-b.num); }); });
-    host.innerHTML=groups.map(function(g){
-      return '<div class="actgrp"><div class="actgrp-h"><span class="actgrp-lab">'+esc(g.label)+'</span><span class="actgrp-n">'+g.items.length+'</span></div>'+
-             g.items.map(function(t){ return actRowHtml(t, showItem); }).join('')+'</div>';
+    if(!ACT_EVENTS){ host.innerHTML='<div class="act-empty">Loading&#8230;</div>'; actFetch(true); return; }
+    var rows=actTxns().filter(function(r){ return ACT_GROUP==='all' || r.action===ACT_GROUP; });
+    if(!rows.length){ host.innerHTML='<div class="act-empty">Nothing logged in the last 20 days.</div>'; return; }
+    var days=[], byDay={};
+    rows.forEach(function(r){ var k=actDayKey(r.t); if(!byDay[k]){ byDay[k]=[]; days.push(k); } byDay[k].push(r); });
+    host.innerHTML=days.map(function(k){
+      return '<div class="actgrp"><div class="actgrp-h"><span class="actgrp-lab">'+esc(actDayLabel(k))+'</span><span class="actgrp-n">'+byDay[k].length+'</span></div>'+
+             byDay[k].map(actRowHtml).join('')+'</div>';
     }).join('');
   }
   function actSetGroup(g){ ACT_GROUP=g; var p=document.getElementById('actPanel'); if(p) p.querySelectorAll('[data-actgrp]').forEach(function(b){ var on=b.getAttribute('data-actgrp')===g; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); }); actRender(); }
-  function actSetOpen(o){ ACT_OPEN=o; var p=document.getElementById('actPanel'), btn=document.getElementById('actBtn'); if(p){ p.hidden=!o; } if(btn){ btn.classList.toggle('on',o); btn.setAttribute('aria-expanded',o?'true':'false'); } if(o) actRender(); }
+  function actSetOpen(o){ ACT_OPEN=o; var p=document.getElementById('actPanel'), btn=document.getElementById('actBtn'); if(p){ p.hidden=!o; } if(btn){ btn.classList.toggle('on',o); btn.setAttribute('aria-expanded',o?'true':'false'); } if(o){ actFetch(true); actRender(); } }
   (function(){
     var btn=document.getElementById('actBtn'); if(btn) btn.onclick=function(){ actSetOpen(!ACT_OPEN); };
     var p=document.getElementById('actPanel'); if(!p) return;
@@ -5143,7 +5145,8 @@
   // Synthetic audit events for the ?demo=1 preview (so the Event History view is viewable without the backend).
   function demoEvents(){ var now=Math.floor(Date.now()/1000);
     return [
-      {t:now-90,   pool:SELECTED_POOL, action:'pickup',  item:'CAM 02',   student:'Guerrero, Jayden', detail:''},
+      {t:now-90,   pool:SELECTED_POOL, action:'pickup',  item:'CAM 02',   student:'Guerrero, Jayden', detail:'', tx:'ck_1796237713838'},
+      {t:now-90,   pool:SELECTED_POOL, action:'pickup',  item:'Tripod 03', student:'Guerrero, Jayden', detail:'', tx:'ck_1796237713838'},
       {t:now-480,  pool:SELECTED_POOL, action:'return',  item:'CAM 11',   student:'Reyes, Liam',      detail:''},
       {t:now-1500, pool:SELECTED_POOL, action:'edit',    item:'CAM 06',   student:'Jimenez, Diego',   detail:'out 2026-11-06 due 2026-11-09'},
       {t:now-2600, pool:SELECTED_POOL, action:'delete',  item:'Tripod 4', student:'Cole, Maya',       detail:''},
@@ -5543,7 +5546,7 @@
   }
   function showTeacherGate(){ var tg=document.getElementById('teacherGate'); if(tg) tg.style.display='flex'; }
   function pickTeacher(pool){
-    SELECTED_POOL=pool; try{ sessionStorage.setItem('cam_pool',pool); }catch(e){}
+    SELECTED_POOL=pool; try{ sessionStorage.setItem('cam_pool',pool); }catch(e){} ACT_EVENTS=null; if(ACT_OPEN){ try{ actRender(); }catch(e){} }
     var tg=document.getElementById('teacherGate'); if(tg) tg.style.display='none';
     _lastBoardSig=null; _lastPoolSig=null; renderPoolBar(); renderBoard(); syncStudentCalLink();
   }
@@ -5675,7 +5678,7 @@
     }
     updateSummary();
     updateDigests();
-    if(ACT_OPEN){ try{ actRender(); }catch(e){} }                                           // keep the Recent Activity panel live while it is open
+    if(ACT_OPEN){ try{ actFetch(false); }catch(e){} }                                           // keep the Recent Activity panel live while it is open
     try{ renderTodayBoard(); }catch(e){ console.warn('today board render error:', e); }   // never let it break the board
     var allRet=DATA.checkouts.filter(function(c){ return statusOf(c)==='returned'; })
       .sort(function(a,b){ return (b.returned_date||b.created||'')>(a.returned_date||a.created||'')?1:-1; });
@@ -5692,7 +5695,7 @@
   function bindBoard(){
     var b=document.getElementById('board');
     b.querySelectorAll('[data-sectoggle]').forEach(function(el){ el.onclick=function(){ var k=el.getAttribute('data-sectoggle'), sec=el.parentNode, open=!sec.classList.contains('open'); sec.classList.toggle('open',open); setSecOpen(k,open); }; });
-    b.querySelectorAll('[data-pool]').forEach(function(el){ el.onclick=function(){ SELECTED_POOL=el.getAttribute('data-pool'); try{ sessionStorage.setItem('cam_pool',SELECTED_POOL); }catch(e){} _lastBoardSig=null; renderBoard(); syncStudentCalLink(); }; });
+    b.querySelectorAll('[data-pool]').forEach(function(el){ el.onclick=function(){ SELECTED_POOL=el.getAttribute('data-pool'); try{ sessionStorage.setItem('cam_pool',SELECTED_POOL); }catch(e){} ACT_EVENTS=null; if(ACT_OPEN){ try{ actRender(); }catch(e){} } _lastBoardSig=null; renderBoard(); syncStudentCalLink(); }; });
     var _st=b.querySelector('[data-sorttrig]');
     if(_st){ _st.onclick=function(e){ e.stopPropagation(); _st.closest('.camsortdd').classList.toggle('open'); }; }
     b.querySelectorAll('[data-camsort]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); CAM_SORT=el.getAttribute('data-camsort'); try{ sessionStorage.setItem('camsort',CAM_SORT); }catch(e2){} renderBoard(); }; });
