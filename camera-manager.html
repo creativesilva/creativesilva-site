@@ -403,6 +403,10 @@
   .til-big{flex:0 0 auto;font-family:var(--font);font-weight:700;letter-spacing:.02em;font-size:1.12rem;color:#fff;white-space:nowrap;}
   .til-who{flex:1 1 auto;min-width:0;font-size:.82rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .til-per{color:var(--faint);font-size:.74rem;}
+  .til-slot{flex:0 0 7.2em;margin-left:8px;display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0;}
+  .til-slot b{font-size:.84rem;font-weight:800;color:#ffd889;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .til-slot i{font-style:normal;font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .til-slot-return b{color:#8ff7f7;} .til-slot-none b{color:var(--faint);font-weight:600;}
   .til-date{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap;font-size:.8rem;font-weight:700;}
   .til-date i{font-style:normal;font-size:.56rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);}
   /* Fixed-width weekday + tabular digits -> every date block is the same width, so Check-in buttons + dates + chevrons line up in columns. */
@@ -3223,6 +3227,15 @@
   // same width (Wed is naturally wider than Tue). That keeps the Check-in button, the dates and the chevron in straight
   // vertical columns across all rows. ALIGNMENT RULE: any variable-width content on the right of a row gets a reserved
   // width so nothing to its left can shift. (Chris 2026-10-27: never let the buttons "wave".)
+  // The pickup slot the student chose (Outgoing) or their return slot (Incoming), on every queue line, so gear
+  // can be staged by time (Chris 2026-12-11). It takes the date's place on those two tabs (every line there is
+  // already that day), with a fixed width so the action pills stay in one column.
+  function tilSlot(c, mode){
+    var f=(mode==='out')?'pickup':((mode==='in'||mode==='overdue')?'return':''); if(!f) return '';
+    var tm=govTime(c,f+'_time'), lb=govTime(c,f+'_label');
+    if(!tm && !lb) return '<span class="til-slot til-slot-none"><b>No time</b><i>picked</i></span>';
+    return '<span class="til-slot til-slot-'+f+'"><b>'+esc(tm?fmtTime12(tm):'')+'</b><i title="'+esc(lb)+'">'+esc(lb)+'</i></span>';
+  }
   function tilDate(dLbl, iso, key){
     if(!iso) return '';
     var p=String(iso).split('-'), md=(+p[1])+'/'+(+p[2]);
@@ -3470,7 +3483,7 @@
       return '<div class="til til-'+itemState(it)+' til-selmode'+(on?' on':'')+'" data-selid="'+esc(it.id)+'" data-selcol="'+key+'"><span class="til-chk"></span>'+mid+date+'</div>'; }
     var ci=(mode==='in'||mode==='overdue')?'<button type="button" class="til-ci" data-quickret="'+esc(it.id)+'" title="Mark this Checked In">Checked In</button>'
           :(mode==='out'?outPill(c, it, it.id):'');
-    return '<div class="til til-'+itemState(it)+(isNotify(it)?' til-notifyp':'')+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+mid+ci+date+'<span class="til-chev">&#8250;</span></div>'; }
+    return '<div class="til til-'+itemState(it)+(isNotify(it)?' til-notifyp':'')+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+mid+ci+((mode==='out'||mode==='in')?tilSlot(c,mode):date)+'<span class="til-chev">&#8250;</span></div>'; }
   // Outgoing pill (Chris 2026-12-04): "On Cart" until the student takes it (tap: With Student or Not picked up),
   // "With Student" once it is out, and "Notify student" (pulsing red tile) for a camera just handed to a wait-list student.
   function isNotify(it){ return !!(it && it.notify && statusOf(it)==='reserved'); }
@@ -3498,7 +3511,7 @@
     var _gearLead=(cam.kind==='equipment'), _allIds=[cam.id].concat(gear.map(function(g){return g.id;})).join(',');
     var ci=(mode==='in'||mode==='overdue')?(_gearLead?'<button type="button" class="til-ci" data-quickretall="'+esc(_allIds)+'" title="Mark all of these Checked In">Checked In</button>':'<button type="button" class="til-ci" data-quickci="'+esc(cam.id)+'" title="Mark this kit Checked In">Checked In</button>')
           :(mode==='out'?outPill(c, cam, _allIds):'');
-    return '<div class="til til-kit til-'+itemState(cam)+(isNotify(cam)?' til-notifyp':'')+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+main+ci+date+'<span class="til-chev">&#8250;</span></div>'; }
+    return '<div class="til til-kit til-'+itemState(cam)+(isNotify(cam)?' til-notifyp':'')+'" data-resvopen="'+esc(c.id)+'" role="button" tabindex="0">'+main+ci+((mode==='out'||mode==='in')?tilSlot(c,mode):date)+'<span class="til-chev">&#8250;</span></div>'; }
   // Split a reservation's visible items into camera KITS (gear folds under its camera via the group link)
   // plus any truly standalone (a-la-carte) gear, which keeps its own line.
   function renderBundle(c, items, mode, firstDate){
