@@ -214,10 +214,11 @@ body.embed .grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12
   }
   function renderMe(){
     $('who').textContent = me.name;
-    $('perPill').textContent = t('period')+' '+me.period;
+    var tch = me.period==='T';
+    $('perPill').textContent = tch ? (lang==='es'?'Maestro':'Teacher') : t('period')+' '+me.period;
     var f = FINALS[me.period];
     $('when').innerHTML = f ? '<b>'+t('your_final')+'</b> '+esc(dayOf(me.period))+', '+esc(f.time) : '';
-    $('listTitle').textContent = t('list_for').replace('{p}', me.period);
+    $('listTitle').textContent = tch ? (lang==='es'?'Tu botana (sale en todas las listas)':'Your snack (shows on every period list)') : t('list_for').replace('{p}', me.period);
     renderSched();
   }
   function renderList(){
@@ -234,7 +235,7 @@ body.embed .grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12
   });
 
   function signIn(){
-    var sid=($('sid').value||'').replace(/\D/g,'');
+    var raw=($('sid').value||'').trim(), sid=(raw.toLowerCase()==='silva') ? 'silva' : raw.replace(/\D/g,'');
     if(!sid){ msg(t('need_id'),'err'); return; }
     $('goId').disabled=true; msg(t('looking'));
     api({action:'me',student_id:sid}).then(function(d){
