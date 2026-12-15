@@ -169,7 +169,6 @@ body.counter .wrap{max-width:1640px;}
 
       <div class="card hide" id="listCard">
         <h2 id="listTitle" data-t="h_list">Your Class List</h2>
-        <p class="sub" data-t="list_sub">Sign in to see your class. Tap your name to change your snack.</p>
         <div class="list" id="list"></div>
       </div>
 
@@ -232,14 +231,14 @@ body.counter .wrap{max-width:1640px;}
       h_list:'Your Class List',list_sub:'Sign in to see your class. Tap your name to change your snack.',h_sched:'Finals Schedule',sched_sub:'Mr. Silva’s classes, finals week.',
       qr_s:'Scan or open the link in Canvas. Type your student ID and your snack.',period:'Period',your_final:'Your final:',saved:'Saved! You can change it anytime.',removed:'Your snack was removed.',
       need_id:'Type your student ID.',need_item:'Type what you will bring.',looking:'Checking...',net:'Could not connect. Try again.',none:'No snacks yet. Be the first!',
-      signed:'signed up',list_for:'Period {p} List',board_title:'Period {p} Snack List',board_eyebrow:'Finals Snack Sign-Up',tap_me:'Change your snack in the box on the left.'},
+      signed:'signed up',list_for:'Period {p} Snacks',board_title:'Period {p} Snack List',board_eyebrow:'Finals Snack Sign-Up',tap_me:'Change your snack in the box on the left.'},
     es:{eyebrow:'Mr. Silva · Semana de Finales',title:'Lista de Botanas para el Final',h_sign:'Lista de Botanas',lead:'Dos pasos rápidos. ¡Eso es todo!',
       l_id:'Paso 1: Escribe tu número de estudiante',b_go:'Siguiente',hi:'Sesión de',l_item:'Paso 2: ¿Qué botana vas a traer?',ph_item:'Ejemplo: papitas, galletas, jugos',b_save:'Guardar mi botana',b_notme:'¿No eres tú? Cambia el número',
       rule:'Puedes comer en el laboratorio solo el día del final. Mantén la comida lejos de las computadoras y limpia tu lugar.',
       h_list:'Lista de tu clase',list_sub:'Inicia sesión para ver tu clase. Toca tu nombre para cambiar tu botana.',h_sched:'Horario de Finales',sched_sub:'Las clases de Mr. Silva en la semana de finales.',
       qr_s:'Escanea o abre el enlace en Canvas. Escribe tu número y tu botana.',period:'Periodo',your_final:'Tu final:',saved:'¡Guardado! Puedes cambiarlo cuando quieras.',removed:'Tu botana fue borrada.',
       need_id:'Escribe tu número de estudiante.',need_item:'Escribe lo que vas a traer.',looking:'Buscando...',net:'No se pudo conectar. Intenta otra vez.',none:'Todavía no hay botanas. ¡Sé el primero!',
-      signed:'inscritos',list_for:'Lista del Periodo {p}',board_title:'Lista de Botanas, Periodo {p}',board_eyebrow:'Lista de Botanas para el Final',tap_me:'Cambia tu botana en el cuadro de la izquierda.'}
+      signed:'inscritos',list_for:'Botanas del Periodo {p}',board_title:'Lista de Botanas, Periodo {p}',board_eyebrow:'Lista de Botanas para el Final',tap_me:'Cambia tu botana en el cuadro de la izquierda.'}
   };
   var qs = new URLSearchParams(location.search), BOARD = qs.has('board'), EMBED = qs.has('embed'), COUNTER = qs.has('counter');
   if(EMBED) document.body.classList.add('embed');
@@ -272,7 +271,7 @@ body.counter .wrap{max-width:1640px;}
     $('perPill').textContent = tch ? (lang==='es'?'Maestro':'Teacher') : t('period')+' '+me.period;
     var f = FINALS[me.period];
     $('when').innerHTML = f ? '<b>'+t('your_final')+'</b> '+esc(dayOf(me.period))+', '+esc(f.time) : '';
-    $('listTitle').textContent = tch ? (lang==='es'?'Tu botana (sale en todas las listas)':'Your snack (shows on every period list)') : t('list_for').replace('{p}', me.period);
+    $('listTitle').textContent = tch ? (lang==='es'?'Tu botana':'Your Snack') : t('list_for').replace('{p}', me.period);
     renderSched();
   }
   function renderList(){
