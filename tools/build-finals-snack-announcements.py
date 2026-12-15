@@ -8,13 +8,13 @@ Writes curriculum/shared/finals-snack-announcements.html: one helper page with a
 import html, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 try:
-    from silva_framework import ban_check
+    from silva_framework import ban_check, banner, top_wrap
 except Exception:
-    ban_check = None
+    raise
 
 SITE = 'https://www.creativesilva.com'
 SIGNUP = SITE + '/finals-snacks.html'
-HERO = SITE + '/assets/images/finals/finals-snacks-hero-v2.jpg'
+HERO = SITE + '/assets/images/finals/finals-snacks-hero-v3.jpg'
 LOGO = SITE + '/assets/PV_Square_Logo.png'
 QR = SITE + '/assets/images/finals/finals-snacks-qr-v1.png'
 
@@ -63,6 +63,16 @@ def qr_row(es):
             f'<p style="font-family:Arial,sans-serif;font-size:11pt;color:#80e0e0;margin:6px 0 0;">creativesilva.com/finals-snacks.html</p></td></tr></table>')
 
 
+def embed(es):
+    """The live sign-up form itself, inside the announcement (Chris 2026-12-15: students must see the
+    student ID box right in Canvas). Canvas keeps iframes; the button below is the fallback."""
+    lang = 'es' if es else 'en'
+    title = 'Lista de botanas' if es else 'Snack sign-up'
+    return ('<div style="border:1px solid rgba(0,184,184,0.45);margin:14px 0 10px;background:#06121a;">'
+            f'<iframe src="{SIGNUP}?embed=1&amp;lang={lang}" title="{title}" '
+            'style="width:100%;height:660px;border:0;display:block;"></iframe></div>')
+
+
 def sched_rows(periods, es):
     rows = []
     for p in periods:
@@ -80,54 +90,33 @@ def sched_rows(periods, es):
 
 
 def section(course_name, periods, es):
+    """Simple order (Chris 2026-12-15): banner with the language toggle, short verbiage + sign-up,
+    then the header image centered, right above the finals schedule, then one line of rules."""
     if not es:
-        intro = ('Finals day is a long class, so this time snacks are welcome. Bring something to share with '
-                 'the class, like chips, cookies, or juice pouches.')
-        how = ('Tap the button below, or scan the code with your iPad. Type your student ID, then type the snack you will bring. Your name and '
-               'snack show up on the class list right away. Want to change it? Go back to the same page and sign in again.')
-        rules = ['Snacks are allowed in the lab on finals day only.', 'Keep food and drinks away from the computers.',
-                 'Clean up your space before you leave.']
-        return (f'<div style="{CARD}">' + header('Finals Snack Sign-Up', TEAL, TEAL_L)
-                + f'<p style="{P}">{intro}</p><p style="{P}">{how}</p>'
-                + button('Sign Up for a Snack', 'Inscr&iacute;bete para traer una botana') + qr_row(False) + '</div>'
-                + f'<div style="{CARD}">' + header(f'Your Final &middot; {course_name}', TEAL, TEAL_L)
-                + sched_rows(periods, False)
-                + f'<p style="{P}margin-top:14px;">Find your period. That is your final time.</p></div>'
-                + f'<div style="{CARD}border-left:5px solid {GOLD};">' + header('Snack Rules', GOLD, GOLD_L)
-                + ''.join(f'<p style="{P}"><span style="color:{GOLD};">&#9632;</span>&nbsp; {r}</p>' for r in rules)
-                + '</div>')
-    intro = ('El d&iacute;a del final es una clase larga, as&iacute; que esta vez puedes traer botanas. Trae algo para '
-             'compartir con la clase, como papitas, galletas o jugos.')
-    how = ('Toca el bot&oacute;n de abajo, o escanea el c&oacute;digo con tu iPad. Escribe tu n&uacute;mero de estudiante y luego la botana que vas a traer. '
-           'Tu nombre y tu botana aparecen en la lista de la clase de inmediato. &iquest;Quieres cambiarla? Regresa a la '
-           'misma p&aacute;gina e inicia sesi&oacute;n otra vez.')
-    rules = ['Puedes comer en el laboratorio solo el d&iacute;a del final.', 'Mant&eacute;n la comida y las bebidas lejos de las computadoras.',
-             'Limpia tu lugar antes de salir.']
-    return (f'<div style="{CARD}">' + header('Lista de Botanas para el Final', TEAL, TEAL_L)
-            + f'<p style="{P}">{intro}</p><p style="{P}">{how}</p>'
-            + button('Inscr&iacute;bete', 'Sign up for a snack') + qr_row(True) + '</div>'
-            + f'<div style="{CARD}">' + header(f'Tu Final &middot; {course_name}', TEAL, TEAL_L)
-            + sched_rows(periods, True)
-            + f'<p style="{P}margin-top:14px;">Busca tu periodo. Esa es la hora de tu final.</p></div>'
-            + f'<div style="{CARD}border-left:5px solid {GOLD};">' + header('Reglas de las Botanas', GOLD, GOLD_L)
-            + ''.join(f'<p style="{P}"><span style="color:{GOLD};">&#9632;</span>&nbsp; {r}</p>' for r in rules)
-            + '</div>')
+        head = banner(f'Mr. Silva &middot; {course_name}', 'Finals Week Snacks', 'Sign up today', '#espanol', '')
+        intro = ('Finals day is a long class, so you may bring a snack to share. '
+                 'Type your student ID below, then type your snack. You can change it anytime.')
+        btn = button('Open the Sign-Up Page', 'Abrir la p&aacute;gina de inscripci&oacute;n')
+        sched_t, rule = f'Your Final &middot; {course_name}', ('Snacks on finals day only. Keep food away from the computers. '
+                                                               'Clean up before you leave.')
+    else:
+        head = banner(f'Mr. Silva &middot; {course_name}', 'Botanas para el Final', 'Inscr&iacute;bete hoy', '#top', '')
+        intro = ('El d&iacute;a del final es una clase larga, as&iacute; que puedes traer una botana para compartir. '
+                 'Escribe tu n&uacute;mero de estudiante abajo y luego tu botana. Puedes cambiarla cuando quieras.')
+        btn = button('Abrir la P&aacute;gina', 'Open the sign-up page')
+        sched_t, rule = f'Tu Final &middot; {course_name}', ('Botanas solo el d&iacute;a del final. Mant&eacute;n la comida lejos '
+                                                             'de las computadoras. Limpia tu lugar antes de salir.')
+    return (head
+            + f'<div style="{CARD}"><p style="{P}">{intro}</p>{embed(es)}{btn}</div>'
+            + f'<img src="{HERO}" alt="Two students share snacks at a table in the lab" '
+              'style="display:block;width:92%;height:auto;margin:0 auto 20px;" />'
+            + f'<div style="{CARD}">' + header(sched_t, TEAL, TEAL_L) + sched_rows(periods, es) + '</div>'
+            + f'<div style="background:rgba(245,179,1,0.12);border:1px solid rgba(245,179,1,0.35);border-left:5px solid {GOLD};'
+              f'padding:14px 18px;margin-bottom:8px;"><p style="{P}margin:0;">{rule}</p></div>')
 
 
 def announcement(key, en, es_name, periods):
-    return ('<div style="background:#080808;background-image:linear-gradient(180deg,rgba(0,116,116,0.22) 0%,rgba(8,8,8,0) 420px);'
-            'padding:22px;color:#e8f4f4;">'
-            f'<img src="{HERO}" alt="Two students share snacks at a table in the photo lab" style="display:block;width:100%;height:auto;margin:0 0 20px;" />'
-            '<div style="display:flex;align-items:center;gap:14px;margin:0 0 20px;">'
-            f'<img src="{LOGO}" alt="Pioneer Valley" style="width:52px;height:52px;display:block;" />'
-            f'<div><div style="font-family:Arial,sans-serif;font-size:10pt;letter-spacing:0.18em;text-transform:uppercase;color:{TEAL_L};">'
-            f'Mr. Silva &middot; {en}</div><div style="font-family:Arial,sans-serif;font-size:22pt;color:#ffffff;line-height:1.15;">'
-            '<strong>Finals Week Snacks</strong></div></div></div>'
-            + section(en, periods, False)
-            + '<div id="espanol" style="height:2px;background:linear-gradient(90deg,#00b8b8,rgba(0,184,184,0));margin:10px 0 26px;"></div>'
-            + f'<div style="font-family:Arial,sans-serif;font-size:10pt;letter-spacing:0.18em;text-transform:uppercase;color:{TEAL_L};margin-bottom:14px;">Espa&ntilde;ol &middot; {es_name}</div>'
-            + section(es_name, periods, True)
-            + '</div>')
+    return top_wrap(section(en, periods, False), section(es_name, periods, True))
 
 
 def page(blocks):

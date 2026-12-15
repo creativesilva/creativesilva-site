@@ -74,6 +74,11 @@ body.board .wrap{max-width:none;padding:26px 34px;}
 @keyframes pop{0%{transform:scale(.92);box-shadow:0 0 0 0 rgba(25,211,197,.8);}40%{transform:scale(1.03);box-shadow:0 0 0 14px rgba(25,211,197,0);}100%{transform:none;}}
 .bempty{font-size:1.4rem;color:var(--mute);padding:30px 4px;}
 .brule{margin-top:22px;font-size:clamp(1rem,1.2vw,1.25rem);}
+/* ---- Embed (inside a Canvas announcement iframe): sign-up + class list only ---- */
+body.embed{background:#06121a;background-image:none;}
+body.embed .wrap{padding:14px 12px 18px;max-width:none;}
+body.embed .top,body.embed #schedCard,body.embed .card .rule{display:none!important;}
+body.embed .grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;}
 @media (max-width:760px){.bhead{grid-template-columns:1fr}.top{flex-wrap:wrap}}
 </style>
 </head>
@@ -118,7 +123,7 @@ body.board .wrap{max-width:none;padding:26px 34px;}
         <div class="list" id="list"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="schedCard">
         <h2 data-t="h_sched">Finals Schedule</h2>
         <p class="sub" data-t="sched_sub">Mr. Silva&#x2019;s classes, finals week.</p>
         <div class="sched" id="sched"></div>
@@ -175,8 +180,10 @@ body.board .wrap{max-width:none;padding:26px 34px;}
       need_id:'Escribe tu número de estudiante.',need_item:'Escribe lo que vas a traer.',looking:'Buscando...',net:'No se pudo conectar. Intenta otra vez.',none:'Todavía no hay botanas. ¡Sé el primero!',
       signed:'inscritos',list_for:'Lista del Periodo {p}',board_title:'Lista de Botanas, Periodo {p}',board_eyebrow:'Lista de Botanas para el Final',tap_me:'Cambia tu botana en el cuadro de la izquierda.'}
   };
-  var qs = new URLSearchParams(location.search), BOARD = qs.has('board');
+  var qs = new URLSearchParams(location.search), BOARD = qs.has('board'), EMBED = qs.has('embed');
+  if(EMBED) document.body.classList.add('embed');
   var lang = 'en'; try{ lang = localStorage.getItem('snkLang') || 'en'; }catch(e){}
+  if(qs.get('lang')==='es' || qs.get('lang')==='en') lang = qs.get('lang');
   var me = null, rowsCache = [], boardPer = qs.get('p') || '', seen = {}, timer = null;
   function t(k){ return (T[lang]||T.en)[k] || T.en[k] || k; }
   function $(id){ return document.getElementById(id); }
