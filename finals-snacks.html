@@ -109,6 +109,19 @@ body.counter .wrap{max-width:1640px;}
 .ccard li.new{animation:cnew 2.4s ease-out;}
 @keyframes cnew{0%{background:rgba(25,211,197,.35);}100%{background:transparent;}}
 .ccard .empty{color:var(--mute);font-size:.9rem;padding:8px 4px;}
+.ctabs{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px;}
+.ctabs button{height:48px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:800 1rem inherit;letter-spacing:.04em;cursor:pointer;}
+@media (max-width:700px){.ctabs{grid-template-columns:repeat(4,1fr);}}
+.ctabs button.on{background:var(--teal2);border-color:var(--teal);color:#fff;}
+.cgrid.one{grid-template-columns:1fr;}
+.cgrid.one .ccard{min-height:60vh;}
+.cgrid.one .cp{font-size:1.8rem;}
+.cgrid.one .cc{font-size:1rem;}
+.cgrid.one .cn{font-size:4rem;}
+.cgrid.one .cn small{font-size:1.4rem;}
+.cgrid.one .bar{height:14px;}
+.cgrid.one ul{max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:22px;align-content:start;}
+.cgrid.one li{font-size:1.15rem;grid-template-columns:150px 1fr;}
 .cupd{color:var(--mute);font-size:.8rem;text-align:right;margin-top:10px;}
 @media (max-width:760px){.bhead{grid-template-columns:1fr}.top{flex-wrap:wrap}}
 </style>
@@ -164,9 +177,10 @@ body.counter .wrap{max-width:1640px;}
 
   <!-- ===== Snack Counter (teacher, every period live) ===== -->
   <div id="counter" class="hide">
+    <div class="ctabs" id="ctabs"></div>
     <div class="card ctop">
       <div><div class="big" id="cTotal">0</div><div class="lbl" id="cTotalLbl">snacks signed up</div></div>
-      <div><div class="big" id="cPct">0%</div><div class="lbl">of all students</div></div>
+      <div><div class="big" id="cPct">0%</div><div class="lbl" id="cPctLbl">of all students</div></div>
       <div class="me" id="cMe"></div>
     </div>
     <div class="cgrid" id="cgrid"></div>
@@ -344,14 +358,22 @@ body.counter .wrap{max-width:1640px;}
 
   // ---- Snack Counter: all periods live. Class sizes from the seat map (update if the roster changes).
   var SIZE = {'1':26,'2':30,'4':26,'5':28,'6':28,'7':29};
-  var cSeen = {}, cFirst = true;
+  var cSeen = {}, cFirst = true, cTimer = null;
+  var cPer = qs.get('p') || ''; if(cPer && !FINALS[cPer]) cPer='';
+  if(!qs.get('p')){ try{ var sp=localStorage.getItem('snkCountP'); if(sp && FINALS[sp]) cPer=sp; }catch(x){} }
+  function cTabs(){
+    $('ctabs').innerHTML = ['',].concat(TABS).map(function(p){
+      return '<button data-p="'+p+'"'+(p===cPer?' class="on"':'')+'>'+(p?'Period '+p:'All')+'</button>'; }).join('');
+  }
   function counterTick(){
     Promise.all(ORDER.map(function(p){ return api({action:'list',period:p}).then(function(d){ return d&&d.ok?d.rows||[]:[]; }).catch(function(){ return null; }); }))
     .then(function(all){
       var total=0, size=0, mine=null, html='';
       ORDER.forEach(function(p,ix){
         var rows=(all[ix]||[]).filter(function(r){ if(r.name==='Mr. Silva'){ mine=r; return false; } return true; });
-        var f=FINALS[p], n=rows.length, sz=SIZE[p]||n; total+=n; size+=sz;
+        var f=FINALS[p], n=rows.length, sz=SIZE[p]||n;
+        if(cPer && p!==cPer) return;
+        total+=n; size+=sz;
         var pct=sz?Math.min(100,Math.round(n*100/sz)):0;
         var lis=rows.map(function(r){ var k=p+'|'+r.name+'|'+r.item, isNew=!cFirst&&!cSeen[k]; cSeen[k]=1;
           return '<li'+(isNew?' class="new"':'')+'><b>'+esc(r.name)+'</b><span>'+esc(r.item)+'</span></li>'; }).join('');
@@ -359,18 +381,23 @@ body.counter .wrap{max-width:1640px;}
           +'<div class="cn">'+n+' <small>of '+sz+'</small></div></div><div class="bar"><i style="width:'+pct+'%"></i></div>'
           +(lis?'<ul>'+lis+'</ul>':'<div class="empty">No snacks yet.</div>')+'</div>';
       });
-      $('cgrid').innerHTML=html; cFirst=false;
+      $('cgrid').innerHTML=html; $('cgrid').classList.toggle('one', !!cPer); cFirst=false;
       $('cTotal').textContent=total; $('cTotalLbl').textContent=(total===1?'snack':'snacks')+' signed up';
       $('cPct').textContent=(size?Math.round(total*100/size):0)+'%';
+      if($('cPctLbl')) $('cPctLbl').textContent = cPer ? 'of Period '+cPer : 'of all students';
       $('cMe').innerHTML = mine ? 'Your snack: <b>'+esc(mine.item)+'</b>' : 'Your snack: none yet (sign in with <b>silva</b>)';
       $('cUpd').textContent='Live. Updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
-    }).then(function(){ setTimeout(counterTick, 6000); });
+    }).then(function(){ clearTimeout(cTimer); cTimer=setTimeout(counterTick, 6000); });
   }
   if(COUNTER){
     document.body.classList.add('counter'); document.title='Snack Counter | Mr. Silva';
     $('student').classList.add('hide'); $('counter').classList.remove('hide');
     var lg=document.querySelector('.lang'); if(lg) lg.style.display='none';
     var h1=document.querySelector('.top h1'); if(h1){ h1.removeAttribute('data-t'); h1.textContent='Snack Counter'; }
+    cTabs();
+    $('ctabs').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return;
+      cPer=b.getAttribute('data-p'); try{ localStorage.setItem('snkCountP', cPer); }catch(x){}
+      history.replaceState(null,'','?counter=1'+(cPer?'&p='+cPer:'')); cTabs(); cFirst=true; cSeen={}; counterTick(); });
   }
 
   applyLang();
