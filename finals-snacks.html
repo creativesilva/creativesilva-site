@@ -79,6 +79,13 @@ body.embed{background:#06121a;background-image:none;}
 body.embed .wrap{padding:14px 12px 18px;max-width:none;}
 body.embed .top,body.embed #schedCard,body.embed .card .rule{display:none!important;}
 body.embed .grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;}
+/* ---- Student mode: one big centered box (Chris 2026-12-15: students were confused) ---- */
+#student .grid{grid-template-columns:1fr;max-width:600px;margin:0 auto;}
+#student #schedCard{display:none;}
+#student #listCard.hide{display:none;}
+#student label{font-size:1.15rem;color:#fff;margin-top:6px;}
+#student input{height:64px;font-size:1.6rem;text-align:center;letter-spacing:.04em;}
+#student .btn{height:60px;font-size:1.15rem;}
 @media (max-width:760px){.bhead{grid-template-columns:1fr}.top{flex-wrap:wrap}}
 </style>
 </head>
@@ -102,7 +109,7 @@ body.embed .grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12
         <p class="sub" data-t="lead">Bring a snack to share with your class on finals day. Type your student ID, then tell us what you will bring.</p>
         <div id="stepId">
           <label for="sid" data-t="l_id">Student ID</label>
-          <input id="sid" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="123456">
+          <input id="sid" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="">
           <button class="btn" id="goId" data-t="b_go">Continue</button>
         </div>
         <div id="stepSnack" class="hide">
@@ -117,7 +124,7 @@ body.embed .grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12
         <div class="rule" data-t="rule">Snacks are allowed in the lab on finals day only. Keep food away from the computers, and clean up after yourself.</div>
       </div>
 
-      <div class="card">
+      <div class="card hide" id="listCard">
         <h2 id="listTitle" data-t="h_list">Your Class List</h2>
         <p class="sub" data-t="list_sub">Sign in to see your class. Tap your name to change your snack.</p>
         <div class="list" id="list"></div>
@@ -165,15 +172,15 @@ body.embed .grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12
   var ORDER = ['1','2','7','4','5','6'];      // finals order
   var TABS = ['1','2','4','5','6','7'];       // period order for the board
   var T = {
-    en:{eyebrow:'Mr. Silva · Finals Week',title:'Finals Snack Sign-Up',h_sign:'Sign Up',lead:'Bring a snack to share with your class on finals day. Type your student ID, then tell us what you will bring.',
-      l_id:'Student ID',b_go:'Continue',hi:'Signed in as',l_item:'What will you bring?',ph_item:'Example: chips, cookies, juice pouches',b_save:'Save My Snack',b_notme:'Not you? Change ID',
+    en:{eyebrow:'Mr. Silva · Finals Week',title:'Finals Snack Sign-Up',h_sign:'Snack Sign-Up',lead:'Two quick steps. That is it!',
+      l_id:'Step 1: Type your student ID',b_go:'Next',hi:'Signed in as',l_item:'Step 2: What snack will you bring?',ph_item:'Example: chips, cookies, juice pouches',b_save:'Save My Snack',b_notme:'Not you? Change ID',
       rule:'Snacks are allowed in the lab on finals day only. Keep food away from the computers, and clean up after yourself.',
       h_list:'Your Class List',list_sub:'Sign in to see your class. Tap your name to change your snack.',h_sched:'Finals Schedule',sched_sub:'Mr. Silva’s classes, finals week.',
       qr_s:'Scan or open the link in Canvas. Type your student ID and your snack.',period:'Period',your_final:'Your final:',saved:'Saved! You can change it anytime.',removed:'Your snack was removed.',
       need_id:'Type your student ID.',need_item:'Type what you will bring.',looking:'Checking...',net:'Could not connect. Try again.',none:'No snacks yet. Be the first!',
       signed:'signed up',list_for:'Period {p} List',board_title:'Period {p} Snack List',board_eyebrow:'Finals Snack Sign-Up',tap_me:'Change your snack in the box on the left.'},
-    es:{eyebrow:'Mr. Silva · Semana de Finales',title:'Lista de Botanas para el Final',h_sign:'Inscríbete',lead:'Trae una botana para compartir con tu clase el día del final. Escribe tu número de estudiante y luego lo que vas a traer.',
-      l_id:'Número de estudiante',b_go:'Continuar',hi:'Sesión de',l_item:'¿Qué vas a traer?',ph_item:'Ejemplo: papitas, galletas, jugos',b_save:'Guardar mi botana',b_notme:'¿No eres tú? Cambia el número',
+    es:{eyebrow:'Mr. Silva · Semana de Finales',title:'Lista de Botanas para el Final',h_sign:'Lista de Botanas',lead:'Dos pasos rápidos. ¡Eso es todo!',
+      l_id:'Paso 1: Escribe tu número de estudiante',b_go:'Siguiente',hi:'Sesión de',l_item:'Paso 2: ¿Qué botana vas a traer?',ph_item:'Ejemplo: papitas, galletas, jugos',b_save:'Guardar mi botana',b_notme:'¿No eres tú? Cambia el número',
       rule:'Puedes comer en el laboratorio solo el día del final. Mantén la comida lejos de las computadoras y limpia tu lugar.',
       h_list:'Lista de tu clase',list_sub:'Inicia sesión para ver tu clase. Toca tu nombre para cambiar tu botana.',h_sched:'Horario de Finales',sched_sub:'Las clases de Mr. Silva en la semana de finales.',
       qr_s:'Escanea o abre el enlace en Canvas. Escribe tu número y tu botana.',period:'Periodo',your_final:'Tu final:',saved:'¡Guardado! Puedes cambiarlo cuando quieras.',removed:'Tu botana fue borrada.',
@@ -236,7 +243,7 @@ body.embed .grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12
       me={sid:sid,name:d.name,period:d.period}; rowsCache=d.rows||[];
       try{ sessionStorage.setItem('snkSid',sid); }catch(x){}
       $('item').value = d.item || '';
-      $('stepId').classList.add('hide'); $('stepSnack').classList.remove('hide');
+      $('stepId').classList.add('hide'); $('stepSnack').classList.remove('hide'); $('listCard').classList.remove('hide');
       msg(''); renderMe(); renderList(); poll();
       if(!d.item) $('item').focus();
     }).catch(function(){ $('goId').disabled=false; msg(t('net'),'err'); });
@@ -259,7 +266,7 @@ body.embed .grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12
   $('item').addEventListener('keydown', function(e){ if(e.key==='Enter') save(); });
   $('notMe').addEventListener('click', function(){
     me=null; rowsCache=[]; try{ sessionStorage.removeItem('snkSid'); }catch(x){}
-    $('sid').value=''; $('item').value=''; $('stepSnack').classList.add('hide'); $('stepId').classList.remove('hide');
+    $('sid').value=''; $('item').value=''; $('stepSnack').classList.add('hide'); $('stepId').classList.remove('hide'); $('listCard').classList.add('hide');
     $('listTitle').textContent=t('h_list'); msg(''); renderList(); renderSched(); $('sid').focus();
   });
 

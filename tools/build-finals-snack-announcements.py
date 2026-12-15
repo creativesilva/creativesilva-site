@@ -63,6 +63,15 @@ def qr_row(es):
             f'<p style="font-family:Arial,sans-serif;font-size:11pt;color:#80e0e0;margin:6px 0 0;">creativesilva.com/finals-snacks.html</p></td></tr></table>')
 
 
+def big_button(label, sub):
+    """One giant tap target (Chris 2026-12-15: students were confused; just a great big sign-up button)."""
+    return ('<div style="margin:20px 0 6px;">'
+            f'<a href="{SIGNUP}" target="_blank" rel="noopener" style="display:block;text-decoration:none;'
+            'background:#00b8b8;color:#04201f;padding:30px 16px;text-align:center;border:3px solid #a9f2f2;">'
+            f'<span style="font-family:Arial,sans-serif;font-size:28pt;line-height:1.1;letter-spacing:0.04em;text-transform:uppercase;"><strong>{label}</strong></span><br />'
+            f'<span style="font-family:Arial,sans-serif;font-size:12pt;color:#04201f;">{sub}</span></a></div>')
+
+
 def embed(es):
     """The live sign-up form itself, inside the announcement (Chris 2026-12-15: students must see the
     student ID box right in Canvas). Canvas keeps iframes; the button below is the fallback."""
@@ -94,20 +103,18 @@ def section(course_name, periods, es):
     then the header image centered, right above the finals schedule, then one line of rules."""
     if not es:
         head = banner(f'Mr. Silva &middot; {course_name}', 'Finals Week Snacks', 'Sign up today', '#espanol', '')
-        intro = ('Finals day is a long class, so you may bring a snack to share. '
-                 'Type your student ID below, then type your snack. You can change it anytime.')
-        btn = button('Open the Sign-Up Page', 'Abrir la p&aacute;gina de inscripci&oacute;n')
+        intro = 'You may bring a snack to share on finals day. Tap the big button to sign up.'
+        btn = big_button('Snack Sign-Up', 'Tap here')
         sched_t, rule = f'Your Final &middot; {course_name}', ('Snacks on finals day only. Keep food away from the computers. '
                                                                'Clean up before you leave.')
     else:
         head = banner(f'Mr. Silva &middot; {course_name}', 'Botanas para el Final', 'Inscr&iacute;bete hoy', '#top', '')
-        intro = ('El d&iacute;a del final es una clase larga, as&iacute; que puedes traer una botana para compartir. '
-                 'Escribe tu n&uacute;mero de estudiante abajo y luego tu botana. Puedes cambiarla cuando quieras.')
-        btn = button('Abrir la P&aacute;gina', 'Open the sign-up page')
+        intro = 'Puedes traer una botana para compartir el d&iacute;a del final. Toca el bot&oacute;n grande para inscribirte.'
+        btn = big_button('Inscr&iacute;bete Aqu&iacute;', 'Toca aqu&iacute;')
         sched_t, rule = f'Tu Final &middot; {course_name}', ('Botanas solo el d&iacute;a del final. Mant&eacute;n la comida lejos '
                                                              'de las computadoras. Limpia tu lugar antes de salir.')
     return (head
-            + f'<div style="{CARD}"><p style="{P}">{intro}</p>{embed(es)}{btn}</div>'
+            + f'<div style="{CARD}"><p style="{P}">{intro}</p>{btn}</div>'
             + f'<img src="{HERO}" alt="Two students share snacks at a table in the lab" '
               'style="display:block;width:92%;height:auto;margin:0 auto 20px;" />'
             + f'<div style="{CARD}">' + header(sched_t, TEAL, TEAL_L) + sched_rows(periods, es) + '</div>'
