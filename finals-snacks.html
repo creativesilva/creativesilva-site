@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finals Snack Sign-Up | Mr. Silva</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/PV_Square_Logo.png">
+<style>
+/* Finals Snack Sign-Up (Chris 2026-12-15). One page, two modes:
+   student sign-up (default) and the classroom board (?board=1&p=1).
+   Reuse each finals: edit FINALS below and SNACK_EVENT on the server. */
+:root{--teal:#19d3c5;--teal2:#007474;--ink:#eaf6f6;--mute:#9fb7c2;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--gold:#f5b301;--pink:#E58FF5;}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:var(--ink);background-color:#050b1a;
+  background-image:radial-gradient(1200px 700px at 15% -10%,rgba(25,211,197,.22),transparent 60%),
+  radial-gradient(900px 600px at 95% 10%,rgba(99,102,241,.22),transparent 60%),
+  radial-gradient(800px 600px at 70% 110%,rgba(229,143,245,.14),transparent 60%);background-attachment:fixed;}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px;}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.top img{width:46px;height:46px;border-radius:12px;}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:700;}
+h1{margin:2px 0 0;font-size:1.7rem;letter-spacing:.02em;}
+.lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;}
+.lang button{background:none;border:0;color:var(--mute);font:700 .8rem inherit;padding:9px 14px;cursor:pointer;letter-spacing:.08em;}
+.lang button.on{background:var(--teal2);color:#fff;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.25);}
+.card h2{margin:0 0 4px;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;}
+.sub{color:var(--mute);font-size:.92rem;margin:0 0 14px;line-height:1.45;}
+label{display:block;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:700;margin:12px 0 6px;}
+input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:#fff;font-size:1.05rem;padding:0 14px;outline:none;}
+input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(25,211,197,.2);}
+.btn{height:48px;border:0;border-radius:999px;background:var(--teal2);color:#fff;font:700 .95rem inherit;letter-spacing:.08em;text-transform:uppercase;padding:0 22px;cursor:pointer;width:100%;margin-top:14px;}
+.btn:hover{background:#008c8c;} .btn:disabled{opacity:.5;cursor:default;}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--mute);height:42px;}
+.msg{min-height:1.3em;margin-top:10px;font-size:.92rem;color:var(--mute);}
+.msg.err{color:#ff8a8a;} .msg.ok{color:#7ff0c8;}
+.hello{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(25,211,197,.1);border:1px solid rgba(25,211,197,.3);}
+.hello b{font-size:1.15rem;} .hello .pill{margin-left:auto;}
+.pill{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.1);white-space:nowrap;}
+.when{margin-top:10px;font-size:.95rem;color:#d7eceb;}
+.rule{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(245,179,1,.12);border:1px solid rgba(245,179,1,.35);border-left:5px solid var(--gold);font-size:.92rem;line-height:1.45;}
+.list{display:grid;gap:8px;}
+.row{display:grid;grid-template-columns:minmax(90px,140px) 1fr;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);cursor:pointer;}
+.row .n{font-weight:800;} .row .i{color:#d7eceb;}
+.row.me{border-color:var(--teal);background:rgba(25,211,197,.12);}
+.empty{color:var(--mute);font-size:.95rem;padding:8px 2px;}
+.sched{display:grid;gap:8px;}
+.srow{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:2px 10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2);font-size:.92rem;}
+.srow .p{font-weight:800;color:var(--teal);grid-row:span 2;} .srow .c{font-weight:700;white-space:nowrap;} .srow .t{color:var(--mute);font-variant-numeric:tabular-nums;font-size:.86rem;}
+.srow.me{outline:2px solid var(--teal);}
+.hint{color:var(--mute);font-size:.82rem;margin-top:10px;}
+.hide{display:none!important;}
+/* ---- Board (classroom screen) ---- */
+body.board .wrap{max-width:none;padding:26px 34px;}
+.btabs{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto;}
+.btabs button{height:48px;min-width:72px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:800 1rem inherit;letter-spacing:.06em;cursor:pointer;}
+.btabs button.on{background:var(--teal2);border-color:var(--teal2);}
+.bhead{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:stretch;margin-bottom:22px;}
+.card .btitle{font-size:clamp(1.8rem,3vw,3rem);font-weight:900;margin:4px 0 0;line-height:1.1;text-transform:none;letter-spacing:.01em;}
+.bmeta{font-size:clamp(1rem,1.4vw,1.4rem);color:#d7eceb;margin-top:10px;}
+.bcount{display:inline-block;margin-top:14px;font-size:clamp(1rem,1.3vw,1.3rem);font-weight:800;padding:8px 16px;border-radius:999px;background:rgba(25,211,197,.15);border:1px solid rgba(25,211,197,.4);}
+.qr{display:flex;align-items:center;gap:18px;padding:14px 18px;}
+.qr img{width:clamp(130px,11vw,200px);height:auto;border-radius:14px;background:#fff;padding:6px;}
+.qr .u{font-size:clamp(.95rem,1.2vw,1.25rem);font-weight:800;}
+.qr .s{color:var(--mute);margin-top:6px;font-size:clamp(.85rem,1vw,1.05rem);max-width:260px;line-height:1.4;}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+.bcard{display:grid;grid-template-rows:auto 1fr;gap:6px;padding:18px 20px;border-radius:20px;background:var(--glass);border:1px solid var(--line);min-height:112px;}
+.bcard .n{font-size:clamp(1.15rem,1.6vw,1.6rem);font-weight:900;color:var(--teal);}
+.bcard .i{font-size:clamp(1.05rem,1.4vw,1.4rem);line-height:1.3;}
+.bcard.new{animation:pop 1.6s ease;}
+@keyframes pop{0%{transform:scale(.92);box-shadow:0 0 0 0 rgba(25,211,197,.8);}40%{transform:scale(1.03);box-shadow:0 0 0 14px rgba(25,211,197,0);}100%{transform:none;}}
+.bempty{font-size:1.4rem;color:var(--mute);padding:30px 4px;}
+.brule{margin-top:22px;font-size:clamp(1rem,1.2vw,1.25rem);}
+@media (max-width:760px){.bhead{grid-template-columns:1fr}.top{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="/assets/PV_Square_Logo.png" alt="Pioneer Valley">
+    <div>
+      <div class="eyebrow" data-t="eyebrow">Mr. Silva &middot; Finals Week</div>
+      <h1 data-t="title">Finals Snack Sign-Up</h1>
+    </div>
+    <div class="btabs hide" id="btabs"></div>
+    <div class="lang" id="lang"><button data-l="en" class="on">EN</button><button data-l="es">ES</button></div>
+  </div>
+
+  <!-- ===== Student sign-up ===== -->
+  <div id="student">
+    <div class="grid">
+      <div class="card">
+        <h2 data-t="h_sign">Sign Up</h2>
+        <p class="sub" data-t="lead">Bring a snack to share with your class on finals day. Type your student ID, then tell us what you will bring.</p>
+        <div id="stepId">
+          <label for="sid" data-t="l_id">Student ID</label>
+          <input id="sid" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="123456">
+          <button class="btn" id="goId" data-t="b_go">Continue</button>
+        </div>
+        <div id="stepSnack" class="hide">
+          <div class="hello"><div><div class="eyebrow" data-t="hi">Signed in as</div><b id="who"></b></div><span class="pill" id="perPill"></span></div>
+          <div class="when" id="when"></div>
+          <label for="item" data-t="l_item">What will you bring?</label>
+          <input id="item" maxlength="60" autocomplete="off" data-tp="ph_item" placeholder="Example: chips, cookies, juice pouches">
+          <button class="btn" id="save" data-t="b_save">Save My Snack</button>
+          <button class="btn ghost" id="notMe" data-t="b_notme">Not you? Change ID</button>
+        </div>
+        <div class="msg" id="msg"></div>
+        <div class="rule" data-t="rule">Snacks are allowed in the lab on finals day only. Keep food away from the computers, and clean up after yourself.</div>
+      </div>
+
+      <div class="card">
+        <h2 id="listTitle" data-t="h_list">Your Class List</h2>
+        <p class="sub" data-t="list_sub">Sign in to see your class. Tap your name to change your snack.</p>
+        <div class="list" id="list"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-t="h_sched">Finals Schedule</h2>
+        <p class="sub" data-t="sched_sub">Mr. Silva&#x2019;s classes, finals week.</p>
+        <div class="sched" id="sched"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Board (classroom screen) ===== -->
+  <div id="board" class="hide">
+    <div class="bhead">
+      <div class="card">
+        <div class="eyebrow" id="bEyebrow"></div>
+        <h2 class="btitle" id="bTitle"></h2>
+        <div class="bmeta" id="bMeta"></div>
+        <div class="bcount" id="bCount"></div>
+      </div>
+      <div class="card qr">
+        <img src="/assets/images/finals/finals-snacks-qr-v1.png" alt="QR code for the sign-up page">
+        <div><div class="u">creativesilva.com/finals-snacks.html</div><div class="s" data-t="qr_s">Scan or open the link in Canvas. Type your student ID and your snack.</div></div>
+      </div>
+    </div>
+    <div class="bgrid" id="bgrid"></div>
+    <div class="rule brule" data-t="rule">Snacks are allowed in the lab on finals day only. Keep food away from the computers, and clean up after yourself.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var API = 'https://command.creativesilva.com/api/snacks';
+  // Edit for each finals. Times from PV Tools schedule-data.js (finals_1/2/3).
+  var FINALS = {
+    '1': {course:'Photography 1-A', en:'Wednesday, Dec. 16', es:'miércoles 16 de dic.', time:'8:30 to 10:20 AM'},
+    '2': {course:'Digital Arts 1-A', en:'Wednesday, Dec. 16', es:'miércoles 16 de dic.', time:'10:40 AM to 12:30 PM'},
+    '7': {course:'Photography 1-A', en:'Wednesday, Dec. 16', es:'miércoles 16 de dic.', time:'1:10 to 3:00 PM'},
+    '4': {course:'Photography 2-A', en:'Thursday, Dec. 17', es:'jueves 17 de dic.', time:'11:05 AM to 1:00 PM'},
+    '5': {course:'Photography 1-A', en:'Friday, Dec. 18', es:'viernes 18 de dic.', time:'8:30 to 10:25 AM'},
+    '6': {course:'Photography 1-A', en:'Friday, Dec. 18', es:'viernes 18 de dic.', time:'11:05 AM to 1:00 PM'}
+  };
+  var ORDER = ['1','2','7','4','5','6'];      // finals order
+  var TABS = ['1','2','4','5','6','7'];       // period order for the board
+  var T = {
+    en:{eyebrow:'Mr. Silva · Finals Week',title:'Finals Snack Sign-Up',h_sign:'Sign Up',lead:'Bring a snack to share with your class on finals day. Type your student ID, then tell us what you will bring.',
+      l_id:'Student ID',b_go:'Continue',hi:'Signed in as',l_item:'What will you bring?',ph_item:'Example: chips, cookies, juice pouches',b_save:'Save My Snack',b_notme:'Not you? Change ID',
+      rule:'Snacks are allowed in the lab on finals day only. Keep food away from the computers, and clean up after yourself.',
+      h_list:'Your Class List',list_sub:'Sign in to see your class. Tap your name to change your snack.',h_sched:'Finals Schedule',sched_sub:'Mr. Silva’s classes, finals week.',
+      qr_s:'Scan or open the link in Canvas. Type your student ID and your snack.',period:'Period',your_final:'Your final:',saved:'Saved! You can change it anytime.',removed:'Your snack was removed.',
+      need_id:'Type your student ID.',need_item:'Type what you will bring.',looking:'Checking...',net:'Could not connect. Try again.',none:'No snacks yet. Be the first!',
+      signed:'signed up',list_for:'Period {p} List',board_title:'Period {p} Snack List',board_eyebrow:'Finals Snack Sign-Up',tap_me:'Change your snack in the box on the left.'},
+    es:{eyebrow:'Mr. Silva · Semana de Finales',title:'Lista de Botanas para el Final',h_sign:'Inscríbete',lead:'Trae una botana para compartir con tu clase el día del final. Escribe tu número de estudiante y luego lo que vas a traer.',
+      l_id:'Número de estudiante',b_go:'Continuar',hi:'Sesión de',l_item:'¿Qué vas a traer?',ph_item:'Ejemplo: papitas, galletas, jugos',b_save:'Guardar mi botana',b_notme:'¿No eres tú? Cambia el número',
+      rule:'Puedes comer en el laboratorio solo el día del final. Mantén la comida lejos de las computadoras y limpia tu lugar.',
+      h_list:'Lista de tu clase',list_sub:'Inicia sesión para ver tu clase. Toca tu nombre para cambiar tu botana.',h_sched:'Horario de Finales',sched_sub:'Las clases de Mr. Silva en la semana de finales.',
+      qr_s:'Escanea o abre el enlace en Canvas. Escribe tu número y tu botana.',period:'Periodo',your_final:'Tu final:',saved:'¡Guardado! Puedes cambiarlo cuando quieras.',removed:'Tu botana fue borrada.',
+      need_id:'Escribe tu número de estudiante.',need_item:'Escribe lo que vas a traer.',looking:'Buscando...',net:'No se pudo conectar. Intenta otra vez.',none:'Todavía no hay botanas. ¡Sé el primero!',
+      signed:'inscritos',list_for:'Lista del Periodo {p}',board_title:'Lista de Botanas, Periodo {p}',board_eyebrow:'Lista de Botanas para el Final',tap_me:'Cambia tu botana en el cuadro de la izquierda.'}
+  };
+  var qs = new URLSearchParams(location.search), BOARD = qs.has('board');
+  var lang = 'en'; try{ lang = localStorage.getItem('snkLang') || 'en'; }catch(e){}
+  var me = null, rowsCache = [], boardPer = qs.get('p') || '', seen = {}, timer = null;
+  function t(k){ return (T[lang]||T.en)[k] || T.en[k] || k; }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function dayOf(p){ var f=FINALS[p]; return f ? (lang==='es'?f.es:f.en) : ''; }
+  function api(body){ return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
+  function msg(s,cls){ var m=$('msg'); m.textContent=s||''; m.className='msg'+(cls?' '+cls:''); }
+
+  function applyLang(){
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach(function(el){ el.textContent = t(el.getAttribute('data-t')); });
+    document.querySelectorAll('[data-tp]').forEach(function(el){ el.placeholder = t(el.getAttribute('data-tp')); });
+    document.querySelectorAll('#lang button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-l')===lang); });
+    renderSched(); if(me) renderMe(); renderList(); if(BOARD) renderBoard();
+  }
+  $('lang').addEventListener('click', function(e){ var l=e.target.getAttribute('data-l'); if(!l) return; lang=l; try{localStorage.setItem('snkLang',l);}catch(x){} applyLang(); });
+
+  function renderSched(){
+    $('sched').innerHTML = ORDER.map(function(p){ var f=FINALS[p];
+      return '<div class="srow'+(me&&me.period===p?' me':'')+'"><span class="p">'+t('period')+' '+p+'</span><span class="c">'+esc(f.course)+'</span><span class="t">'+esc(dayOf(p))+' \u00b7 '+esc(f.time)+'</span></div>'; }).join('');
+  }
+  function renderMe(){
+    $('who').textContent = me.name;
+    $('perPill').textContent = t('period')+' '+me.period;
+    var f = FINALS[me.period];
+    $('when').innerHTML = f ? '<b>'+t('your_final')+'</b> '+esc(dayOf(me.period))+', '+esc(f.time) : '';
+    $('listTitle').textContent = t('list_for').replace('{p}', me.period);
+    renderSched();
+  }
+  function renderList(){
+    var el=$('list'); if(!el) return;
+    if(!me){ el.innerHTML=''; return; }
+    if(!rowsCache.length){ el.innerHTML='<div class="empty">'+t('none')+'</div>'; return; }
+    el.innerHTML = rowsCache.map(function(r){ var mine = me && r.name===me.name;
+      return '<div class="row'+(mine?' me':'')+'" data-mine="'+(mine?1:0)+'"><span class="n">'+esc(r.name)+'</span><span class="i">'+esc(r.item)+'</span></div>'; }).join('');
+  }
+  $('list').addEventListener('click', function(e){
+    var row=e.target.closest('.row'); if(!row) return;
+    if(me){ $('item').focus(); $('item').select(); msg(t('tap_me')); }
+    else { $('sid').focus(); }
+  });
+
+  function signIn(){
+    var sid=($('sid').value||'').replace(/\D/g,'');
+    if(!sid){ msg(t('need_id'),'err'); return; }
+    $('goId').disabled=true; msg(t('looking'));
+    api({action:'me',student_id:sid}).then(function(d){
+      $('goId').disabled=false;
+      if(!d.ok){ msg(d.error||t('net'),'err'); return; }
+      me={sid:sid,name:d.name,period:d.period}; rowsCache=d.rows||[];
+      try{ sessionStorage.setItem('snkSid',sid); }catch(x){}
+      $('item').value = d.item || '';
+      $('stepId').classList.add('hide'); $('stepSnack').classList.remove('hide');
+      msg(''); renderMe(); renderList(); poll();
+      if(!d.item) $('item').focus();
+    }).catch(function(){ $('goId').disabled=false; msg(t('net'),'err'); });
+  }
+  $('goId').addEventListener('click', signIn);
+  $('sid').addEventListener('keydown', function(e){ if(e.key==='Enter') signIn(); });
+
+  function save(){
+    if(!me) return;
+    var item=($('item').value||'').trim();
+    if(!item){ msg(t('need_item'),'err'); return; }
+    $('save').disabled=true;
+    api({action:'save',student_id:me.sid,item:item}).then(function(d){
+      $('save').disabled=false;
+      if(!d.ok){ msg(d.error||t('net'),'err'); return; }
+      rowsCache=d.rows||[]; renderList(); msg(t('saved'),'ok');
+    }).catch(function(){ $('save').disabled=false; msg(t('net'),'err'); });
+  }
+  $('save').addEventListener('click', save);
+  $('item').addEventListener('keydown', function(e){ if(e.key==='Enter') save(); });
+  $('notMe').addEventListener('click', function(){
+    me=null; rowsCache=[]; try{ sessionStorage.removeItem('snkSid'); }catch(x){}
+    $('sid').value=''; $('item').value=''; $('stepSnack').classList.add('hide'); $('stepId').classList.remove('hide');
+    $('listTitle').textContent=t('h_list'); msg(''); renderList(); renderSched(); $('sid').focus();
+  });
+
+  function poll(){
+    clearTimeout(timer);
+    var per = BOARD ? boardPer : (me && me.period);
+    if(!per){ return; }
+    api({action:'list',period:per}).then(function(d){
+      if(d && d.ok){ rowsCache=d.rows||[]; if(BOARD) renderBoard(); else renderList(); }
+    }).catch(function(){}).then(function(){ timer=setTimeout(poll, BOARD?4000:8000); });
+  }
+
+  // ---- Board ----
+  function renderTabs(){
+    $('btabs').innerHTML = TABS.map(function(p){ return '<button data-p="'+p+'" class="'+(p===boardPer?'on':'')+'">P'+p+'</button>'; }).join('');
+  }
+  function renderBoard(){
+    var f=FINALS[boardPer]||{};
+    $('bEyebrow').textContent = t('board_eyebrow');
+    $('bTitle').textContent = t('board_title').replace('{p}', boardPer);
+    $('bMeta').textContent = (f.course||'')+' · '+dayOf(boardPer)+', '+(f.time||'');
+    $('bCount').textContent = rowsCache.length+' '+t('signed');
+    var g=$('bgrid');
+    if(!rowsCache.length){ g.innerHTML='<div class="bempty">'+t('none')+'</div>'; return; }
+    g.innerHTML = rowsCache.map(function(r){ var k=boardPer+'|'+r.name+'|'+r.item, isNew = seen.__init && !seen[k]; seen[k]=1;
+      return '<div class="bcard'+(isNew?' new':'')+'"><div class="n">'+esc(r.name)+'</div><div class="i">'+esc(r.item)+'</div></div>'; }).join('');
+    seen.__init = 1;
+  }
+  if(BOARD){
+    document.body.classList.add('board');
+    $('student').classList.add('hide'); $('board').classList.remove('hide'); $('btabs').classList.remove('hide');
+    if(!FINALS[boardPer]){ try{ boardPer = localStorage.getItem('snkBoardP') || '1'; }catch(x){ boardPer='1'; } }
+    renderTabs();
+    $('btabs').addEventListener('click', function(e){ var p=e.target.getAttribute('data-p'); if(!p) return;
+      boardPer=p; seen={}; rowsCache=[]; try{ localStorage.setItem('snkBoardP',p); }catch(x){}
+      history.replaceState(null,'','?board=1&p='+p); renderTabs(); renderBoard(); poll(); });
+  }
+
+  applyLang();
+  if(BOARD){ poll(); }
+  else { try{ var s=sessionStorage.getItem('snkSid'); if(s){ $('sid').value=s; signIn(); } }catch(x){} }
+})();
+</script>
+</body>
+</html>
