@@ -69,6 +69,8 @@ def sched_rows(periods, es):
         en_day, es_day, t = FINALS[p]
         per = ('Periodo ' if es else 'Period ') + p
         day = es_day if es else en_day
+        if es:
+            t = t.replace(' to ', ' a ')
         rows.append('<tr><td style="padding:10px 14px;border-bottom:1px solid rgba(0,184,184,0.2);font-family:Arial,sans-serif;'
                     f'font-size:13pt;color:{TEAL_L};white-space:nowrap;"><strong>{per}</strong></td>'
                     '<td style="padding:10px 14px;border-bottom:1px solid rgba(0,184,184,0.2);font-family:Arial,sans-serif;'
