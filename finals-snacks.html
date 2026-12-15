@@ -187,7 +187,6 @@ body.counter .wrap{max-width:1640px;}
     <div class="card ctop">
       <div><div class="big" id="cTotal">0</div><div class="lbl" id="cTotalLbl">snacks signed up</div></div>
       <div><div class="big" id="cPct">0%</div><div class="lbl" id="cPctLbl">of all students</div></div>
-      <div class="me" id="cMe"></div>
     </div>
     <div class="cgrid" id="cgrid"></div>
     <div class="cupd" id="cUpd"></div>
@@ -391,7 +390,6 @@ body.counter .wrap{max-width:1640px;}
       $('cTotal').textContent=total; $('cTotalLbl').textContent=(total===1?'snack':'snacks')+' signed up';
       $('cPct').textContent=(size?Math.round(total*100/size):0)+'%';
       if($('cPctLbl')) $('cPctLbl').textContent = cPer ? 'of Period '+cPer : 'of all students';
-      $('cMe').innerHTML = mine ? 'Your snack: <b>'+esc(mine.item)+'</b>' : 'Your snack: none yet';
       $('cUpd').textContent='Live. Updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
     }).then(function(){ clearTimeout(cTimer); cTimer=setTimeout(counterTick, 6000); });
   }
