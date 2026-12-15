@@ -14,7 +14,7 @@ except Exception:
 
 SITE = 'https://www.creativesilva.com'
 SIGNUP = SITE + '/finals-snacks.html'
-HERO = SITE + '/assets/images/finals/finals-snacks-hero-v1.jpg'
+HERO = SITE + '/assets/images/finals/finals-snacks-hero-v2.jpg'
 LOGO = SITE + '/assets/PV_Square_Logo.png'
 QR = SITE + '/assets/images/finals/finals-snacks-qr-v1.png'
 
