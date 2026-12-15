@@ -284,7 +284,7 @@ body.counter .wrap{max-width:1640px;}
   });
 
   function signIn(){
-    var raw=($('sid').value||'').trim(), sid=(raw.toLowerCase()==='silva') ? 'silva' : raw.replace(/\D/g,'');
+    var raw=($('sid').value||'').trim(), sid=/^[0-9]+$/.test(raw) ? raw : raw.toLowerCase().replace(/[^a-z0-9]/g,'');
     if(!sid){ msg(t('need_id'),'err'); return; }
     $('goId').disabled=true; msg(t('looking'));
     api({action:'me',student_id:sid}).then(function(d){
@@ -385,7 +385,7 @@ body.counter .wrap{max-width:1640px;}
       $('cTotal').textContent=total; $('cTotalLbl').textContent=(total===1?'snack':'snacks')+' signed up';
       $('cPct').textContent=(size?Math.round(total*100/size):0)+'%';
       if($('cPctLbl')) $('cPctLbl').textContent = cPer ? 'of Period '+cPer : 'of all students';
-      $('cMe').innerHTML = mine ? 'Your snack: <b>'+esc(mine.item)+'</b>' : 'Your snack: none yet (sign in with <b>silva</b>)';
+      $('cMe').innerHTML = mine ? 'Your snack: <b>'+esc(mine.item)+'</b>' : 'Your snack: none yet';
       $('cUpd').textContent='Live. Updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
     }).then(function(){ clearTimeout(cTimer); cTimer=setTimeout(counterTick, 6000); });
   }
