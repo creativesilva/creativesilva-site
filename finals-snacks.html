@@ -122,6 +122,12 @@ body.counter .wrap{max-width:1640px;}
 .cgrid.one .bar{height:14px;}
 .cgrid.one ul{max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:22px;align-content:start;}
 .cgrid.one li{font-size:1.15rem;grid-template-columns:150px 1fr;}
+/* Centered (Chris 2026-12-15) */
+.ctop{justify-content:center;text-align:center;}
+.ctop .me{margin-left:0;flex-basis:100%;max-width:max-content;margin:0 auto;}
+.cgrid.one .ch{flex-direction:column;justify-content:center;text-align:center;gap:6px;}
+.cgrid.one ul{justify-content:center;grid-template-columns:repeat(auto-fill,minmax(320px,420px));}
+.cgrid.one .empty{text-align:center;}
 .cupd{color:var(--mute);font-size:.8rem;text-align:right;margin-top:10px;}
 @media (max-width:760px){.bhead{grid-template-columns:1fr}.top{flex-wrap:wrap}}
 </style>
